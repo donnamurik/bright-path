@@ -1,0 +1,162 @@
+# Accessibility tests (see "Accessibility Tests" in README.md).
+#
+# Quick and full (Dec 10, to stop waiting 15 to 20 minutes per pull request):
+#  - QUICK on every pull request: the axe scan of every menu page, for every role, at computer
+#    and phone size, plus the quick checks without a browser. About 5 minutes.
+#  - FULL (every test, including the step-by-step feature tests): every night on main, by hand
+#    from the Actions tab ("Run workflow"), and on a pull request that has the "full tests" label
+#    when it's opened or pushed to (use it before a demo, or for big or risky changes). Adding the
+#    label later doesn't start a run by itself (so other labels never restart or cancel one): push
+#    again, or use "Run workflow" on the branch.
+#  - Not in the quick run: axe scans of states inside feature tests (for example the Community
+#    photo dialog or the logout warning) and pages outside the menu (edit pages). Changes to
+#    those, or to database or privacy rules, need the "full tests" label.
+#  - A failed nightly run shows on the Actions tab (`gh run list --workflow a11y.yml --event
+#    schedule`); fix it in the next pull request.
+# The values come from the repository's secrets (Settings → Secrets and variables → Actions).
+#
+# Faster (decided Nov 19): the computer-size and phone-size tests run on two machines at the
+# same time, like they do side by side on a developer's computer, instead of one after the other.
+# The last job, "axe scan (every page, every role)", passes only if both halves pass, so the
+# check on the pull request keeps its usual name.
+#
+# Two pull requests' tests take turns (decided Nov 27): see "concurrency" on axe-half below.
+
+name: Accessibility tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: "0 7 * * *" # every night at 7:00 UTC (2 or 3 am in local time): the full run, on main
+  workflow_dispatch: # run it by hand from the Actions tab: always the full run
+
+permissions:
+  contents: read
+
+# If you push again to the same pull request, stop the older run
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe-half:
+    name: axe scan, ${{ matrix.size }} size
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One at a time across ALL pull requests (decided Nov 27): every run uses the same demo
+    # database and accounts, so two pull requests tested at once could clash. All computer-size
+    # halves share one waiting line and all phone-size halves another.
+    # A later run waits instead of stopping the one in progress.
+    # A computer half and a phone half can still run together, because of the tests' own rule:
+    # a test that changes shared demo data runs at computer size only, or uses different data
+    # for each size (for example different session hours). New tests must follow that rule.
+    # GitHub keeps only ONE run waiting per line: ANY newer run (another pull request, a new push
+    # to the one running now, or a run started by hand) cancels the one waiting. That pull
+    # request then shows a red check with a "cancelled while waiting" message: use "Re-run
+    # failed jobs" once the others have finished.
+    concurrency:
+      group: a11y-demo-data-${{ matrix.size }}
+      cancel-in-progress: false
+    strategy:
+      # If one half fails, the other still finishes, so the report shows everything wrong at once
+      fail-fast: false
+      # Every test group in playwright.config.ts ("projects") must be listed in one half here,
+      # or it won't run on GitHub ("setup" runs by itself, before the others). The quick run uses
+      # the same lists, filtered by PAGE_SCANS.
+      matrix:
+        include:
+          # The quick checks without a browser ("unit") go with the computer half
+          - size: computer
+            projects: --project=computer --project=unit
+          - size: phone
+            projects: --project=phone
+    env:
+      CI: true
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      # No passwords: the tests log in with one-time links made with the secret key.
+      # Demo logins on /login are on, so that section of the page is scanned too.
+      DEMO_LOGINS: "on"
+      # Quick run: pull requests without the "full tests" label (see the top of this file)
+      QUICK: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full tests') }}
+      # The page scans' names (tests/a11y.spec.ts): "logged out › /login", "as parent › /parent",
+      # the admin's "View as" homes, and the quick checks without a browser (*.unit.spec.ts)
+      PAGE_SCANS: "(logged out|as (student|parent|facilitator|mentor|admin)) /|viewing as another role|\\.unit\\.spec"
+      # The tests never send email or texts, so the real Bird key is not needed here.
+      # This placeholder only has the right shape (bk_<region>_<token>) so the app can start;
+      # its made-up region "xx0" points nowhere, so nothing can ever be sent with it.
+      BIRD_API_KEY: bk_xx0_notusedintests
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the pnpm version named in package.json ("packageManager")
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the test browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Fail clearly if a secret is missing (otherwise that role would be quietly skipped)
+      - name: Check the secrets are set
+        run: |
+          missing=""
+          for name in SUPABASE_URL SUPABASE_SECRET_KEY NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::These repository secrets are missing:$missing"
+            exit 1
+          fi
+
+      # The login setup runs automatically first (the computer and phone tests depend on it).
+      # Quick: the quick checks without a browser (computer half), then only the page scans.
+      - name: Run the accessibility tests (${{ matrix.size }} size)
+        run: |
+          if [ "$QUICK" = "true" ]; then
+            echo "Quick run: every menu page for every role. Add the \"full tests\" label for everything."
+            pnpm test:a11y ${{ matrix.projects }} --grep "$PAGE_SCANS"
+          else
+            echo "Full run: every test."
+            pnpm test:a11y ${{ matrix.projects }}
+          fi
+
+      # If anything fails, attach the report (Actions run page → Artifacts → playwright-report-…)
+      - name: Save the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.size }}
+          path: playwright-report/
+          retention-days: 14
+
+  # The one check people look at on the pull request: green only if both halves passed
+  axe:
+    name: axe scan (every page, every role)
+    needs: axe-half
+    # Always runs (even after a cancel), so a cancelled or skipped run shows as failed, never as passed
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Both halves passed
+        run: |
+          if [ "${{ needs.axe-half.result }}" = "cancelled" ]; then
+            echo "::error::A half was cancelled before it finished: usually a newer run took its place while it waited for another pull request's tests (or a new push replaced it). No test failed. Once no other tests are running, use \"Re-run failed jobs\"."
+            exit 1
+          fi
+          if [ "${{ needs.axe-half.result }}" != "success" ]; then
+            echo "::error::The accessibility tests failed (or didn't finish). Open the failed half above for details."
+            exit 1
+          fi
+          echo "Computer and phone size tests both passed."

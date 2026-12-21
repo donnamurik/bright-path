@@ -1,0 +1,65 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #4338CA;
+  --color-saffron: #D97706;
+  --color-teal: #0F766E;
+  --color-cranberry: #7F1D1D;
+  --color-lemon: #FDE68A;      /* accent on dark backgrounds only */
+  --color-ink: #111214;
+  --color-cream: #FAF8F4;
+  --color-grey: #8A9399;
+  /* Tertiary accents: small only (eyebrow dots, small tags), never a lead color */
+  --color-magenta: #9D174D;
+  --color-hotpink: #DB2777;
+  --color-orchid: #7E22CE;
+}
+
+@theme inline {
+  --font-display: var(--font-poppins), Arial, sans-serif;
+  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+
+/* A clear outline on whatever has keyboard focus (links, buttons, tabs).
+   Black on the cream and white pages (teal on cream fell below 3:1, from the code
+   review), and lemon inside black cards and the black footer (lemon only on black). */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.bg-ink :focus-visible,
+.bg-ink:focus-visible {
+  outline-color: var(--color-lemon);
+}
+
+/* Long words or email addresses wrap instead of pushing the page sideways on phones */
+body {
+  overflow-wrap: anywhere;
+}
+
+/* Main buttons (Dec 14, Buttons option C, src/app/ui-styles.ts): an arrow after the words. Drawn
+   with a mask in the button's own text color; decoration only, so screen readers skip it. */
+.btn-main::after {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/*
+ * Tap targets: every dropdown and text
+ * box is at least 44 px tall, the app's goal for teens (NN/g). In the base layer, so a
+ * page's own classes can still make one taller.
+ */
+@layer base {
+  select,
+  textarea,
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"], [type="color"]) {
+    min-height: 2.75rem;
+  }
+}
