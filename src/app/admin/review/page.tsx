@@ -40,10 +40,9 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
  *    and the comments before them. Staff Allow, Hide or Remove.
  *  - Open reports ("worried someone isn't safe" first)
  *  - Hidden by staff. Admin actions are on their own page, the audit log (/admin/audit-log), linked
- *    at the bottom (Nov 28: less busy, like the Message Log)
+ *    at the bottom (less busy, like the Message Log)
  * Each item shows the writer's blocks, if any. Every action is recorded.
- * Each item shows the writer's history, and a student can be suspended from it (
- * part 2); "Suspended now" lists every suspension in effect, with "Lift suspension".
+ * Each item shows the writer's history, and a student can be suspended from it; "Suspended now" lists every suspension in effect, with "Lift suspension".
  */
 export default function ReviewPage() {
   return (
@@ -65,9 +64,9 @@ async function Review() {
     getReviewCounts(), // the same total as the badge, so the heading never says fewer than are waiting
     getActiveSuspensions(),
   ]);
-  // Writers' history and suspensions (part 2): on each item, and "Suspended now"
+  // Writers' history and suspensions: on each item, and "Suspended now"
   const [standings, suspendedNames] = await Promise.all([
-    // Students only: adults are handled by staff directly (decided Nov 19)
+    // Students only: adults are handled by staff directly
     getStandings([
       ...(held ?? []).filter((h) => h.author && canBeSuspended(h.author.role)).map((h) => h.authorId),
       ...reports.filter((r) => r.author && canBeSuspended(r.author.role)).map((r) => r.authorId),
@@ -92,7 +91,7 @@ async function Review() {
         description="Posts and comments being checked, reports from the community, and what staff have hidden. Every action is recorded."
       />
 
-      {/* Count tiles (Dec 9): safety first, each a link to where those items are. They add up to
+      {/* Count tiles: safety first, each a link to where those items are. They add up to
           the menu's Review number; if the counts couldn't load, they say so instead of showing 0 */}
       {counts.failed && (
         <p role="alert" className="mt-8 font-bold text-ink">
@@ -303,7 +302,7 @@ async function Review() {
         )}
       </section>
 
-      {/* The admin actions are on their own page, like the Message Log (Nov 28) */}
+      {/* The admin actions are on their own page, like the Message Log */}
       <p className="mt-12">
         <Link href="/admin/audit-log" className={link + " inline-flex min-h-11 items-center"}>
           See every admin action in the audit log
@@ -324,12 +323,13 @@ const HELD_WHY: Record<HeldCategory, { title: string; detail?: string }> = {
   pattern: { title: "Held for a Pattern", detail: "Across several messages from the same person." },
   contact: { title: "Might Share Contact Details" },
   language: { title: "Might Have Inappropriate Language" },
+  check: { title: "Automatic Check Couldn't Finish", detail: "Claude didn't answer or declined to review it, so a person decides." },
   ok: { title: "Held for a Check" },
-  // Students' photos (Dec 9): a person checks every one, because photos are never sent to Claude
+  // Students' photos: a person checks every one, because photos are never sent to Claude
   photo: { title: "Photo Waiting for Approval", detail: "Check that the photo follows the photo rules before others see it." },
 };
 
-/** Each reason's color stripe on its card (Dec 9). Safety has its own red outline. */
+/** Each reason's color stripe on its card. Safety has its own red outline. */
 const HELD_STRIPE: Record<HeldCategory, string> = {
   safety: "border-l-brand",
   photo: "border-l-magenta",
@@ -337,6 +337,7 @@ const HELD_STRIPE: Record<HeldCategory, string> = {
   pattern: "border-l-orchid",
   contact: "border-l-teal",
   language: "border-l-orchid",
+  check: "border-l-grey",
   ok: "border-l-grey",
 };
 
@@ -370,8 +371,8 @@ function Blocks({ who, blocks }: { who: Person; blocks: BlockSummary | null }) {
 }
 
 /**
- * A student's history, so admins can see a pattern before deciding on a suspension (
- * part 2): "History: 3 posts or comments flagged by automatic checks and 1 reported (counting
+ * A student's history, so admins can see a pattern before deciding on a suspension:
+ * "History: 3 posts or comments flagged by automatic checks and 1 reported (counting
  * this one where it applies). Posting paused until …". Nothing is shown when there's nothing.
  */
 function StandingLine({ standing }: { standing: Standing | null }) {
@@ -445,7 +446,7 @@ function HeldCard({ item: h, standing }: { item: HeldItem; standing: Standing | 
       <p className="mt-3 text-sm font-bold text-ink">The {h.kind} being checked:</p>
       <blockquote className="mt-1 whitespace-pre-line border-l-4 border-grey/60 pl-3 text-ink">{h.body}</blockquote>
       <Photo photo={h.photo} />
-      {/* A student's photo held for its words (Dec 9): the photo still needs its own check before Allow */}
+      {/* A student's photo held for its words: the photo still needs its own check before Allow */}
       {h.photo && h.author?.role === "student" && h.category !== "photo" && (
         <p className="mt-2 text-sm font-bold text-ink">This student&rsquo;s photo needs checking too: does it follow the photo rules?</p>
       )}

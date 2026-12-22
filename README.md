@@ -112,6 +112,8 @@ Names only. Never commit real values.
 | `CRON_SECRET` | Lets the daily clean-up job run |
 | `SLACK_SAFETY_WEBHOOK_URL` | Optional: a Slack webhook for staff safety alerts |
 | `SAFETY_ALERT_SMS_FROM` | Optional: the number safety alert texts come from |
+| `ANTHROPIC_API_KEY` | Optional: turns on the Claude moderation check (text only, never photos). Without it, only the built-in check runs. Also run `supabase/add-claude-check.sql` |
+| `ANTHROPIC_MODERATION_MODEL` | Optional: the Claude model for that check (default `claude-haiku-5-5`) |
 | `DEMO_LOGINS` | Optional: `on` shows "Log in as a demo account" on the login page |
 
 The staff Google sign-in domain is the constant `STAFF_EMAIL_DOMAIN` in `src/lib/staff-google.ts`.

@@ -1,10 +1,23 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import { BirdClient, BirdConnectionError, BirdTimeoutError } from "@messagebird/sdk";
 import { BIRD_LIMIT_MS, DATABASE_LIMIT_MS, fetchWithTimeLimit } from "@/lib/time-limits";
 
-// One shared Bird connection and one shared Supabase connection,
+// One shared connection each for Bird, Supabase and Claude,
 // so every route doesn't have to set them up again.
 // Each request gives up after a time limit instead of waiting forever.
+
+/** How long the Claude moderation check may take, per try, before the message is held instead */
+export const CLAUDE_LIMIT_MS = 8_000;
+
+/**
+ * Claude, for the moderation check in src/lib/moderate.ts. Null when ANTHROPIC_API_KEY isn't set,
+ * which turns that check off. The key is passed in directly, so no other saved login on the
+ * machine is ever picked up. One retry, so a brief hiccup doesn't hold a message.
+ */
+export const claude = process.env.ANTHROPIC_API_KEY
+  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: CLAUDE_LIMIT_MS, maxRetries: 1 })
+  : null;
 
 /**
  * Bird: each request gives up after 15 seconds (instead of 60) and tries once more. Retrying a
