@@ -59,7 +59,7 @@ async function ScheduleList({ searchParams }: { searchParams: SearchParams }) {
       ? getSessions(profile).then((r) => r.upcoming).catch(() => null)
       : Promise.resolve(null),
     getSeasonDays(today).catch(() => []), // the timeline is left out if it can't load
-    getUpcomingHuddles(profile, today).catch(() => null), // Dec 15
+    getUpcomingHuddles(profile, today).catch(() => null),
   ]);
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not an empty schedule
 
@@ -74,7 +74,7 @@ async function ScheduleList({ searchParams }: { searchParams: SearchParams }) {
   const current = schedule.groups.find((g) => g.id === group);
   const upcoming = schedule.today.length + schedule.comingUp.length;
   const calendarAll = current ? `/schedule/calendar?group=${current.id}` : "/schedule/calendar";
-  // Admins add, move and cancel sessions right here (Sessions folded into the Schedule, Nov 24)
+  // Admins add, move and cancel sessions right here
   const manage = profile.role === "admin";
 
   return (
@@ -82,7 +82,7 @@ async function ScheduleList({ searchParams }: { searchParams: SearchParams }) {
       {/* The season at a glance */}
       <SeasonTimeline days={season} today={today} />
 
-      {/* Huddles (Dec 15): mentors, peer leaders, facilitators and admins */}
+      {/* Huddles: mentors, peer leaders, facilitators and admins */}
       {huddles === null ? (
         huddleWho(profile).length > 0 && (
           <p role="alert" className="mt-8 font-bold text-ink">
@@ -175,7 +175,7 @@ async function ScheduleList({ searchParams }: { searchParams: SearchParams }) {
 
 /**
  * markNext: every session on the first day in the list gets the "Next" tag (Coming Up, when
- * there's nothing today), so two groups meeting that Saturday are both marked (from the code review)
+ * there's nothing today), so two groups meeting that Saturday are both marked
  */
 function SessionList({
   sessions,
@@ -201,7 +201,7 @@ function SessionList({
   );
 }
 
-/** Admins: move or cancel an upcoming session, in Eastern time (decided Nov 23 and 24) */
+/** Admins: move or cancel an upcoming session, in Eastern time */
 function ManageSession({ session: s }: { session: ScheduleItem }) {
   // With the start time, so two sessions of a group on one day still have different names
   const label = `${s.groupName}, ${formatDay(s.startsAt)}, ${formatTime(s.startsAt)}`;

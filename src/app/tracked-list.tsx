@@ -9,7 +9,7 @@ import { celebrate } from "@/app/celebrate";
 
 
 /**
- * A checklist (Dec 12): a group plan phase's items, or a project's steps.
+ * A checklist: a group plan phase's items, or a project's steps.
  *  - student: their own checkbox on each "each student does it" item, the Saturday it's due, and
  *    "Completed" once every student has done it. Never a count or names. Confetti when they tick one,
  *    a bigger burst when they finish the list, and "Nice work!" (also for screen readers, and
@@ -39,7 +39,7 @@ export function TrackedList({
   const fromServer = items.filter((i) => i.mine).map((i) => i.id);
   const [mineNow, setMineNow] = useState(() => new Set(fromServer));
   // When the page's data changes (a tick on another device, a checklist edit), follow it, unless
-  // a tick of theirs is still saving (from the code review)
+  // a tick of theirs is still saving
   const signature = items.map((i) => `${i.id}:${i.mine ? 1 : 0}`).join(",");
   const [seenSignature, setSeenSignature] = useState(signature);
   if (signature !== seenSignature && !pending) {
@@ -80,7 +80,7 @@ export function TrackedList({
           const roleTag = item.role && isTeamRole(item.role) ? teamRoleLabel(item.role) : null;
           const passed = item.pastDue && !item.completed && (view === "staff" || view === "mentor");
           return (
-            // Plan option A (Dec 14): a colored edge by kind (red: each student does it; teal: whole group event)
+            // A colored edge by kind (red: each student does it; teal: whole group event)
             <li
               key={item.id}
               className={
@@ -142,7 +142,7 @@ export function TrackedList({
                 </div>
               )}
               {view === "staff" && !readOnly && (item.marked || !item.completed) && (
-                // Mark completed option C (Dec 14): a round icon with the words beside it
+                // Mark completed: a round icon with the words beside it
                 <button
                   type="button"
                   disabled={pending}
@@ -175,7 +175,7 @@ export function TrackedList({
   );
 }
 
-/** The date line under an item, as a small tag (plan option A, Dec 14) */
+/** The date line under an item, as a small tag */
 function DueTag({ text, passed = false }: { text: string; passed?: boolean }) {
   return (
     <span
@@ -188,7 +188,7 @@ function DueTag({ text, passed = false }: { text: string; passed?: boolean }) {
   );
 }
 
-/** A project team step's role (Dec 17): a small black-outlined tag */
+/** A project team step's role: a small black-outlined tag */
 function RoleTag({ label }: { label: string }) {
   return <span className="ml-2 inline-block rounded border-2 border-ink px-2 py-0.5 align-middle text-xs font-bold text-ink">{label}</span>;
 }

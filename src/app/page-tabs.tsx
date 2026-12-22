@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /**
- * Tabs across a page (Dec 10: the group page, 3D, and the project page, 4D): plain links
+ * Tabs across a page (the group page and the project page): plain links
  * (?tab=...), so they work without JavaScript and each tab has its own address. The current one
  * has a red underline and aria-current="page".
  */

@@ -11,7 +11,7 @@ import { PHOTO_BUCKET } from "@/lib/photos";
  *    (public.delete_person_data), then their photo files and their login.
  */
 
-/** Days flagged content is kept. The program director may choose 60 to 90; the database never goes below 30. */
+/** Days flagged content is kept (60 to 90; the database never goes below 30). */
 export const CLEANUP_DAYS = 90;
 
 /** Removes photo files, in batches (deleting the database rows doesn't remove the files themselves). How many went. */

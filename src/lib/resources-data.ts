@@ -20,7 +20,7 @@ export type Resource = {
   contacts?: Contact[];
   /** Youth programs, shown as small tags */
   programs?: string[];
-  /** Short facts shown as tags (Dec 10), only what the description itself says */
+  /** Short facts shown as tags, only what the description itself says */
   tags?: string[];
   /** A link to a page inside the app */
   inApp?: { label: string; href: string };
@@ -36,7 +36,7 @@ export type ResourceCategory = {
   intro: string;
   /** The card's top edge color (brand colors) */
   edge: string;
-  /** Its icon (Dec 10), in a square of the same color; `iconColor` keeps it readable on that color */
+  /** Its icon, in a square of the same color; `iconColor` keeps it readable on that color */
   icon: LucideIcon;
   tint: string;
   iconColor: string;

@@ -59,7 +59,7 @@ type SessionRow = {
 
 /**
  * Each day's details, or none if they can't load: they're extra, so the sessions
- * still show without them (code review, Nov 25)
+ * still show without them
  */
 async function dayDetails(days: string[]): Promise<Map<string, ProgramDay>> {
   return getProgramDays(days).catch(() => new Map<string, ProgramDay>());
@@ -68,7 +68,7 @@ async function dayDetails(days: string[]): Promise<Map<string, ProgramDay>> {
 type GroupRow = { id: string; name: string; location: string | null };
 
 /**
- * One session as the Schedule and "Coming Up" show it, written once for both (Nov 25): the day,
+ * One session as the Schedule and "Coming Up" show it, written once for both: the day,
  * kind of day, place (or the group's usual place), "This week" note, facilitators and that
  * day's details. A new session detail is added here, and both places get it. Empty if the
  * session's group isn't one this person can see.
@@ -188,7 +188,7 @@ export async function getSchedule(profile: Profile, groupId?: string): Promise<S
 }
 
 /**
- * "Coming Up" on every home page (decided Nov 23): the next few sessions of this person's groups
+ * "Coming Up" on every home page: the next few sessions of this person's groups
  * that haven't ended yet (one from earlier today that's over isn't "coming up"). Light: only
  * `count` sessions, without facilitators' names. Parents get their child's groups' sessions.
  * Throws if the database fails.

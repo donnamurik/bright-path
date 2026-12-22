@@ -71,8 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Suspense>
           <div className="min-w-0 flex-1">
             {/* Admins only, while viewing as another role. In the page column, not
-                above the sidebar, so the sidebar's bottom (account, Log out) stays on screen
-                (from the code review) */}
+                above the sidebar, so the sidebar's bottom (account, Log out) stays on screen */}
             <Suspense fallback={null}>
               <ViewAsBanner />
             </Suspense>

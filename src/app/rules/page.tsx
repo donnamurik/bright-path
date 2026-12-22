@@ -28,10 +28,10 @@ const PROBLEMS: Record<string, string> = {
 
 /**
  * Community rules: everyone agrees before using the app. Until they have, this is
- * step 2 of the first-login welcome (step 1 is Our Promises, /welcome,
- * Nov 27), with a checkbox to tick before "I agree". Afterwards it's in the account menu, to
- * read again any time. The wording is in src/lib/community-rules-text.ts (a draft until it's
- * approved). A few short numbered steps on one page, not a pop-up (NN/g teen guidelines).
+ * step 2 of the first-login welcome (step 1 is Our Promises, /welcome),
+ * with a checkbox to tick before "I agree". Afterwards it's in the account menu, to
+ * read again any time. The wording is in src/lib/community-rules-text.ts (draft
+ * wording). A few short numbered steps on one page, not a pop-up (NN/g teen guidelines).
  */
 export default function RulesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -45,7 +45,7 @@ export default function RulesPage({ searchParams }: { searchParams: SearchParams
 
 async function Rules({ searchParams }: { searchParams: SearchParams }) {
   // Without the rules check (this is where it sends people). It's always the person who logged
-  // in who agrees: for an admin using "View as", the admin themselves (from the code review).
+  // in who agrees: for an admin using "View as", the admin themselves.
   const me = await getLoginForRules();
   throwIfTimedOut();
   if (!me) redirect("/login");

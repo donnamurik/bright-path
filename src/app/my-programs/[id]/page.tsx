@@ -37,7 +37,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Slack and WhatsApp buttons: brand color with large white bold text and a chat icon, chosen
- * over outlined and black on Dec 1, after comparing mockups. The page has no other brand-color button.
+ * over outlined and black. The page has no other brand-color button.
  */
 const chatButton = "inline-flex min-h-12 items-center gap-2 rounded bg-brand px-5 py-2 text-xl font-bold text-white hover:bg-ink";
 
@@ -49,13 +49,13 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 /**
- * A Bright Path group's page: the home for the group's year. Design (
- * option 3D): a summary card (name, grade and field, summary, avatars and the chat buttons), then
+ * A Bright Path group's page: the home for the group's year. Design:
+ * a summary card (name, grade and field, summary, avatars and the chat buttons), then
  * three tabs, so a student never sees everything at once and nothing is repeated:
  *  - This Week: the next Saturday, and the rest folded
- *  - People: facilitators, mentors and the students (full names, Dec 11)
+ *  - People: facilitators, mentors and the students (full names)
  *  - Plan: the group's plan
- * Projects belong to project teams (Dec 17), so a career group has none; a team's page
+ * Projects belong to project teams, so a career group has none; a team's page
  * (team-view.tsx) shows its brief. Its facilitators, mentors and admins see "Edit". Anyone else,
  * or a group they're not part of, gets "not found".
  */
@@ -77,7 +77,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
   const group = await getGroupPage(profile, id, { readOnly: !!viewingAs });
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not "not found"
   if (!group) {
-    // A morning peer group (Dec 16): its own page, opened from its card on My Groups
+    // A morning peer group: its own page, opened from its card on My Groups
     const peer = await getPeerGroupPage(profile, id).catch(() => undefined);
     throwIfTimedOut();
     if (peer === undefined) {
@@ -88,7 +88,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
       );
     }
     if (!peer) notFound();
-    // A student in a block with their isn't shown here either, the same as in the chat (code review)
+    // A student in a block with their isn't shown here either, the same as in the chat
     const hidden = profile.role === "student" ? await hiddenAuthors(profile).catch(() => null) : new Set<string>();
     if (hidden === null) {
       return (
@@ -106,16 +106,16 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
     return <PeerGroupView profile={profile} group={peer} leads={leads} saturday={saturday} checked={checked} readOnly={!!viewingAs} />;
   }
   const [project, links, checklist] = await Promise.all([
-    // A project team's brief (Dec 17); career groups have no project
+    // A project team's brief; career groups have no project
     group.kind === "team" ? getGroupProjectSummary(group.id) : Promise.resolve(null),
-    // students, facilitators and admins (not mentors until the program director decides)
+    // students, facilitators and admins (not mentors, for now)
     seesChatLinks(profile) ? getGroupChatLinks(group.id) : Promise.resolve({ slack: null, whatsapp: null }),
-    // The plan checklist (Dec 12), on the Plan tab only; null if it couldn't load
+    // The plan checklist, on the Plan tab only; null if it couldn't load
     tab === "plan" ? getChecklist(profile, group.id).catch(() => null) : Promise.resolve(null),
   ]);
   throwIfTimedOut();
 
-  // A project team (Dec 17): its brief, roles, industry mentor and Capstone Challenge milestones
+  // A project team: its brief, roles, industry mentor and Capstone Challenge milestones
   if (group.kind === "team") {
     const today = localDay(new Date());
     const [milestones, roles] = await Promise.all([
@@ -128,7 +128,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
 
   const upcoming = group.sessions.filter((s) => !s.past);
   const earlier = group.sessions.filter((s) => s.past).reverse();
-  // The group's color (color pass 3): its own career field
+  // The group's color: its own career field
   const field = group.cluster ?? null;
   const next = upcoming[0] ?? null;
   const about = [group.tier ? TIER_LABEL[group.tier] : null, field ? projectFieldLabel(field) : null].filter(Boolean).join(" · ");
@@ -136,7 +136,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
 
   return (
     <>
-      {/* The summary card: white, with the group's color on top (no black boxes, Dec 7 and 9) */}
+      {/* The summary card: white, with the group's color on top (no black boxes) */}
       <div className={`rounded-lg border border-grey/40 border-t-[6px] bg-white p-5 text-ink ${groupColor(group.kind, field).top}`}>
         <PageHeading eyebrow="Bright Path Group" title={group.name} description={about || undefined} />
         {group.summary && <p className="mt-3">{group.summary}</p>}
@@ -261,7 +261,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
             The Plan
           </h2>
           {group.plan && <PlanText text={group.plan} />}
-          {/* The checklist (Dec 12): each student ticks their own items */}
+          {/* The checklist: each student ticks their own items */}
           {checklist === null ? (
             <p role="alert" className="mt-4 font-bold text-ink">
               The checklist couldn&rsquo;t load right now. Please refresh the page in a minute.
@@ -301,7 +301,7 @@ function PeopleList({ title, people }: { title: string; people: Person[] }) {
 
 /**
  * One Saturday: when, what kind of day, where, and the "This week" note. Special days
- * (workshops, site visits) always have a teal outline. The next one (color pass 3) has a "Next"
+ * (workshops, site visits) always have a teal outline. The next one has a "Next"
  * label, and an outline in the group's color unless it's a special day. The label is white with
  * a black outline, so it's never black next to a saffron outline (brand rule).
  *  - next: the group's field when this is the next session ("" if it has none: grey outline)
@@ -323,7 +323,7 @@ function SessionCard({
   const isNext = next !== undefined;
   const month = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short" }).format(new Date(s.startsAt));
   const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", day: "numeric" }).format(new Date(s.startsAt));
-  // Saturdays option A (Dec 14): a date block on the left. The next Saturday's is solid red
+  // Saturdays: a date block on the left. The next Saturday's is solid red
   // with large white words (white on red only at large sizes); the others are cream with a red day,
   // as the brand never tints its red.
   return (
@@ -335,7 +335,7 @@ function SessionCard({
           ? "border-grey/40 bg-cream"
           : isNext
             ? `border-2 bg-white ${fieldColor(next || null).border}`
-            : // A workshop or site visit still stands out with a teal outline (code review)
+            : // A workshop or site visit still stands out with a teal outline
               s.kind !== "project"
               ? "border-2 border-teal bg-white"
               : "border-grey/40 bg-white")

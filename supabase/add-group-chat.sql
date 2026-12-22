@@ -1,8 +1,8 @@
 -- =====================================================================
--- Group chats (Messages part 1): one chat for each Bright Path
+-- Group chats: one chat for each Bright Path
 -- group, for its students, its facilitators and its cleared mentors. Admins can read every chat.
 -- Parents aren't in group chats.
---  - Text only for now (Settled Plan, Nov 10). Mentors reach students only here, where staff can
+--  - Text only for now. Mentors reach students only here, where staff can
 --    always read it: the in-app version of "email their program email address with programs@ copied"
 --    (the mentor contact rule). No private adult-to-student messages.
 --  - Every message goes through the automatic check first. A message the check stops is never
@@ -29,7 +29,7 @@ create index if not exists chat_messages_class_idx on public.chat_messages (clas
 
 alter table public.chat_messages enable row level security;
 
--- May I see messages by this person? (code review, Nov 25) Not a mentor whose clearance isn't
+-- May I see messages by this person? Not a mentor whose clearance isn't
 -- complete, and no block between us either way. Always: my own, and
 -- admins see everything (to moderate it).
 create or replace function private.chat_author_visible(author uuid)

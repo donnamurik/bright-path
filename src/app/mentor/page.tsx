@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "My Page · Bright Path" };
 
 /**
  * Mentors' home page (uniform home pages): the student home's
- * layout. "Hi, [name]!", the next session beside a white My Students card (Dec 9: their group's
+ * layout. "Hi, [name]!", the next session beside a white My Students card (their group's
  * tags, their students' big pictures, then This Season), then What's New in
  * Your Group: the group chat (with the students' pictures), the team project's progress, the newest
  * Community post, and sharing the mentor application. Until both clearance steps are done, only
@@ -140,9 +140,9 @@ async function MentorHome() {
   }
   const facilitators = group?.facilitators.map((f) => f.first_name).join(" and ");
 
-  // Mentors start at Session 2 (Dec 15): Kickoff is the students' day,
+  // Mentors start at Session 2: Kickoff is the students' day,
   // and the commitment is at least 4 of the Saturdays after it
-  // Kickoff is found by name, not by position, in case its details were never filled in (code review)
+  // Kickoff is found by name, not by position, in case its details were never filled in
   const mentorDays = saturdays.filter((d) => !/^kickoff/i.test(d.theme ?? ""));
   const lastDay = mentorDays[mentorDays.length - 1]?.day;
   // Shown until the Celebration has passed

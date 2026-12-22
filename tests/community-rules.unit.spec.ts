@@ -9,7 +9,7 @@ import {
 
 /**
  * Who can comment and react in Community. Parents never comment for now; which posts
- * they can react to is PARENT_REACTIONS (Nov 28), waiting on the program director.
+ * they can react to is PARENT_REACTIONS.
  * If a parent setting changes, update these tests too.
  */
 test.describe("Community rules", () => {

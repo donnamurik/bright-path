@@ -8,7 +8,7 @@ import { isNewsKind } from "@/lib/news";
 export type NewPostState = { message: string | null; error: string | null };
 
 /**
- * An admin adds a News post. Only admins post (decided Nov 9).
+ * An admin adds a News post. Only admins post.
  * requireAdmin also blocks admins who are using "View as" (it's read-only).
  */
 export async function createNewsPost(_previous: NewPostState, formData: FormData): Promise<NewPostState> {
@@ -28,7 +28,7 @@ export async function createNewsPost(_previous: NewPostState, formData: FormData
   // "Everyone" sends an empty value; otherwise check the program really exists
   let classId: string | null = null;
   if (programId) {
-    // Career groups only: News isn't posted to morning peer groups (Dec 16, from the code review)
+    // Career groups only: News isn't posted to morning peer groups
     const { data: program } = await adminDb.from("classes").select("id").eq("id", programId).eq("kind", "career").maybeSingle();
     if (!program) return { message: null, error: "That program wasn't found." };
     classId = program.id;

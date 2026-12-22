@@ -1,5 +1,5 @@
 /**
- * Plan and Steps tracking (Dec 12): the shapes and limits the server and the browser both
+ * Plan and Steps tracking: the shapes and limits the server and the browser both
  * use. No server-only code here.
  */
 
@@ -34,7 +34,7 @@ export type TrackedItem = {
   progress: { done: number; total: number; stillWorking: string[] } | null;
   /** Its Saturday has passed (for staff: "date passed" on an "each" item not yet completed) */
   pastDue: boolean;
-  /** A project team's step for one role (Dec 17), or null for the whole team */
+  /** A project team's step for one role, or null for the whole team */
   role?: string | null;
   /** Students: this step is theirs to tick (the whole team's, or their role's) */
   forMe?: boolean;

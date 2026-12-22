@@ -1,5 +1,5 @@
 -- =====================================================================
--- Block, as part of Report (decided Nov 19).
+-- Block, as part of Report.
 --  - There's no Mute, and nobody can block staff or mentors: adults' posts always reach
 --    every student, and a concern about an adult goes through Report.
 --  - When a student reports another student's post or comment, they can also block that
@@ -28,7 +28,7 @@ create table if not exists public.blocks (
   constraint blocks_one_per_pair unique (blocker_id, blocked_id)
 );
 
--- Nov 19: an earlier version of this file had Mute as well. Bring it up to date: old mutes are
+-- An earlier version of this file had Mute as well. Bring it up to date: old mutes are
 -- removed (they must not turn into blocks), then the column that said "mute" or "block" goes.
 do $$
 begin
@@ -46,7 +46,7 @@ create index if not exists blocks_blocked_id_idx on public.blocks (blocked_id);
 create index if not exists blocks_report_id_idx on public.blocks (report_id) where report_id is not null;
 
 -- The report remembers that it came with a block, even after the student unblocks, so staff
--- can still follow up (code review). Unblocking deletes the row above;
+-- can still follow up. Unblocking deletes the row above;
 -- this stays.
 alter table public.reports add column if not exists also_blocked boolean not null default false;
 

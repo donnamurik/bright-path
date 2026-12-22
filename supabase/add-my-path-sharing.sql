@@ -1,6 +1,6 @@
 -- =====================================================================
--- My Path: what staff see, and what students choose to share (to be
--- confirmed). Replaces the Nov 9 rule that My Path is private to the student alone.
+-- My Path: what staff see, and what students choose to share.
+-- Replaces the earlier rule that My Path is private to the student alone.
 --
 --  - Their DIRECTION (stage, first and second career choice, Career Wheel interests): always seen by
 --    their group's facilitators and admins, so staff can match students with mentors in their field.

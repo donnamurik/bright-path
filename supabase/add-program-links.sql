@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Bright Path Links. The app is the students' community space; logistics stay in
--- the sign-up system and on the Bright Path site, and the app links to them instead of rebuilding them
--- (decided Nov 29). Each site shows the right view for whoever logs in (Dec 6), so the app
+-- the sign-up system and on the Bright Path site, and the app links to them instead of rebuilding them.
+-- Each site shows the right view for whoever logs in, so the app
 -- links to each site's login: everyone sees both on Resources, under Bright Path Links. Students, parents and
 -- facilitators also see the mentor application there (they may know great mentors), and mentors see it as
 -- "Share the application" on their home page.

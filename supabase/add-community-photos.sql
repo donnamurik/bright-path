@@ -1,6 +1,6 @@
 -- =====================================================================
 -- A PRIVATE storage folder for photos in Community posts.
---  - Only mentors, facilitators and admins add photos; students don't (Settled Plan, Nov 10).
+--  - Only mentors, facilitators and admins add photos; students don't.
 --  - Only our server reads and writes this folder, with the secret key, after it has removed
 --    the photo's hidden data (location, camera details). There are no storage rules for
 --    logged-in people, so nobody can upload or open a photo straight from the browser.

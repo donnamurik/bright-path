@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 
 /**
- * Live updates (chosen Dec 19: the Realtime "nudge"). When something changes in a
+ * Live updates (the Realtime "nudge"). When something changes in a
  * chat or a parent inbox, the server sends that page's channel a nudge with NO message in it, only
  * "something changed". The open page then reloads through the same server checks as always (blocks,
  * removed messages, cleared mentors, other groups), so nobody is ever sent anything they couldn't

@@ -1,29 +1,29 @@
 import type { Role } from "@/lib/roles";
 
 /**
- * Who can do what in Community (Settled Plan of Nov 10), in one place.
+ * Who can do what in Community, in one place.
  * No server-only code here, so pages and the browser can use it too.
  */
 
 // ---------------------------------------------------------------------------------------
-// PARENT SETTINGS: waiting on the program director. To change one, change it here: nothing
-// else needs to change. Parents never post (the Nov 4 and Nov 10 rule).
+// PARENT SETTINGS. To change one, change it here: nothing
+// else needs to change. Parents never post.
 // ---------------------------------------------------------------------------------------
 
 /**
- * Which posts parents can react to (❤️ 👏 ⭐), never comment on (Nov 28):
- *  - "off": none. Parents read only (the Nov 10 rule).
+ * Which posts parents can react to (❤️ 👏 ⭐), never comment on:
+ *  - "off": none. Parents read only.
  *  - "child-and-staff": their own child's posts and posts by staff (facilitators and
  * admins, such as group photos and shout-outs), not other students' or mentors' posts. The
- *    middle ground, on for the demo until the program director decides.
- * - "all": every post they can see. Chosen on Dec 11.
+ *    middle ground, on for the demo.
+ * - "all": every post they can see. The current setting.
  */
 export type ParentReactions = "off" | "child-and-staff" | "all";
 export const PARENT_REACTIONS: ParentReactions = "all";
 
 /**
  * Parents can comment on posts written by staff (facilitators and admins), such as an
- * award announcement, but never on students' own posts. Off until the program director decides.
+ * award announcement, but never on students' own posts. Off for now.
  */
 export const PARENTS_CAN_COMMENT_ON_STAFF_POSTS = false;
 
@@ -41,7 +41,7 @@ export function canPost(role: Role): boolean {
 
 /**
  * Who can add a photo to a Community post. Mentors, facilitators and admins always.
- * Students (Dec 9) only once an admin has ticked their photo permission (from the organization's media
+ * Students only once an admin has ticked their photo permission (from the organization's media
  * release), and each student's photo waits for a staff member before anyone else sees it.
  *  - "adult": add a photo, shown right away (after the text check)
  *  - "student": add a photo, held for a staff member
@@ -77,7 +77,7 @@ export function canReact(role: Role, post: ReactTarget, setting: ParentReactions
 }
 
 /**
- * The line parents see under the Community heading, worded positively (Nov 28): it's the
+ * The line parents see under the Community heading, worded positively: it's the
  * students' space, and what they can do there depends on PARENT_REACTIONS.
  */
 export function parentCommunityNote(setting: ParentReactions = PARENT_REACTIONS): string {

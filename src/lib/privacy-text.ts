@@ -30,7 +30,7 @@ export function privacySections(role: Role): PrivacySection[] {
         "Every post, comment and message is checked automatically before anyone else sees it.",
         "Posts and messages with unkind words or contact details, like a phone number or address, don't reach anyone else. A staff member looks at them.",
         "If something someone writes suggests they might not be safe, it's held and the Bright Path team is told right away.",
-        // Students' photos (Dec 9): Community only, with photo permission, each checked by a staff member
+        // Students' photos: Community only, with photo permission, each checked by a staff member
         student
           ? "You can share photos in Community once the Bright Path team gives you photo permission. A staff member checks every photo before anyone else sees it, and location details are removed."
           : parent

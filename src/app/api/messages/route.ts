@@ -4,7 +4,7 @@ import { profileWithRole } from "@/lib/roles";
 import { hideContacts } from "@/lib/text";
 
 // Gets the 50 most recent messages, newest first. Names only: never the email address or phone
-// number they went to (decided Nov 23; admins see those in the Message Log, /admin/messages)
+// number they went to (admins see those in the Message Log, /admin/messages)
 function listMessages() {
   return supabase
     .from("messages")

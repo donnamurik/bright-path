@@ -32,8 +32,8 @@ const countChildren = cache(async (parentId: string): Promise<number> => {
 
 /**
  * Each role's menu, adjusted for this person:
- *  - a parent with more than one child sees "My Children" instead of "My Child" (decided Nov 8)
- *  - an admin sees how many items are waiting on Review (decided Nov 18). Not while using
+ *  - a parent with more than one child sees "My Children" instead of "My Child"
+ *  - an admin sees how many items are waiting on Review. Not while using
  *    "View as": then the profile is the demo person's, who isn't an admin.
  *  - a parent sees how many messages from the Bright Path team they haven't read yet on Messages
  *   , the same black number as Review. Not on the Messages page itself,
@@ -121,7 +121,7 @@ export async function RoleTopNav() {
       </nav>
       {/* Log out stays easy to find on shared computers (NN/g guideline #13) */}
       <form action={logout}>
-        {/* A secondary action, so a red-underlined link (Dec 14, Buttons option C) */}
+        {/* A secondary action, so a red-underlined link */}
         <button type="submit" className={linkButton}>
           Log out
         </button>

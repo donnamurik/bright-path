@@ -53,7 +53,7 @@ async function LoginOrRedirect() {
   return (
     <>
       <LoginForm />
-      {/* For students, families and mentors, so it sits with the email link, not the staff button (Nov 28) */}
+      {/* For students, families and mentors, so it sits with the email link, not the staff button */}
       <p className="mt-4 text-center text-sm text-ink/80">
         Accounts are created by invitation only. If you need access, ask your program coordinator.
       </p>

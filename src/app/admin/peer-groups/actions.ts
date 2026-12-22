@@ -8,7 +8,7 @@ import { cleanText, isUuid } from "@/lib/text";
 import { PEER_NAME_LIMIT } from "@/lib/peer-group-limits";
 
 /**
- * Morning peer groups (Dec 16), admins only ("View as" is read-only): make a group, pick its peer
+ * Morning peer groups, admins only ("View as" is read-only): make a group, pick its peer
  * leader, and add or take out students. A student is in one peer group at a time. The peer leader is
  * one of the group's students (they're still a participant).
  */

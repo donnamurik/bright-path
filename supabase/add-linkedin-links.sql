@@ -1,6 +1,6 @@
 -- LinkedIn links on adults' profiles: mentors, facilitators
--- and admins can add a link to their own public LinkedIn page. Students' links wait for the program director
---, so the view never shows a student's (or a mentor who is also a program participant's),
+-- and admins can add a link to their own public LinkedIn page. Students' links are left out,
+-- so the view never shows a student's (or a mentor who is also a program participant's),
 -- even if one were saved (their own login could save one; the view still hides it). Only
 -- https://www.linkedin.com/in/... pages are accepted.
 -- The view is the same as in full-names.sql plus linkedin_url (also in supabase/policies.sql).

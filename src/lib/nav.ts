@@ -39,7 +39,7 @@ export type NavItem = {
  */
 export const SIDEBAR_COOKIE = "sidebar";
 
-// The menu items every role shares, so each role's menu uses the same order (decided Nov 23):
+// The menu items every role shares, so each role's menu uses the same order:
 // Home, News, Schedule, My Groups, Projects, Community, Messages, Resources, then
 // the role's own items (My Path for students; My Child for parents; Review for admins). Each role sees
 // only its items.
@@ -53,7 +53,7 @@ const MESSAGES: NavItem = { label: "Messages", href: "/messages", icon: "message
 const RESOURCES: NavItem = { label: "Resources", href: "/resources", icon: "resources" };
 const MY_STUDENTS: NavItem = { label: "My Students", href: "/my-students", icon: "students" };
 // Our Promises is in everyone's account menu, next to Community rules, not here
-// (Nov 28, src/app/account-menu.tsx)
+// (src/app/account-menu.tsx)
 
 /**
  * The menu each role sees: a sidebar on computers, a ☰ slide-out menu on phones.
@@ -61,7 +61,7 @@ const MY_STUDENTS: NavItem = { label: "My Students", href: "/my-students", icon:
  * Pages not built yet show a "Coming soon" page until their card is done.
  * To add, rename or reorder an item, change it here.
  * (Announcements are sent from Messages, so there's no separate "Send announcements" item.)
- * My profile is in the account menu at the top right for every role (decided Nov 9).
+ * My profile is in the account menu at the top right for every role.
  */
 export const MENU: Record<Role, NavItem[]> = {
   // My Path is the students' own item: private to each student
@@ -85,12 +85,12 @@ export const MENU: Record<Role, NavItem[]> = {
     MY_STUDENTS,
     // Review keeps its place in the menu for its count of items waiting. Admins add, move or
     // cancel sessions on the Schedule; People and Demo Logins are in the admin home page's
-    // Tools list (decided Nov 24, a shorter menu)
+    // Tools list (a shorter menu)
     { label: "Review", href: "/admin/review", icon: "review" },
   ],
 };
 
-/** The three tabs every role has, always first and in this order (decided Nov 12). */
+/** The three tabs every role has, always first and in this order. */
 const SHARED_TABS = (home: string): NavItem[] => [
   { label: "Home", href: home, icon: "home" },
   { label: "Community", href: "/community", icon: "community" },
@@ -98,14 +98,14 @@ const SHARED_TABS = (home: string): NavItem[] => [
 ];
 
 /**
- * The bottom tab bar on phones (every role from Nov 12), so the app feels like
+ * The bottom tab bar on phones (every role), so the app feels like
  * the apps the students already use and looks the same for every role:
  *   Student, mentor, facilitator:  Home | Community | Projects | Messages
  *   Parent:                        Home | Community | Messages | My Child (or My Children)
  *   Admin:                         Home | Community | Messages | Review
  * My profile stays in the avatar menu at the top right, and the ☰ menu still has everything.
  * Keep it to 5 tabs at most.
- * Projects is each group's project (built Nov 23).
+ * Projects is each group's project.
  */
 const withProjects = (home: string): NavItem[] => {
   const [homeTab, community, messages] = SHARED_TABS(home);
@@ -115,7 +115,7 @@ const withProjects = (home: string): NavItem[] => {
 export const TABS: Record<Role, NavItem[]> = {
   student: withProjects("/student"),
   mentor: withProjects("/mentor"),
-  instructor: withProjects("/facilitator"), // facilitators' own home page (decided Nov 23)
+  instructor: withProjects("/facilitator"), // facilitators' own home page
   // "My Child" becomes "My Children" for a parent with more than one (src/app/role-menu.tsx)
   parent: [...SHARED_TABS("/parent"), { label: "My Child", href: "/my-child", icon: "children" }],
   // Posts and messages held by automatic moderation, reports and safety alerts

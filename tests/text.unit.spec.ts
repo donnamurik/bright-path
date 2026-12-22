@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { hideContacts } from "../src/lib/text";
 
 /**
- * hideContacts (decided Nov 23): facilitators see names only, so a send error from Bird that
+ * hideContacts: facilitators see names only, so a send error from Bird that
  * quotes an email address or phone number is shown without it. Runs without a browser.
  */
 test.describe("hideContacts", () => {

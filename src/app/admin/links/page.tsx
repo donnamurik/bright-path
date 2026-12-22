@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Links · Admin · Bright Path" };
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * The program's links, for admins (moved here from the admin home on Dec 8, when the home became
+ * The program's links, for admins (moved here from the admin home when it became
  * tool tiles): the Slack and WhatsApp links and the Bright Path Links.
  * Not in "View as" (read only).
  */

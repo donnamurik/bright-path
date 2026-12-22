@@ -20,7 +20,7 @@ from (values
 ) as v(day, name)
 where program_days.day = v.day;
 
--- Only the old sentence changes, so anything else an admin wrote in the note stays (code review)
+-- Only the old sentence changes, so anything else an admin wrote in the note stays
 update public.program_days
 set good_to_know = replace(good_to_know, 'Arrive between 9:45 and 10:00 AM for check-in.',
       'Check-in is at 10:00 AM. We recommend arriving between 9:45 and 10:00 AM.'),

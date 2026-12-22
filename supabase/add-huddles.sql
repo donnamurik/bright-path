@@ -1,5 +1,5 @@
 -- =====================================================================
--- Huddles (Dec 15): the virtual huddle the week before a Saturday,
+-- Huddles: the virtual huddle the week before a Saturday,
 -- shown on the Schedule to mentors, peer leaders, facilitators and admins. Peer leaders meet
 -- 6:00 to 6:30 p.m., then mentors 6:30 to 7:00 p.m. (the times are in src/lib/huddles.ts).
 -- Admins set or change each Saturday's huddle date on the Schedule page.

@@ -20,7 +20,7 @@ const escapeHtml = (s: string) =>
   );
 
 // What the facilitator sees after sending: names only, never the email address or phone
-// number (decided Nov 23; admins see those in the Message Log)
+// number (admins see those in the Message Log)
 type Result = { name: string; channel: "email" | "sms"; status?: string; error?: string };
 
 // One row for the message log
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   const message = String(body.message ?? "").trim();
   const classTime = String(body.classTime ?? "");
   const postToNews = body.postToNews === true && sendEmail;
-  // Which kind of News post (Nov 28); anything unexpected is an announcement
+  // Which kind of News post; anything unexpected is an announcement
   const newsKind = isSendableNewsKind(body.newsKind) ? body.newsKind : "announcement";
 
   // Texts wait for the carrier registration and a text choice in Notification Settings
@@ -80,13 +80,12 @@ export async function POST(request: Request) {
   }
 
   // Rate limit: a few bulk sends an hour per admin, counted only once the request
-  // passes its checks (code review)
+  // passes its checks
   if (await overLimit(`send:${sender.id}`, LIMITS.sendPerAdmin, sender.email)) {
     return Response.json({ error: SLOW_DOWN }, { status: 429 });
   }
 
-  // 2. The students in the app who get emails or texts (their own Notification Settings;
-  // until Nov 28 this read the old test "students" table)
+  // 2. The students in the app who get emails or texts (their own Notification Settings)
   const { data: students, error } = await supabase
     .from("profiles")
     .select("id, first_name, email, email_opt_in, phone, sms_opt_in")

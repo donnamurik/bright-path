@@ -8,7 +8,7 @@ import { isUuid } from "@/lib/text";
 import { deletePerson } from "@/lib/data-cleanup";
 
 /**
- * The admin People page (decided Nov 24): only admins set a student's tier
+ * The admin People page: only admins set a student's tier
  * and a mentor's kind, training and "Current Bright Path participant". The database's guard does
  * the same (nobody else can change these, not even for themselves). "View as" is read-only.
  */
@@ -29,7 +29,7 @@ export async function saveStudent(previous: PersonFormState, formData: FormData)
   const id = String(formData.get("id") ?? "");
   const tier = String(formData.get("tier") ?? "");
   const peerLeader = formData.get("peerLeader") === "on";
-  // Photo permission (Dec 9): from the organization's media release, until the consent form or the sign-up system supplies it
+  // Photo permission: from the organization's media release, until the consent form or the sign-up system supplies it
   const photos = formData.get("photoPermission") === "on";
   const fail = (error: string): PersonFormState => ({ error, message: null, savedAt: previous.savedAt });
 
@@ -65,7 +65,7 @@ export async function saveStudent(previous: PersonFormState, formData: FormData)
     return fail(TRY_AGAIN);
   }
   if (!data?.length) return fail("That person isn't there any more. Please reload the page.");
-  // No longer a peer leader (Dec 16): a peer group they led has no peer leader now. They stay one of its students.
+  // No longer a peer leader: a peer group they led has no peer leader now. They stay one of its students.
   if (!peerLeader && current.is_peer_leader) {
     const { error: leadError } = await adminDb.from("classes").update({ leader_id: null }).eq("kind", "peer").eq("leader_id", id);
     if (leadError) {
@@ -113,9 +113,8 @@ export async function saveMentor(previous: PersonFormState, formData: FormData):
     return fail("Another admin changed this mentor's settings since you opened this page, so nothing was saved. Please reload the page.");
   }
 
-  // A kind change clears the screening step, so an admin checks it again (code review, Nov 25).
-  // Since the step is the affidavit for both kinds; this stricter rule stays until the
-  // the program director confirms the steps
+  // A kind change clears the screening step, so an admin checks it again.
+  // The step is the affidavit for both kinds, so this is deliberately stricter than needed.
   const kindChanged = (current.mentor_kind ?? "") !== kind && current.mentor_kind !== null;
   const screened = kindChanged ? false : screening;
 

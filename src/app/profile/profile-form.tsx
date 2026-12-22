@@ -192,7 +192,7 @@ export function ProfileForm({
           </Card>
 
           {initial.linkedin !== undefined && (
-            // Adults (Dec 12), and students 16 or older once they tick it (Dec 14)
+            // Adults, and students 16 or older once they tick it
             <Card title="Professional Link" icon={Link2} edge="border-t-teal" iconColor="text-teal">
               <label className="font-bold text-ink">
                 LinkedIn profile
@@ -212,7 +212,7 @@ export function ProfileForm({
                 <FieldError id="linkedin" message={err.linkedin} />
               </label>
               {initial.linkedinAgeOk !== undefined && (
-                // Students (Dec 8 and 14): LinkedIn's own minimum age is 16; the app never asks for a birth date
+                // Students: LinkedIn's own minimum age is 16; the app never asks for a birth date
                 <label className="mt-3 flex min-h-11 items-start gap-3 font-bold text-ink">
                   <input
                     type="checkbox"
@@ -299,7 +299,7 @@ function Card({
 const LEAVE_MESSAGE = "You have changes you haven't saved. Leave this page without saving them?";
 
 /**
- * While there are unsaved changes, ask before leaving My profile (from the code review, Nov 28):
+ * While there are unsaved changes, ask before leaving My profile:
  * the pen on their picture now opens the avatar page, which used to be part of this form. Covers
  * links in the app (checked before Next.js moves to the next page) and closing or reloading the tab.
  */

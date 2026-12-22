@@ -115,7 +115,7 @@ export function TeamView({
           <h2 id="milestones-heading" className="font-display text-2xl font-black text-ink">
             Capstone Challenge
           </h2>
-          {/* A timeline (Dec 19, option A): done ones with a teal check, the next one in red,
+          {/* A timeline: done ones with a teal check, the next one in red,
               the rest numbered; a progress bar on top */}
           {(() => {
             const doneCount = milestones.filter((m) => m.day < today).length;

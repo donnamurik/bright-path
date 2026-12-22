@@ -12,7 +12,7 @@ import { isUuid } from "@/lib/text";
  *  - Who sees a group's posts (same as the database's can_see_community rule): its students
  *    and facilitators, the students' parents and mentors, and admins.
  *  - Students, facilitators, mentors and admins post, comment and react; parents never post or
- *    comment, and react only as PARENT_REACTIONS allows (Nov 28). Who can do what is in
+ *    comment, and react only as PARENT_REACTIONS allows. Who can do what is in
  *    src/lib/community-rules.ts.
  *  - Blocks: posts and comments by students this person blocked, or who blocked
  *    them, are left out (src/lib/blocks.ts). Admins see everything.
@@ -21,7 +21,7 @@ import { isUuid } from "@/lib/text";
  * shows what that role really sees. Emails and phone numbers are never selected.
  */
 
-/** How many posts the feed shows. No endless scroll (Settled Plan, Nov 10). */
+/** How many posts the feed shows. No endless scroll. */
 export const FEED_LIMIT = 30;
 
 /** The most comments shown under one post */
@@ -39,7 +39,7 @@ export type Author = {
   nickname: string | null;
   role: Role;
   avatar: unknown;
-  /** Mentors: industry or college mentor (Nov 24), shown instead of "Mentor" */
+  /** Mentors: industry or college mentor, shown instead of "Mentor" */
   mentor_kind?: MentorKind | null;
   /** Students: a peer leader, shown as a "Peer Leader" tag */
   is_peer_leader?: boolean;
@@ -107,7 +107,7 @@ export function communityClassIds(profile: Profile): Promise<string[] | null> {
  * no posting.
  */
 export async function getGroupsFor(ids: string[] | null): Promise<Group[]> {
-  // Career groups only (Dec 16): morning peer groups talk in their chat, not Community
+  // Career groups only: morning peer groups talk in their chat, not Community
   let query = adminDb.from("classes").select("id, name").eq("kind", "career").order("name");
   if (ids !== null) {
     if (ids.length === 0) return [];
@@ -303,7 +303,7 @@ function emptyCounts(): Record<ReactionKind, number> {
 
 /**
  * Reactions: the ones this person gave (on the posts shown), and the counts on their own posts.
- * Nobody else's counts are read (Settled Plan: no public like counts).
+ * Nobody else's counts are read (no public like counts).
  */
 async function getReactions(viewerId: string, postIds: string[], myPostIds: string[]) {
   const mine = new Map<string, ReactionKind[]>();
@@ -360,7 +360,7 @@ export async function findVisiblePost(profile: Profile, postId: string) {
   if (!data || data.status !== "visible") return null;
   if (data.class_id) {
     // If the group lookup fails, say no (the action shows its usual message and keeps what they
-    // typed), rather than the error page (from the code review of the clean-up PR)
+    // typed), rather than the error page
     const classIds = await communityClassIds(profile).catch(() => [] as string[]);
     if (classIds !== null && !classIds.includes(data.class_id as string)) return null;
   }
@@ -452,8 +452,8 @@ export async function untrainedMentors(viewer: Profile): Promise<string[] | null
 }
 
 /**
- * How many posts they can see that arrived since they last opened Community (
- * Dec 12), for a quiet number on the Community tab: never an alert or email, and nothing for
+ * How many posts they can see that arrived since they last opened Community,
+ * for a quiet number on the Community tab: never an alert or email, and nothing for
  * someone who hasn't opened Community yet. Posts for everyone and for their groups, not their own,
  * not by anyone in a block with them or an uncleared mentor. 0 if anything can't be loaded.
  */

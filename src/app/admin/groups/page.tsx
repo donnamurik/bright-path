@@ -121,7 +121,7 @@ async function Groups() {
               const studentCards = students.map((id) => names.get(id)).filter((p) => p !== undefined);
               return (
                 <li key={g.id} className={`rounded-lg border border-t-[6px] border-grey/40 bg-white p-5 text-ink ${groupColor("career", g.cluster).top}`}>
-                  {/* The top reads like the group's card on My Groups (Dec 18, option C) */}
+                  {/* The top reads like the group's card on My Groups */}
                   <div className="flex flex-wrap items-center gap-3">
                     <GroupIcon icon={fieldIcon(g.cluster)} color={groupColor("career", g.cluster).dot} />
                     {g.cluster ? (

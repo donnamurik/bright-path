@@ -5,7 +5,7 @@ import type { Role } from "@/lib/roles";
  * Everything on a profile is optional: they decide what's on it.
  */
 
-/** Bright Path's career fields, from the sign-up system registration (decided Nov 10). */
+/** Bright Path's career fields, from the sign-up system registration. */
 export const CAREER_FIELDS = [
   { value: "healthcare", label: "Healthcare & Life Sciences" },
   { value: "business", label: "Professional & Business Services" },
@@ -25,7 +25,7 @@ export const PRONOUN_SUGGESTIONS = ["she/her", "she/they", "they/them", "he/him"
 
 export const LIMITS = { nickname: 30, pronouns: 30, bio: 300, interests: 200, askMeAbout: 100 } as const;
 
-/** Only students have avatars; adults show their initials (decided Nov 10). */
+/** Only students have avatars; adults show their initials. */
 export function usesAvatar(role: Role): boolean {
   return role === "student";
 }
@@ -46,7 +46,7 @@ export function initials(p: { first_name: string; last_name: string; nickname?: 
 }
 
 /**
- * LinkedIn links: mentors, facilitators and admins (Dec 6 and 12), and students 16 or
+ * LinkedIn links: mentors, facilitators and admins, and students 16 or
  * older, who tick "I'm 16 or older" first.
  * Never parents. Only a public LinkedIn profile page. The database checks the same pattern and
  * shows a student's link only with their tick (supabase/add-students-linkedin.sql).

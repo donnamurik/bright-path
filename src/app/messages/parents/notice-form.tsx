@@ -14,7 +14,7 @@ const field =
  * (audienceOptions) and is checked again when it's sent. readOnly: an admin using "View as".
  * Every field keeps what they chose if sending is refused (for example by the safety check), so
  * "Also email it" never ticks itself again; after a message is sent, the fields start fresh
- * (they're keyed on savedAt). From the code review, Nov 28.
+ * (they're keyed on savedAt).
  */
 export function NoticeForm({ options, readOnly }: { options: AudienceOptions; readOnly: boolean }) {
   const [state, formAction, pending] = useActionState(sendParentNotice, initialState);

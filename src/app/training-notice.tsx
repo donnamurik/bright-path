@@ -3,7 +3,7 @@ import { SCREENING_LABEL } from "@/lib/people-labels";
 
 /**
  * What a mentor sees where students or groups would be, until an admin confirms their clearance
- * (decided Nov 24: no contact with students before training; two steps from Nov 25).
+ * (no contact with students before training; clearance has two steps).
  */
 export function TrainingNotice() {
   return (

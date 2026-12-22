@@ -12,7 +12,7 @@ export function isNewsKind(value: unknown): value is NewsKind {
 }
 
 /**
- * The kinds Send an Announcement can post to News as (Nov 28): an announcement, a closure
+ * The kinds Send an Announcement can post to News as: an announcement, a closure
  * (Bright Path isn't happening that day) or a reminder. Stories are posted from News itself.
  */
 export const SENDABLE_NEWS_KINDS = ["announcement", "closure", "reminder"] as const satisfies readonly NewsKind[];
@@ -42,7 +42,7 @@ export const KIND_DOT: Record<NewsKind, string> = {
 };
 
 /**
- * News A (Dec 2): the selected filter's bar and each card's top edge are the tag's color,
+ * News: the selected filter's bar and each card's top edge are the tag's color,
  * so Stories is teal, not red. Whole class names, so Tailwind finds them.
  */
 export const KIND_BAR: Record<NewsKind, string> = {

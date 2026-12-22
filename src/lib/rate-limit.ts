@@ -15,7 +15,7 @@ export const SLOW_DOWN = "You're sending a lot right now. Please wait a minute a
 /** Limits: how many in how many seconds */
 export const LIMITS = {
   // A whole Saturday room shares one Wi-Fi address, so this is only a ceiling against abuse
-  // (Supabase also limits each email address itself) (code review)
+  // (Supabase also limits each email address itself)
   loginPerNetwork: { max: 100, seconds: 600 },
   chatPerPerson: { max: 20, seconds: 60 },
   postPerPerson: { max: 10, seconds: 600 },

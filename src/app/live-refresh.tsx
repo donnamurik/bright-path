@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/client";
  * - In a tab that isn't showing, it waits, and catches up when the tab is shown again.
  * - Screen readers hear "1 new message" politely, without interrupting. `times` are when the
  *   page's items from other people were sent: anything newer than the newest one before counts as
- *   new (a count would miss it once a long chat shows only its latest messages, code review).
+ *   new (a count would miss it once a long chat shows only its latest messages).
  * - If the connection drops, nothing breaks: "Check for new messages" and refreshing still work.
  */
 const MESSAGES: [string, string] = ["new message", "new messages"];

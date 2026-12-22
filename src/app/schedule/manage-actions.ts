@@ -12,7 +12,7 @@ import { isProjectField } from "@/lib/project-limits";
 import { PROGRAM_DAY_LIMITS } from "@/lib/program-day-limits";
 
 /**
- * Managing sessions on the Schedule (decided Nov 23; folded into the Schedule Nov 24): only admins
+ * Managing sessions on the Schedule: only admins
  * add, move or cancel Bright Path sessions,
  * typed in Eastern time. Facilitators and mentors keep editing a session's kind, place and
  * "This week" note on their group's page. "View as" is read-only. The place and note go through
@@ -67,7 +67,7 @@ export async function addSession(previous: SessionFormState, formData: FormData)
   if (location.length > LOCATION_LIMIT) return fail(`The place needs to be ${LOCATION_LIMIT} characters or fewer.`);
   if (notes.length > NOTE_LIMIT) return fail(`The note needs to be ${NOTE_LIMIT.toLocaleString("en-US")} characters or fewer.`);
 
-  // Career groups only: "All groups" never adds a session to a morning peer group (Dec 16)
+  // Career groups only: "All groups" never adds a session to a morning peer group
   let groups = adminDb.from("classes").select("id, name").eq("kind", "career").order("name");
   if (group !== "all") groups = groups.eq("id", group);
   const { data: chosen, error: groupsError } = await groups;
@@ -221,7 +221,7 @@ export async function saveProgramDay(previous: SessionFormState, formData: FormD
     return fail(`Please keep the session name to ${PROGRAM_DAY_LIMITS.sessionName} characters.`);
   }
   if (skill.length > PROGRAM_DAY_LIMITS.skill) return fail(`Please keep the skill to ${PROGRAM_DAY_LIMITS.skill} characters.`);
-  // The huddle is the week before the Saturday (Dec 15): a real date, before the day itself
+  // The huddle is the week before the Saturday: a real date, before the day itself
   const realDate = (d: string) => {
     const t = new Date(`${d}T00:00:00Z`);
     return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;

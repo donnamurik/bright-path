@@ -57,10 +57,10 @@ async function StudentHome() {
     homeGroup,
     getMyBadges(profile.id).catch(() => null),
     getNewestPost(profile),
-    // Their own mentor (mentor_links), not just the first mentor in their group (from the code review)
+    // Their own mentor (mentor_links), not just the first mentor in their group
     getMentor(profile.id).catch(() => null),
     getProgramChatLinks(profile),
-    getSeasonProgress(), // This Season on My Badges (Dec 9)
+    getSeasonProgress(), // This Season on My Badges
     upNextPromise,
   ]);
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
@@ -101,7 +101,7 @@ async function StudentHome() {
 }
 
 /**
- * My Badges (Dec 9): a white card like the staff homes' side cards (no more black card), with
+ * My Badges: a white card like the staff homes' side cards (no more black card), with
  * their newest badges and This Season ("Saturday 4 of 7") at the bottom.
  */
 function MyBadges({ earned, failed, season }: { earned: Badge[]; failed: boolean; season: { done: number; total: number } | null }) {
@@ -147,9 +147,9 @@ function MyBadges({ earned, failed, season }: { earned: Badge[]; failed: boolean
   );
 }
 
-/** Each row has the same black icon as its page in the menu (Dec 2 design, no new colors) */
+/** Each row has the same black icon as its page in the menu (no new colors) */
 /**
- * The "Your profile" row is a gentle nudge for brand-new students only (Dec 2): it shows until
+ * The "Your profile" row is a gentle nudge for brand-new students only: it shows until
  * they have an avatar, and for their first 30 days at most. The avatar is optional, so a student who keeps
  * the plain icon simply stops seeing it, with nothing to dismiss.
  */
@@ -343,7 +343,7 @@ function YourGroup({
 
 
       <HomeRows items={items} />
-      {/* Also chat on (Dec 10, option 2A in red and white): app-style buttons */}
+      {/* Also chat on (in red and white): app-style buttons */}
       {outside.length > 0 && (
         <div className="mt-4 border-t border-grey/30 pt-4">
           <p className="font-bold text-ink">Also chat on</p>

@@ -33,9 +33,9 @@ function Result({ state }: { state: SessionFormState }) {
 }
 
 /**
- * Admins manage sessions on the Schedule (decided Nov 23; folded into the Schedule Nov 24).
+ * Admins manage sessions on the Schedule.
  *
- * Add a session (admins only, decided Nov 23): for one group, or for every group at once. The
+ * Add a session (admins only): for one group, or for every group at once. The
  * date and times use the browser's own date and time pickers, in Eastern time. Bright Path usually
  * meets 10:00 a.m. to 2:30 p.m., so those are filled in.
  */

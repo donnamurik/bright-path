@@ -6,14 +6,14 @@ import { careerFieldLabel } from "@/lib/profile-fields";
 import { PersonPicture } from "@/app/person-picture";
 
 /**
- * The top of a profile (color pass 2): one black card, the page's one bold block.
+ * The top of a profile: one black card, the page's one bold block.
  * Their picture large, with a ring in their first career field's color; their name and pronouns; a
  * small lemon label (lemon only on black); and white chips with black text for their grade and
  * career field. The field's dot is extra: its name always shows.
  * The ring has a thin white gap on both sides, so it never touches the black card or a staff
  * member's black initials circle (brand rule: saffron never next to black).
  * On their own profile, a student's picture has a red pen in its corner that opens their avatar
- * builder (editAvatarHref, Nov 28).
+ * builder (editAvatarHref).
  */
 export function ProfileHeader({
   person,

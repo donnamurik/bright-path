@@ -55,10 +55,10 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
     getChat(profile, id).catch(() => undefined),
     postingState(profile),
     getCurrentProfile(),
-    // Who's in the group, for the header's pictures (Dec 14); left out if it can't load
+    // Who's in the group, for the header's pictures; left out if it can't load
     getGroupPage(profile, id, { readOnly: true }).catch(() => null),
   ]);
-  // A morning peer group (Dec 16) has no group page: its students and peer leader for the header
+  // A morning peer group has no group page: its students and peer leader for the header
   const peer = page ? null : await getPeerGroupPage(profile, id).catch(() => null);
   // Its peer leader in the header, like a group's adults, unless they're in a block with this student
   const hidden = peer?.leader ? await hiddenAuthors(profile).catch(() => null) : null;
@@ -83,8 +83,8 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
           Back to Messages
         </Link>
       </p>
-      {/* Group chat option C (Dec 14): a header band in the group's color with its name, who's
-          in it and the staff note (the same color as its group page, color pass 3) */}
+      {/* A header band in the group's color with its name, who's
+          in it and the staff note (the same color as its group page) */}
       <div
         className={`mt-2 rounded-lg border border-grey/40 border-t-[6px] p-5 text-ink ${peer ? "border-t-teal bg-cream" : `${groupColor(chat.kind, chat.field).top} ${BAND[chat.field ?? ""] ?? "bg-cream"}`}`}
       >
@@ -97,7 +97,7 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
         )}
         {page && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {/* The adults' pictures only: a student in a block with their isn't shown anywhere in the chat (code review) */}
+            {/* The adults' pictures only: a student in a block with their isn't shown anywhere in the chat */}
             <AvatarStack people={[...page.facilitators, ...page.mentors].slice(0, 6)} size="sm" />
             <p className="font-bold">{membersLine(page)}</p>
           </div>
@@ -142,7 +142,7 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
   );
 }
 
-/** The header band's light tint for each career field (Dec 14). No red tint: the brand's red is used at 100% only. */
+/** The header band's light tint for each career field. No red tint: the brand's red is used at 100% only. */
 const BAND: Record<string, string> = {
   healthcare: "bg-teal/10",
   business: "bg-orchid/10",

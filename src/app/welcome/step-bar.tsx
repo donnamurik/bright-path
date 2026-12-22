@@ -1,5 +1,5 @@
 /**
- * "Step 1 of 2" with a two-part bar, for the first-login welcome (Nov 27): step 1 is the
+ * "Step 1 of 2" with a two-part bar, for the first-login welcome: step 1 is the
  * Our Promises (/welcome), step 2 the community rules (/rules). The words carry the
  * meaning; the bar is decorative.
  */

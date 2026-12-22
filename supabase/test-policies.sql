@@ -183,7 +183,7 @@ begin
     end;
 
     -- Other students' full last names this person can see on profile cards.
-    -- Since Dec 11 (full names for everyone) this is simply how many other students they can see:
+    -- With full names for everyone, this is simply how many other students they can see:
     -- a number above 0 is expected and isn't a leak.
     select count(*) into r.full_student_names
       from public.profile_cards c
@@ -229,7 +229,7 @@ begin
     end;
 
     -- Try to react to the Welcome post (always undone). Everyone but parents may from the browser;
-    -- parents' reactions go only through our server (PARENT_REACTIONS, Nov 28, see policies.sql).
+    -- parents' reactions go only through our server (PARENT_REACTIONS, see policies.sql).
     begin
       insert into public.reactions (post_id, profile_id, kind)
       select x.id, person.pid, 'star' from public.posts x where x.body like 'Welcome to Community!%';
@@ -320,7 +320,7 @@ begin
       where pc.role = 'student' and pc.id <> all (my_students);
     end if;
 
-    -- Mentor clearance and tiers (Nov 24-25): nobody but admins changes these, not even for
+    -- Mentor clearance and tiers: nobody but admins changes these, not even for
     -- themselves. Each one is tried on its own, so a guard that missed one would show up here.
     declare
       tries text[] := array[]::text[];
@@ -331,7 +331,7 @@ begin
           if col = 'tier' then
             update public.profiles set tier = case when tier = '11-12' then '9-10' else '11-12' end where id = person.pid;
           elsif col = 'photo_permission' then
-            -- Students' photo permission (Dec 9): only admins set it
+            -- Students' photo permission: only admins set it
             update public.profiles set photo_permission = not photo_permission where id = person.pid;
           elsif col = 'is_peer_leader' then
             -- The Peer Leader tag: only admins set it
@@ -625,7 +625,7 @@ begin
 end $$;
 select * from chat_test order by role, login;
 
--- Group chats and blocks (code review, Nov 25): a message by Test Student B in Tech Explorers'
+-- Group chats and blocks: a message by Test Student B in Tech Explorers'
 -- chat. Test Student A sees it (1) until they block B for a moment, then not (0). Everything is
 -- removed again at the end.
 drop table if exists pg_temp.block_chat_test;
@@ -762,7 +762,7 @@ begin
 end $$;
 select * from chat_reaction_test order by role, login;
 
--- Plan tracking (Dec 12): Test Student B ticks a Tech Explorers checklist item. They see their
+-- Plan tracking: Test Student B ticks a Tech Explorers checklist item. They see their
 -- own tick (1); the group's facilitators, cleared mentors and admins see it (1); everyone else,
 -- Test Student A and parents included, sees 0, so no student learns who hasn't finished. Nobody can
 -- add a tick from the browser. Removed again at the end.
@@ -813,8 +813,8 @@ begin
 end $$;
 select * from tick_test order by role, login;
 
--- Step tracking (Dec 12, from the code review): the same check for a project step. Test Student B
--- ticks a sample step of the demo project (Team Lantern's brief since Dec 17); only they, the group's facilitators,
+-- Step tracking: the same check for a project step. Test Student B
+-- ticks a sample step of the demo project (Team Lantern's brief); only they, the group's facilitators,
 -- cleared mentors and admins see it (1); everyone else 0. Removed again at the end.
 drop table if exists pg_temp.step_tick_test;
 create temp table step_tick_test (login text, role text, ticks_seen int, result text);
@@ -830,7 +830,7 @@ declare
   allowed boolean;
 begin
   perform set_config('request.jwt.claims', '', true);
-  -- The demo project and its group (Dec 17: the project is Team Lantern's brief, not a career group's)
+  -- The demo project and its group (the project is Team Lantern's brief, not a career group's)
   select id, class_id into proj, club from public.projects where title = 'Homework Helper App';
   select p.id into b from public.profiles p where lower(p.email) = 'delivered+studentb@messagebird.dev';
   insert into public.project_steps (project_id, title, position) values (proj, 'test-policies.sql step sample', 999) returning id into step;
@@ -855,7 +855,7 @@ begin
 end $$;
 select * from step_tick_test order by role, login;
 
--- One-on-one messages (part 2): a sample conversation between Test Student A and
+-- One-on-one messages: a sample conversation between Test Student A and
 -- Test Student B, with one message by B. Only A (and admins) see the conversation and the
 -- message (1 each); everyone else 0, mentors, facilitators and parents included. Nobody can add
 -- a conversation or a message from the browser. Removed again at the end.
@@ -1088,7 +1088,7 @@ end $$;
 select * from badge_test order by role, login;
 
 -- Group chat links: the Tech Explorers' links are seen by its students and facilitators,
--- and admins; not parents, not mentors (until the program director decides), not other groups. The expected
+-- and admins; not parents, not mentors, not other groups. The expected
 -- result is written out by role (not with the rule's own function). Nobody can change them from
 -- the browser, not even admins (only our server, for admins).
 drop table if exists pg_temp.chat_links_test;
@@ -1133,7 +1133,7 @@ end $$;
 select * from chat_links_test order by role, login;
 
 -- Program-wide chat links: students, facilitators and admins see the one row; parents
--- and mentors don't (until the program director decides). Nobody changes it from the browser, not even admins.
+-- and mentors don't. Nobody changes it from the browser, not even admins.
 drop table if exists pg_temp.program_links_test;
 create temp table program_links_test (login text, role text, sees int, try_change text, result text);
 grant all on program_links_test to authenticated;
@@ -1202,7 +1202,7 @@ begin
 end $$;
 select * from linkedin_test;
 
--- Morning peer groups (Dec 16): only a group's peer leader and admins see its check-ins; nobody
+-- Morning peer groups: only a group's peer leader and admins see its check-ins; nobody
 -- writes them from the browser; a student in the group who isn't its leader, and parents, see none;
 -- and a student can't be in two peer groups. Uses Test Student A (the demo student with a login) and
 -- Test Student B. The test groups are deleted at the end.
@@ -1268,7 +1268,7 @@ begin
 end $$;
 select * from peer_checkin_test;
 
--- Project teams (Dec 17): a student can be on one project team. Uses Test Student B: if they're already
+-- Project teams: a student can be on one project team. Uses Test Student B: if they're already
 -- on a team, joining another is refused; if not, they join one test team and the second is
 -- refused. The test teams are deleted at the end.
 drop table if exists pg_temp.team_test;

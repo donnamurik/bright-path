@@ -33,7 +33,7 @@ function refresh(place: { classId: string; projectId: string | null }) {
 }
 
 /**
- * A student ticks one of their own items, or unticks it (Dec 12). Only students in the group, never
+ * A student ticks one of their own items, or unticks it. Only students in the group, never
  * "View as". Ticking isn't posting, so a paused student can still track their own work. A whole-group
  * event has no personal tick. Returns null, or why it didn't work.
  */
@@ -47,8 +47,8 @@ export async function tickItem(which: Which, id: string, done: boolean): Promise
   const students = await groupStudents(place.classId).catch(() => null);
   if (!students) return TRY_AGAIN;
   if ((await trackView(profile, place.classId, students)) !== "student") return "Only the students in this group tick their own items.";
-  // A step for one team role (Dec 17) is ticked by the students with that role
-  // (Taking a tick back is always allowed, even if their role changed since, from the code review)
+  // A step for one team role is ticked by the students with that role
+  // (Taking a tick back is always allowed, even if their role changed since)
   if (which === "step" && done) {
     const { data: step, error: stepError } = await adminDb.from("project_steps").select("role").eq("id", id).maybeSingle();
     const roles = await teamRoles([place.classId]).catch(() => null);
@@ -76,8 +76,8 @@ export async function tickItem(which: Which, id: string, done: boolean): Promise
 }
 
 /**
- * A facilitator or admin marks an item completed for the whole group, or undoes that (
- * Dec 12: for example an event that happened early, or was cancelled). Not mentors. Returns
+ * A facilitator or admin marks an item completed for the whole group, or undoes that
+ * (for example an event that happened early, or was cancelled). Not mentors. Returns
  * null, or why it didn't work.
  */
 export async function markForGroup(which: Which, id: string, done: boolean): Promise<string | null> {
@@ -112,7 +112,7 @@ export type ChecklistState = {
 };
 
 /**
- * Save a group's plan checklist (Dec 12): its phases and items, each "each student does it" or a
+ * Save a group's plan checklist: its phases and items, each "each student does it" or a
  * "whole group event", with an optional Saturday. The group's facilitators, mentors and admins,
  * like the rest of the plan. Items keep their ticks while they keep their id; removed items take
  * their ticks with them. The words go through the automatic check.
@@ -143,7 +143,7 @@ export async function saveChecklist(previous: ChecklistState, formData: FormData
   if (rows.some((r) => r.title.length > ITEM_LIMIT)) return fail(`Each item needs to be ${ITEM_LIMIT} characters or fewer.`);
   if (rows.some((r) => r.phase.length > PHASE_LIMIT)) return fail(`Each phase name needs to be ${PHASE_LIMIT} characters or fewer.`);
   // Phases are runs of items in a row; with more than one, each needs its own name, or they'd
-  // merge when the page groups them (from the code review)
+  // merge when the page groups them
   const runs: string[] = [];
   rows.forEach((r, i) => {
     if (i === 0 || r.phase !== rows[i - 1].phase) runs.push(r.phase);

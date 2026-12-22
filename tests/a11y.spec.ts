@@ -24,13 +24,13 @@ const LOGGED_OUT_PAGES = ["/", "/login", "/auth/error"];
 const EXTRA_PAGES: Partial<Record<Role, string[]>> = {
   // My profile is in the account menu for every role; Blocked for students
   // The audit log is linked from Review, the message log from the admin home page
-  // People and Demo Logins are in the admin home page's Tools list (Nov 24)
-  // Community rules, Our Promises and Notification Settings (Nov 28) are in the account menu for every role too,
+  // People and Demo Logins are in the admin home page's Tools list
+  // Community rules, Our Promises and Notification Settings are in the account menu for every role too,
   // and Privacy and Safety
   // Message Parents is linked from Messages for facilitators and admins
   admin: ["/instructor", "/messages/parents", "/messages/parents/sent", "/profile", "/settings", "/privacy", "/promises", "/rules", "/welcome", "/admin/audit-log", "/admin/messages", "/admin/people", "/admin/demo-accounts", "/admin/groups", "/admin/peer-groups", "/admin/teams"],
-  // The welcome's step 1 (Nov 27) stays readable after agreeing, so it's scanned for every role
-  // Their avatar builder is opened from the pen on their picture (Nov 28)
+  // The welcome's step 1 stays readable after agreeing, so it's scanned for every role
+  // Their avatar builder is opened from the pen on their picture
   student: ["/profile", "/profile/avatar", "/settings", "/privacy", "/promises", "/rules", "/welcome", "/blocked"],
   parent: ["/profile", "/settings", "/privacy", "/promises", "/rules", "/welcome"],
   instructor: ["/messages/parents", "/messages/parents/sent", "/profile", "/settings", "/privacy", "/promises", "/rules", "/welcome"],
@@ -54,14 +54,14 @@ async function agreeToRulesFirst(email: string) {
 
 /**
  * An email for an ilike match (demo emails are stored with mixed capitals) that matches only
- * that address: "_" and "%" would otherwise match any character (from the code review).
+ * that address: "_" and "%" would otherwise match any character.
  */
 function exactEmail(email: string): string {
   return email.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
 /**
- * The admin People page's form for this person (Dec 9: the page is a table, and "Edit" opens each
+ * The admin People page's form for this person (the page is a table, and "Edit" opens each
  * person's form under their row). Opens it if it's closed, and returns the form.
  */
 async function personForm(page: Page, name: string) {
@@ -77,7 +77,7 @@ async function scan(page: Page, path: string) {
   await page.goto(path);
 
   // Make sure we weren't sent somewhere else (e.g. back to /login)
-  // (Compared without ?tab=..., so a page's tabs can be scanned too, Dec 10)
+  // (Compared without ?tab=..., so a page's tabs can be scanned too)
   expect(new URL(page.url()).pathname, `Expected to stay on ${path}`).toBe(new URL(path, "http://localhost").pathname);
 
   // Wait for the "Loading…" placeholders to be replaced by the real page
@@ -108,10 +108,10 @@ test.describe("logged out", () => {
           "Every student, on their own path.",
         );
         // The mentor application isn't on the logged-out home page: everyone who logs in is
-        // already in the program, so it's on Resources to share with someone else (Nov 24)
+        // already in the program, so it's on Resources to share with someone else
         if (path === "/") await expect(page.getByRole("link", { name: /mentor application/i })).toHaveCount(0);
       }
-      // Dec 12: the same footer as every page, with an email to the Program Office when logged out
+      // The same footer as every page, with an email to the Program Office when logged out
       await expect(page.getByRole("contentinfo").getByRole("link", { name: "Contact the Program Office" })).toHaveAttribute(
         "href",
         "mailto:programs@example.org",
@@ -198,7 +198,7 @@ test.describe("automatic logout", () => {
  * Group chat links: the Tech Explorers has a demo Slack channel link, and the
  * program has demo Slack and WhatsApp links (WhatsApp is program-wide for now). A student
  * sees the group's Slack on its page (opening in a new tab), all three on their home page, and the
- * program's in Messages. Mentors don't see them (until the program director decides). Admins see the program
+ * program's in Messages. Mentors don't see them. Admins see the program
  * links on the admin home page; on a group's Edit page a link that isn't Slack's is refused.
  */
 test.describe("Group chat links", () => {
@@ -236,7 +236,7 @@ test.describe("Group chat links", () => {
 
       // Admins: the Chat Links form refuses a link that isn't Slack's
       await scan(adminPage, `/my-programs/${club!.id}/edit`);
-      // The program-wide links are on the admin Links page (Dec 8: the admin home became tool tiles), scanned
+      // The program-wide links are on the admin Links page (the admin home is tool tiles), scanned
       await scan(adminPage, "/admin/links");
       await expect(adminPage.getByRole("region", { name: "Program Chat Links" }).getByLabel(/Bright Path WhatsApp group invite link/)).toHaveValue(
         /^https:\/\/chat\.whatsapp\.com\//,
@@ -280,7 +280,7 @@ test.describe("Home pages", () => {
         await expect(page.getByRole("region", { name: home.black })).toBeVisible();
         await expect(page.getByRole("region", { name: home.last })).toBeVisible();
         if (home.role === "admin") {
-          // Nine tool tiles, each a link to its tool (Peer Groups Dec 16, Project Teams Dec 17, Career Groups Dec 18)
+          // Nine tool tiles, each a link to its tool
           await expect(page.getByRole("region", { name: "Tools" }).getByRole("link")).toHaveCount(9);
         }
       } finally {
@@ -494,7 +494,7 @@ test.describe("Delete an account and the clean-up", () => {
 /**
  * Bright Path Links: admins set the links to the sign-up system and the Bright Path site on
  * the admin Links page (only example.org addresses). Each site shows the right view for whoever
- * logs in, so everyone sees both logins on Resources, under Bright Path Links (Dec 6: not on home
+ * logs in, so everyone sees both logins on Resources, under Bright Path Links (not on home
  * pages), opening in a new tab, with a line for their role. Students, parents and facilitators also see
  * the mentor application, and mentors share it from their home page. The site link is put back.
  */
@@ -542,7 +542,7 @@ test.describe("Bright Path Links", () => {
       await expect(siteLink).toHaveAttribute("href", testLink);
       await expect(siteLink).toHaveAttribute("target", "_blank");
       await expect(parentLinks.getByRole("link", { name: /Log in to the sign-up system/ })).toHaveAttribute("href", /^https:\/\/([a-z0-9-]+\.)*example\.org/);
-      // Parents may know great mentors (Dec 6), so the application is in their list too
+      // Parents may know great mentors, so the application is in their list too
       await expect(parentLinks.getByRole("link", { name: /The mentor application/ })).toBeVisible();
 
       // A student sees the sign-up system, with their badges mentioned, and the mentor application
@@ -551,7 +551,7 @@ test.describe("Bright Path Links", () => {
       await expect(studentLinks.getByRole("link", { name: /Log in to the sign-up system/ })).toBeVisible({ timeout: 30_000 });
       await expect(studentLinks.getByText(/your skill badges/)).toBeVisible();
       await expect(studentLinks.getByRole("link", { name: /The mentor application/ })).toBeVisible();
-      // Not on their home page any more (Dec 6: home stays calm)
+      // Not on their home page any more (home stays calm)
       await studentPage.goto("/student");
       await expect(studentPage.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
       await expect(studentPage.getByRole("link", { name: /Log in to the sign-up system/ })).toHaveCount(0);
@@ -561,7 +561,7 @@ test.describe("Bright Path Links", () => {
       await expect(mentorPage.getByRole("main").getByText(/The mentor portal/)).toBeVisible({ timeout: 30_000 });
       await expect(mentorPage.getByRole("main").getByRole("link", { name: /The mentor application/ })).toHaveCount(0);
       await mentorPage.goto("/mentor");
-      // A cleared mentor shares it from What's New (Dec 8); one in training, from the line under their steps
+      // A cleared mentor shares it from What's New; one in training, from the line under their steps
       await expect(mentorPage.getByRole("link", { name: /Share( ?: the mentor| the) application/ })).toHaveAttribute("href", /^https:\/\/([a-z0-9-]+\.)*example\.org/, {
         timeout: 30_000,
       });
@@ -657,7 +657,7 @@ test.describe("My Path", () => {
     try {
       await scan(page, "/my-path");
       await expect(page.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
-      // Dec 12: who sees what, with their three sharing switches, all off at first
+      // Who sees what, with their three sharing switches, all off at first
       const sharing = page.getByRole("region", { name: "Who Sees Your Path" });
       await expect(sharing.getByLabel(/Share my roadmap, values and mission/)).not.toBeChecked();
 
@@ -773,7 +773,7 @@ test.describe("My Path", () => {
   });
 });
 
-// Resources is a calm hub of category cards, each opening its own page (Help Now box removed Dec 10)
+// Resources is a calm hub of category cards, each opening its own page (no Help Now box)
 test.describe("Resources", () => {
   const student = ACCOUNTS.find((a) => a.role === "student")!;
   const reason = skipReason(student);
@@ -782,12 +782,12 @@ test.describe("Resources", () => {
 
   test("the categories, and a category page with 988 first", async ({ page }) => {
     await scan(page, "/resources");
-    // No Help Now box at the top (Dec 10): 988 is the first place in Health and Mental Health
+    // No Help Now box at the top: 988 is the first place in Health and Mental Health
     await expect(page.getByRole("region", { name: "Help Now" })).toHaveCount(0);
     await page.getByRole("link", { name: /^LGBTQ\+ / }).click();
     await expect(page).toHaveURL(/\/resources\/lgbtq$/, { timeout: 30_000 });
     await scan(page, "/resources/lgbtq");
-    // Grouped (option B): The Trevor Project under Talk to Someone Now, PFLAG under Ongoing Support
+    // Grouped: The Trevor Project under Talk to Someone Now, PFLAG under Ongoing Support
     await expect(page.getByRole("region", { name: "Ongoing Support" }).getByRole("heading", { level: 3, name: "PFLAG" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Visit their website.*PFLAG/ })).toHaveAttribute("target", "_blank");
     await scan(page, "/resources/scholarships");
@@ -910,7 +910,7 @@ test.describe("Community", () => {
       await expect(page.getByText("Posted!")).toHaveCount(0);
     });
 
-    // Students' photos (Dec 9): only with photo permission. The test turns theirs off first and puts it
+    // Students' photos: only with photo permission. The test turns theirs off first and puts it
     // back after, so an admin can leave it on for demos
     test("without photo permission, they're told who to ask instead of a photo button", async ({ page }, testInfo) => {
       // It changes shared demo data (their photo permission), so it runs at computer size only: the
@@ -1118,7 +1118,7 @@ test.describe("Community comments and reactions", () => {
       await herPost(page).getByRole("button", { name: "Turn comments back on" }).click();
       await expect(herPost(page).getByLabel("Write a comment")).toBeVisible();
     });
-    // From code review: editing follows the same rules as adding a comment
+    // Editing follows the same rules as adding a comment
     test("can't edit their comment after comments are turned off", async ({ page }, testInfo) => {
       test.skip(testInfo.project.name === "phone", "Runs at computer size only (it switches their post)");
       const text = `Edit test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
@@ -1147,7 +1147,7 @@ test.describe("Community comments and reactions", () => {
       }
     });
 
-    // From code review: a comment that's being checked can be deleted, but not edited
+    // A comment that's being checked can be deleted, but not edited
     test("a comment being checked shows only Delete", async ({ page }, testInfo) => {
       await openCommunity(page);
       const post = welcomePost(page);
@@ -1172,7 +1172,7 @@ test.describe("Community comments and reactions", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("parent") });
 
-    // Parents never comment. Reactions follow PARENT_REACTIONS (Dec 11: every post): Alex Parent can
+    // Parents never comment. Reactions follow PARENT_REACTIONS (every post): Alex Parent can
     // react to their child Test Student A's post, a facilitator's post and a mentor's post.
     // Nothing is clicked, so the shared demo data isn't changed.
     test("reads comments, can't comment, and reacts to every post", async ({ page }) => {
@@ -1228,8 +1228,8 @@ test.describe("Reports and admin moderation", () => {
       await comment.getByRole("button", { name: "Send report" }).click();
       await expect(comment.getByText("Thank you. A staff member will look at this.")).toBeVisible();
 
-      // The admin's home page lists it under "Your Next Steps", and Review shows a count badge
-      // (decided Nov 18); the page passes the axe scan with both showing
+      // The admin's home page lists it under "Your Next Steps", and Review shows a count badge;
+      // the page passes the axe scan with both showing
       await adminPage.goto("/admin");
       const steps = adminPage.getByRole("region", { name: "Your Next Steps" });
       await expect(steps.getByRole("link", { name: /report(s)? to review/ })).toBeVisible({ timeout: 30_000 });
@@ -1247,7 +1247,7 @@ test.describe("Reports and admin moderation", () => {
 
       await card.getByRole("button", { name: "No action needed for this report" }).click();
       await expect(adminPage.getByRole("article").filter({ hasText: note })).toHaveCount(0);
-      // Recorded in the audit log (its own page since Nov 28, linked from Review)
+      // Recorded in the audit log (its own page, linked from Review)
       await adminPage.getByRole("link", { name: "See every admin action in the audit log" }).click();
       await expect(adminPage.getByText(/marked no action needed on a report about a comment/).first()).toBeVisible({ timeout: 30_000 });
 
@@ -1321,7 +1321,7 @@ test.describe("Reports and admin moderation", () => {
       await hidden.getByRole("button", { name: "Remove this post" }).click();
       await hidden.getByRole("button", { name: "Yes, remove" }).click();
       await expect(hiddenSection.getByRole("listitem").filter({ hasText: text })).toHaveCount(0);
-      // Recorded in the audit log (its own page since Nov 28, linked from Review)
+      // Recorded in the audit log (its own page, linked from Review)
       await adminPage.getByRole("link", { name: "See every admin action in the audit log" }).click();
       await expect(adminPage.getByText(new RegExp(`removed a post .*${text}`))).toBeVisible({ timeout: 30_000 });
     } finally {
@@ -1380,7 +1380,7 @@ test.describe("Review queue and audit log", () => {
       await post.getByLabel("Write a comment").fill(text);
       await post.getByRole("button", { name: "Comment", exact: true }).click();
       await expect(post.getByText("This is being checked by a staff member")).toBeVisible();
-      // ...with the community rules reminder, automatically (decided Nov 19)
+      // ...with the community rules reminder, automatically
       await expect(post.getByText(/A reminder of our community rules: be kind/)).toBeVisible();
 
       // The admin sees it under "Being Checked", with why, how long, and the post it's on
@@ -1397,7 +1397,7 @@ test.describe("Review queue and audit log", () => {
       // Allow: it leaves the queue and is recorded
       await card.getByRole("button", { name: "Allow this comment" }).click();
       await expect(queue.getByRole("article").filter({ hasText: text })).toHaveCount(0);
-      // (Recorded in the audit log, checked below: Review links to it instead of listing actions, Nov 28)
+      // (Recorded in the audit log, checked below: Review links to it instead of listing actions)
 
       // The student now sees it published
       await studentPage.reload();
@@ -1425,7 +1425,7 @@ test.describe("Review queue and audit log", () => {
  * Bright Path groups: the facilitator opens Tech Explorers from My Groups and edits its
  * plan: one with an email address is refused by the automatic check, a good one is saved and
  * shown with "Last updated by". (The original plan is put back afterwards.) Test Student A sees
- * their group with its mentor and their classmates by full name (Dec 11), and no Edit
+ * their group with its mentor and their classmates by full name, and no Edit
  * link. The group mentor (Riley) can edit. Each page passes the axe scan.
  */
 test.describe("Bright Path groups", () => {
@@ -1464,7 +1464,7 @@ test.describe("Bright Path groups", () => {
 Email me at maya@example.org`);
       await page.getByRole("button", { name: "Save the Summary and Plan" }).click();
       await expect(page.getByText("Email addresses can't be shared here")).toBeVisible();
-      // What was typed stays in the box (from code review), so nothing is lost
+      // What was typed stays in the box, so nothing is lost
       await expect(plan).toHaveValue(new RegExp(marker + "[\\s\\S]*maya@example\\.com"));
 
       // A good plan, with a heading, a bullet and an ordinary link: saved
@@ -1477,7 +1477,7 @@ Helpful link: https://developer.mozilla.org`);
       await page.getByRole("link", { name: /Back to the group.s page/ }).click();
       await expect(page.getByRole("heading", { level: 3, name: marker })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("link", { name: /developer\.mozilla\.org/ })).toBeVisible();
-      // The group page's other tabs (Dec 10, 3D) pass the axe scan too
+      // The group page's other tabs pass the axe scan too
       await scan(page, `${new URL(page.url()).pathname}?tab=plan`);
       await expect(page.getByText(/Last updated by Maya Facilitator/)).toBeVisible();
       await scan(page, `${new URL(page.url()).pathname}?tab=people`);
@@ -1490,7 +1490,7 @@ Helpful link: https://developer.mozilla.org`);
     }
   });
 
-  // From code review: a held group edit isn't saved, and the admins see it on Review
+  // A held group edit isn't saved, and the admins see it on Review
   test("a held plan edit shows on Review as a group plan alert, and the admin marks it reviewed", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     const admin = ACCOUNTS.find((a) => a.role === "admin")!;
@@ -1536,11 +1536,11 @@ Helpful link: https://developer.mozilla.org`);
       await page.goto("/my-programs");
       await page.getByRole("link", { name: "Tech Explorers" }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Tech Explorers" })).toBeVisible({ timeout: 30_000 });
-      // Dec 10 (3D): the people are on the People tab
+      // The people are on the People tab
       await page.getByRole("navigation", { name: "Group page sections" }).getByRole("link", { name: "People" }).click();
       const people = page.getByRole("region", { name: "Who’s in the Group" });
       await expect(people.getByText("Riley Mentor")).toBeVisible({ timeout: 30_000 });
-      // Classmates show by full name (Dec 11), not "Jada D."
+      // Classmates show by full name, not "Jada D."
       await expect(people.getByText(/Jada D\w+/)).toBeVisible();
       await expect(people.getByText(/Jada D\./)).toHaveCount(0);
       await expect(page.getByRole("link", { name: /^Edit/ })).toHaveCount(0);
@@ -1599,7 +1599,7 @@ test.describe("Projects", () => {
     const marker = `Step test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
     const page = await (await browser.newContext({ storageState: authFile("instructor") })).newPage();
     try {
-      // The project is Team Lantern's brief (project teams, Dec 17)
+      // The project is Team Lantern's brief (project teams)
       await page.goto(`/my-programs/${project!.class_id}`);
       const ours = page.getByRole("region", { name: "The Brief" });
       await expect(ours.getByText("Homework Helper App")).toBeVisible({ timeout: 30_000 });
@@ -1616,7 +1616,7 @@ test.describe("Projects", () => {
       await expect(page.getByText("Email addresses can't be shared here")).toBeVisible();
       await expect(stepsBox).toHaveValue(new RegExp(marker));
 
-      // A good new step: the live preview shows it as it's typed (Dec 10), then it's saved and the earlier ticks stay
+      // A good new step: the live preview shows it as it's typed, then it's saved and the earlier ticks stay
       await stepsBox.fill(`${existing}\n${marker}`);
       await expect(page.locator("details").filter({ hasText: "Preview: What the Students See" }).getByText(marker, { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Save the Project" }).click();
@@ -1628,7 +1628,7 @@ test.describe("Projects", () => {
       await expect(stepsRegion.getByText(`${done} of ${total} steps done. Keep going!`)).toBeVisible();
       await scan(page, `/projects/${project!.id}`);
 
-      // Dec 12: staff see who's still working on a step, and can mark it completed for the whole group
+      // Staff see who's still working on a step, and can mark it completed for the whole group
       const newStep = stepsRegion.getByRole("listitem").filter({ hasText: marker });
       await expect(newStep.getByText(/^0 of \d+ done · Still working on it: /)).toBeVisible();
       await stepsRegion.getByRole("button", { name: `Mark completed for the whole group: ${marker}` }).click();
@@ -1636,7 +1636,7 @@ test.describe("Projects", () => {
       await expect(newStep.getByText("Completed", { exact: true })).toBeVisible();
       await expect(stepsRegion.getByRole("button", { name: `Undo completed for the whole group: ${marker}` })).toBeVisible();
 
-      // Feedback (its own tab, Dec 10): an unkind one is refused; a kind one is added
+      // Feedback (its own tab): an unkind one is refused; a kind one is added
       await page.getByRole("navigation", { name: "Project sections" }).getByRole("link", { name: "Feedback" }).click();
       const feedback = page.getByLabel(/Your feedback/);
       await feedback.fill(`${marker} you're so stupid`);
@@ -1645,7 +1645,7 @@ test.describe("Projects", () => {
       await feedback.fill(`${marker}: great progress this week!`);
       await page.getByRole("button", { name: "Add Feedback" }).click();
       await expect(page.getByText("Feedback added. Everyone in the group can see it now.")).toBeVisible();
-      // The Feedback tab, with the new feedback and the form, passes the axe scan (Dec 10)
+      // The Feedback tab, with the new feedback and the form, passes the axe scan
       await scan(page, `/projects/${project!.id}?tab=feedback`);
       await expect(page.getByRole("article", { name: "Feedback from Maya Facilitator" }).first()).toContainText(marker);
     } finally {
@@ -1676,7 +1676,7 @@ test.describe("Projects", () => {
   });
 
   /**
-   * Plan and Steps tracking (Dec 12): Test Student A ticks their own project step and plan
+   * Plan and Steps tracking: Test Student A ticks their own project step and plan
    * item (their ticks only, "Nice work!"), and never sees counts or names; the facilitator sees who's
    * still working on it, and adds a whole-group event to the checklist on the edit page. Their ticks
    * and the test item are removed at the end. Computer size only (it changes shared demo data).
@@ -1688,7 +1688,7 @@ test.describe("Projects", () => {
     test.skip(reason !== null, reason ?? "");
     const { data: studentRow } = await db().from("profiles").select("id").ilike("email", student.email!).single();
     const { data: project } = await db().from("projects").select("id, class_id").eq("title", "Homework Helper App").single();
-    // The plan checklist is the career group's (the project is Team Lantern's, Dec 17)
+    // The plan checklist is the career group's (the project is Team Lantern's)
     const { data: career } = await db().from("classes").select("id").eq("name", "Tech Explorers").single();
     const marker = `Checklist test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
     const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
@@ -1785,7 +1785,7 @@ test.describe("Projects", () => {
       await expect(page.getByRole("link", { name: "Homework Helper App" })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("link", { name: "Community Voices Day" })).toHaveCount(0);
       await page.getByRole("link", { name: "Homework Helper App" }).click();
-      // Dec 12: mentors see each step's progress, but only facilitators and admins mark it for the group
+      // Mentors see each step's progress, but only facilitators and admins mark it for the group
       const steps = page.getByRole("region", { name: "Steps" });
       await expect(steps.getByText(/^(\d+ of \d+ done|Completed)/).first()).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("button", { name: /^Mark completed for the whole group/ })).toHaveCount(0);
@@ -1844,12 +1844,12 @@ test.describe("Project Spaces", () => {
       await db().from("projects").update({ notes: mentorLink }).eq("id", project!.id);
       try {
         await scan(page, `/projects/${project!.id}`);
-        // Notes and the discussion are on their own tab (Dec 10); the scan above is the Steps tab
+        // Notes and the discussion are on their own tab; the scan above is the Steps tab
         await page.getByRole("navigation", { name: "Project sections" }).getByRole("link", { name: "Notes and Discussion" }).click();
         await expect(page).toHaveURL(/\?tab=notes$/, { timeout: 30_000 });
         await expect(page.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
 
-        // A project team's project (Dec 17): its talk is in the team chat
+        // A project team's project: its talk is in the team chat
         const discussion = page.getByRole("region", { name: "Team Chat" });
         await expect(discussion.getByRole("link", { name: "Open the team chat" })).toHaveAttribute("href", `/messages/group/${project!.class_id}`, {
           timeout: 30_000,
@@ -1917,7 +1917,7 @@ test.describe("Project Spaces", () => {
     });
   });
 
-  // Send an Announcement (decided Nov 23): facilitators see names only, never the email address
+  // Send an Announcement: facilitators see names only, never the email address
   // or phone number a message went to (admins see those in the Message Log)
   test("the facilitator's message history has no email addresses or phone numbers", async ({ browser }) => {
     const facilitator = ACCOUNTS.find((a) => a.role === "instructor")!;
@@ -1937,10 +1937,10 @@ test.describe("Project Spaces", () => {
 });
 
 /**
- * Group chats (part 1): a student sends a message in their group's chat, their
+ * Group chats: a student sends a message in their group's chat, their
  * group's mentor sees it, a phone number is stopped, and parents have no group chats. Every
  * role sees "Contact the Program Office". They add an emoji with the Emojis
- * button, the mentor reacts with a heart and sees only their own reaction, with no count (Dec 12),
+ * button, the mentor reacts with a heart and sees only their own reaction, with no count,
  * and the student, who wrote the message, sees the count and who reacted. Test messages (and their
  * reactions) are removed at the end.
  */
@@ -2082,14 +2082,14 @@ test.describe("Group chat", () => {
       await staffPage.getByLabel("Also email it to parents who get emails").uncheck();
       await staffPage.getByRole("button", { name: "Send to parents" }).click();
       await expect(staffPage.getByText("Sent to 1 parent.")).toBeVisible({ timeout: 30_000 });
-      // The history is on its own page (Nov 28)
+      // The history is on its own page
       await staffPage.getByRole("link", { name: "See sent messages and who has read them" }).click();
       await expect(staffPage).toHaveURL(/\/messages\/parents\/sent$/, { timeout: 30_000 });
       await expect(staffPage.locator("article").filter({ hasText: title }).getByText("Seen by 0 of 1")).toBeVisible({ timeout: 30_000 });
 
-      // Alex is told on their home page and by the number on Messages (Nov 28), then reads it
+      // Alex is told on their home page and by the number on Messages, then reads it
       await parentPage.goto("/parent");
-      // Dec 10 (option A): the white From the Bright Path Team card shows how many are new and the newest one
+      // The white From the Bright Path Team card shows how many are new and the newest one
       const team = parentPage.getByRole("region", { name: "From the Bright Path Team" });
       await expect(team.getByText(/^\d+ new messages?$/)).toBeVisible({ timeout: 30_000 });
       await expect(parentPage.getByRole("link", { name: /^Messages \(\d+ new\)$/ }).first()).toBeAttached();
@@ -2099,7 +2099,7 @@ test.describe("Group chat", () => {
       await expect(notice.getByText("New", { exact: true })).toBeVisible();
       await expect(notice.getByRole("link", { name: "programs@example.org" })).toBeVisible();
 
-      // Dec 10: they give it a thumbs up; only staff see who reacted
+      // They give it a thumbs up; only staff see who reacted
       const thumbs = notice.getByRole("button", { name: "Thumbs up" });
       await thumbs.click();
       await expect(thumbs).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
@@ -2125,7 +2125,7 @@ test.describe("Group chat", () => {
     const page = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
     try {
       await page.goto("/messages");
-      // Only the Program Office: no group chat section or students' wording (Nov 28)
+      // Only the Program Office: no group chat section or students' wording
       await expect(page.getByText("Messages from the Bright Path team, and how to reach the Program Office.")).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("heading", { name: "Group Chats" })).toHaveCount(0);
       await expect(page.getByText(/one-on-one messages with other students/)).toHaveCount(0);
@@ -2140,7 +2140,7 @@ test.describe("Group chat", () => {
 });
 
 /**
- * One-on-one messages (part 2): off until a student turns them on, and only with students
+ * One-on-one messages: off until a student turns them on, and only with students
  * who have them on too. Test Student A turns them on in the app; Test Student B (who has no
  * login) is turned on in the database. A starts a conversation and sends a message; a mentor
  * can't open it; when B turns them off, the conversation closes. Everything is put back at the end.
@@ -2165,7 +2165,7 @@ test.describe("One-on-one messages", () => {
       .or("email.ilike.delivered+studenta@messagebird.dev,email.ilike.delivered+studentb@messagebird.dev");
     const a = students!.find((g) => (g.email as string).toLowerCase() === "delivered+studenta@messagebird.dev")!;
     const b = students!.find((g) => (g.email as string).toLowerCase() === "delivered+studentb@messagebird.dev")!;
-    const bName = `${(b.nickname as string | null)?.trim() || b.first_name} ${b.last_name as string}`; // full names (Dec 11)
+    const bName = `${(b.nickname as string | null)?.trim() || b.first_name} ${b.last_name as string}`; // full names
     const text = `One-on-one test ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
 
     await db().from("profiles").update({ direct_messages_on: false }).eq("id", a.id);
@@ -2232,7 +2232,7 @@ test.describe("Day details", () => {
     test.skip(reason !== null, reason ?? "");
 
     // The first Saturday from 8 days ahead that has no details yet, so a real Saturday is never
-    // changed (a Saturday: huddles only show for Saturdays, from the code review)
+    // changed (a Saturday: huddles only show for Saturdays)
     const { data: taken } = await db().from("program_days").select("day");
     const used = new Set((taken ?? []).map((d) => d.day as string));
     const start = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000);
@@ -2256,7 +2256,7 @@ test.describe("Day details", () => {
       const form = adminPage.getByRole("form", { name: `Details for ${formatDay(start.toISOString())}` });
       await form.getByLabel("Skill of the day").fill("Teamwork");
       await form.getByLabel("Session name").fill("Build the Prototype");
-      // Dec 15: a huddle two days before, which then shows under Huddles
+      // A huddle two days before, which then shows under Huddles
       const huddle = new Date(`${day}T12:00:00Z`);
       huddle.setUTCDate(huddle.getUTCDate() - 2);
       await form.getByLabel(/^Huddle date/).fill(huddle.toISOString().slice(0, 10));
@@ -2308,7 +2308,7 @@ test.describe("Schedule", () => {
     });
 
   // A session next week for each demo group, so the tests don't depend on the demo dates (which
-  // run out in December); removed again at the end (code review)
+  // run out in December); removed again at the end
   const added: string[] = [];
   test.beforeAll(async ({}, testInfo) => {
     const { data: groups } = await db().from("classes").select("id").in("name", ["Tech Explorers", "Leadership Circle"]);
@@ -2340,7 +2340,7 @@ test.describe("Schedule", () => {
       await expect(first.getByRole("link", { name: /^(Tech Explorers|Leadership Circle)$/ })).toHaveAttribute("href", /^\/my-programs\//);
       await expect(first.getByRole("link", { name: /^Add to calendar/ })).toHaveAttribute("href", /^\/schedule\/calendar\?session=/);
 
-      // The season at a glance (Nov 30 design): one dot per Bright Path Saturday, starting with Kickoff
+      // The season at a glance: one dot per Bright Path Saturday, starting with Kickoff
       const season = page.getByRole("region", { name: "This Season" });
       await expect(season.getByRole("listitem").first()).toContainText("Kickoff");
       // Exactly one day is marked Next (or Today) while the season has days left, and it's the first one not done
@@ -2383,7 +2383,7 @@ test.describe("Schedule", () => {
     });
   });
 
-  // Home pages (decided Nov 23): every home page shows the next sessions, and facilitators have
+  // Home pages: every home page shows the next sessions, and facilitators have
   // their own home page instead of landing on the Schedule
   test.describe("as a facilitator", () => {
     const facilitator = ACCOUNTS.find((a) => a.role === "instructor")!;
@@ -2395,7 +2395,7 @@ test.describe("Schedule", () => {
       await page.goto("/");
       await expect(page).toHaveURL(/\/facilitator$/, { timeout: 30_000 });
       await expect(page.getByRole("heading", { level: 1, name: /^Hi, / })).toBeVisible();
-      // Their next session (uniform home pages, Dec 8: the student home's Next Session card)
+      // Their next session (uniform home pages: the student home's Next Session card)
       const next = page.getByRole("region", { name: /Next (Session|Bright Path)$/ });
       await expect(next.getByRole("link", { name: "See the full schedule" })).toHaveAttribute("href", "/schedule", { timeout: 30_000 });
       await expect(page.getByRole("region", { name: "My Groups" }).getByRole("link", { name: "Tech Explorers" })).toBeVisible();
@@ -2427,7 +2427,7 @@ test.describe("Schedule", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("parent") });
 
-    // Dec 10: My Child(ren) is the first row of What's New, the page shows each child's session,
+    // My Child(ren) is the first row of What's New, the page shows each child's session,
     // badges, group and the team's messages, and the top bar has a bold Log out button
     test("opens My Child from What's New, and sees a Log out button at the top", async ({ page }, testInfo) => {
       await page.goto("/parent");
@@ -2473,7 +2473,7 @@ test.describe("Schedule", () => {
 });
 
 /**
- * Admin Sessions (decided Nov 23): only admins add, move or cancel sessions, with date and time
+ * Admin Sessions: only admins add, move or cancel sessions, with date and time
  * pickers in Eastern time. The test uses dates in June 2027 (after the demo Saturdays) and removes
  * its sessions at the end.
  */
@@ -2496,7 +2496,7 @@ test.describe("Managing sessions on the Schedule", () => {
     const marker = `Sessions test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
     const page = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
     try {
-      // Sessions are managed on the Schedule (folded in Nov 24); the old address forwards there
+      // Sessions are managed on the Schedule; the old address forwards there
       const old = await page.request.get("/admin/sessions", { maxRedirects: 0 });
       expect(old.headers()["location"]).toMatch(/\/schedule$/);
       await scan(page, "/schedule");
@@ -2752,7 +2752,7 @@ test.describe("Time limits", () => {
 });
 
 /**
- * The Message Log (part 3): the admin opens it from the admin home page, sees the
+ * The Message Log: the admin opens it from the admin home page, sees the
  * delivery totals, and filters to texts only: every message listed is a text. Both views pass
  * the axe scan. (It only reads: nothing is sent, and "Check for Updates" isn't clicked, so the
  * tests never contact Bird.)
@@ -2784,12 +2784,12 @@ test.describe("Message Log", () => {
 });
 
 /**
- * Suspensions (part 2), with Test Student B, so the shared Test Student A login used
+ * Suspensions, with Test Student B, so the shared Test Student A login used
  * by other tests running at the same time is never suspended. If B has no login, the test
  * gives them a demo login (like Admin, Demo logins) and removes it again at the end.
  * A held comment by B shows their history on Review. The admin suspends B for 1 day; B sees the
  * pause notice (scanned) and has no comment box. The admin lifts it; B can comment again. The
- * audit log shows the suspension. (There's no separate warning: decided Nov 19.)
+ * audit log shows the suspension. (There's no separate warning.)
  */
 test.describe("Suspensions", () => {
   const admin = ACCOUNTS.find((a) => a.role === "admin")!;
@@ -2940,7 +2940,7 @@ test.describe("Block, as part of Report", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  /** Their id, and their name as other students see it ("Nickname or first name" + last name, Dec 11) */
+  /** Their id, and their name as other students see it ("Nickname or first name" + last name) */
   async function person(email: string) {
     const { data } = await db().from("profiles").select("id, first_name, last_name, nickname").ilike("email", email).single();
     const first = (data!.nickname as string | null)?.trim() || (data!.first_name as string);
@@ -3042,7 +3042,7 @@ test.describe("Profiles", () => {
   /**
    * LinkedIn links: Riley Mentor adds theirs on My Profile (a page that isn't
    * LinkedIn is refused), and Test Student A sees it on Riley's profile. A student's own link needs
-   * "I'm 16 or older" ticked (Dec 14). Both links are removed at the end. Computer size only.
+   * "I'm 16 or older" ticked. Both links are removed at the end. Computer size only.
    */
   test("a mentor adds their LinkedIn link, and a student sees it on their profile", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
@@ -3074,7 +3074,7 @@ test.describe("Profiles", () => {
         { timeout: 30_000 },
       );
       await scan(studentPage, `/people/${riley!.id}`);
-      // Dec 14: a student can add theirs too, but only after ticking "I'm 16 or older"
+      // A student can add theirs too, but only after ticking "I'm 16 or older"
       await studentPage.goto("/profile");
       const linkedInField = studentPage.getByLabel("LinkedIn profile");
       await expect(linkedInField).toBeVisible({ timeout: 30_000 });
@@ -3133,7 +3133,7 @@ test.describe("Profiles", () => {
     /**
      * Opens My profile, fills in some fields and presses Save. Waits until the app has
      * started up in the browser first: typing sooner can add the text in front of what's
-     * already there instead of replacing it (that happened on Nov 15 and saved the text).
+     * already there instead of replacing it (that has happened and saved the text).
      */
     async function saveProfileWith(page: Page, fields: Record<string, string>) {
       await page.goto("/profile");
@@ -3203,7 +3203,7 @@ test.describe("Profiles", () => {
 /**
  * App feel on phones: every role gets a tab bar at the bottom at phone size
  * (not on computers). Home, Community and Messages come first for everyone; parents also
- * get My Child (or My Children), admins get Review (decided Nov 12). The app can be installed.
+ * get My Child (or My Children), admins get Review. The app can be installed.
  */
 test.describe("Tab bar", () => {
   for (const account of ACCOUNTS) {
@@ -3417,9 +3417,9 @@ test.describe("Notification settings", () => {
 });
 
 /**
- * Morning peer groups (Dec 16): an admin's Peer Groups page lists a group with its peer leader and
+ * Morning peer groups: an admin's Peer Groups page lists a group with its peer leader and
  * students; the peer leader (Test Student A, made one for this test) sees it as a "Peer Group" card on
- * My Groups (not a menu item, Dec 16), opens its page (its students and their check-ins), ticks
+ * My Groups (not a menu item), opens its page (its students and their check-ins), ticks
  * one that stays ticked, has the group's chat in Messages and their huddles on the Schedule. The group
  * is deleted and their tag put back at the end. Computer size only.
  */
@@ -3495,7 +3495,7 @@ test.describe("Peer groups", () => {
       await expect(studentPage.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 30_000 });
       if (leads) {
         // One student's tick for the next Saturday: saved (checked in the database), still there after
-        // a reload, and put back the way it was at the end (only their row, code review)
+        // a reload, and put back the way it was at the end (only their row)
         const row = studentPage.locator("[data-student]").first();
         await expect(row).toBeVisible({ timeout: 30_000 });
         tickStudent = (await row.getAttribute("data-student"))!;
@@ -3655,7 +3655,7 @@ test.describe("Project teams", () => {
       // The admin's Project Teams page lists it with its students and their roles (scanned)
       await scan(adminPage, "/admin/teams");
       await expect(adminPage.getByRole("list", { name: "Students on Team Lantern" })).toContainText("Project Manager", { timeout: 30_000 });
-      // "Take Off" asks first (Dec 18); Cancel leaves them on the team
+      // "Take Off" asks first; Cancel leaves them on the team
       const students = adminPage.getByRole("list", { name: "Students on Team Lantern" });
       await expect(adminPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
       await students.getByRole("button", { name: /^Take Off/ }).first().click();
@@ -3693,7 +3693,7 @@ test.describe("Project teams", () => {
 });
 
 /**
- * Projects belong to project teams (Dec 17: "the project team is the work unit"): a career
+ * Projects belong to project teams ("the project team is the work unit"): a career
  * group's page has no project section, and its project page doesn't open. Computer size only.
  */
 test.describe("Career groups have no project", () => {

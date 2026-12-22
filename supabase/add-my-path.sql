@@ -1,6 +1,6 @@
 -- =====================================================================
--- My Path, with My Portfolio (decided Nov 24).
--- Private to each student (Settled Plan): nobody else sees it in the app, not mentors, staff or
+-- My Path, with My Portfolio.
+-- Private to each student: nobody else sees it in the app, not mentors, staff or
 -- parents. (An admin using "View as" sees the demo student's, read only.)
 --  - my_path: their first and second cluster choice, their stage (Discovering, Focusing or Going Deeper), the
 --    career wheel areas that interest them, their roadmap (now, near future, longer term), their top

@@ -6,7 +6,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Bright Path Links: this role's links to the sign-up system and the Bright Path site, as cards like
- * the other Resources pages (Dec 6: on Resources, not home pages). Each link names the site it
+ * the other Resources pages (on Resources, not home pages). Each link names the site it
  * opens ("Log in to the sign-up system"), with a line for this role on what's there and how to log in, and
  * opens in a new tab, which screen readers hear.
  */

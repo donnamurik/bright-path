@@ -9,7 +9,7 @@ export type { Badge } from "@/lib/badge-art";
  * Badges. The sign-up system awards each Saturday's skill badge (attendance drives
  * it, about 2 hours after the session); the app only shows them and never awards one. The
  * season's badges are the Saturdays on the Schedule that have a skill (program_days), so if a
- * skill changes there (the Nov 21 skill is pending), the badge follows. Server only.
+ * skill changes there, the badge follows. Server only.
  */
 
 /** The season's Saturdays that have a skill badge, in order. Throws if the database fails. */
@@ -29,7 +29,7 @@ type EarnedRow = { day: string; verify_url: string | null; earned_at: string };
 /**
  * The season's badges, with what they have earned. An earned badge whose Saturday has no skill any
  * more (or if the season couldn't load) still shows, as "Bright Path badge" in a plain circle:
- * a badge they earned never quietly disappears (from the code review).
+ * a badge they earned never quietly disappears.
  */
 function toBadges(days: { day: string; skill: string }[], earned: EarnedRow[]): Badge[] {
   const byDay = new Map(earned.map((e) => [e.day, e]));

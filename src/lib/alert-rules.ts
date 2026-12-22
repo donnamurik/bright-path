@@ -15,7 +15,7 @@ export function alertsOn(role: Role, setting: boolean | null): boolean {
 
 /**
  * Texts are off everywhere until the US carrier registration is done and the Notification Settings
- * page offers a text choice (from the code review, Nov 28: nobody should get texts they
+ * page offers a text choice (nobody should get texts they
  * can't turn off in the app). Change to true then, and add the text choice to /settings.
  */
 export const TEXTS_READY = false;

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Plan and Steps tracking (Dec 12)
+-- Plan and Steps tracking
 --
 --  - plan_items: a group's plan as a checklist, in phases ("Getting Started"...). Each item is
 --    either 'each' (every student does it and ticks it themselves) or 'event' (a whole-group event,
@@ -115,7 +115,7 @@ cross join (values
 where c.name = 'Leadership Circle'
   and not exists (select 1 from public.plan_items i where i.class_id = c.id);
 
--- Saving a checklist all at once (from the code review): delete the removed items (their ticks go
+-- Saving a checklist all at once: delete the removed items (their ticks go
 -- with them), update the kept ones and add the new ones in one transaction, so a failure can't
 -- leave half a list. Only our server calls it (after its checks and the automatic check).
 create or replace function public.save_plan_checklist(p_class uuid, p_items jsonb)

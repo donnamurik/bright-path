@@ -3,7 +3,7 @@
 --  - Staff can now ALLOW a post or comment that automatic moderation held ("being checked"):
 --    it's published. The audit log records it as "allow".
 --  - A held item's check (moderation_checks) records what staff decided: allow, hide or
---    remove (warn and suspend come with part 2).
+--    remove (and suspend, added later).
 -- Nothing else changes: no new tables, and the security rules stay the same.
 --
 -- Run once in the Supabase SQL Editor, after add-moderation.sql and add-reports.sql.

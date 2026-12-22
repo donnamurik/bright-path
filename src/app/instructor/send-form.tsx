@@ -6,7 +6,7 @@ import { PageHeading } from "@/app/page-heading";
 import { KIND_LABEL, SENDABLE_NEWS_KINDS, type SendableNewsKind } from "@/lib/news-kinds";
 import { TEXTS_READY } from "@/lib/alert-rules";
 
-// Names only, never the email address or phone number (decided Nov 23)
+// Names only, never the email address or phone number
 type Result = { name: string; channel: "email" | "sms"; status?: string; error?: string };
 
 /** "Sent: 4 emails and 1 text. 1 couldn't be sent." (names and statuses are in the Message Log) */
@@ -29,7 +29,7 @@ const field =
 
 /**
  * The send form. The page around it (page.tsx) checks who you are first. The history of what was
- * sent is on its own page, the admin Message Log (/admin/messages), not under the form (Nov 28).
+ * sent is on its own page, the admin Message Log (/admin/messages), not under the form.
  */
 export function SendForm() {
   const [sendEmail, setSendEmail] = useState(true);
@@ -38,7 +38,7 @@ export function SendForm() {
   const [message, setMessage] = useState("");
   const [classTime, setClassTime] = useState("");
   const [postToNews, setPostToNews] = useState(true); // announcements also go to News
-  const [newsKind, setNewsKind] = useState<SendableNewsKind>("announcement"); // which kind of News post (Nov 28)
+  const [newsKind, setNewsKind] = useState<SendableNewsKind>("announcement"); // which kind of News post
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Result[] | null>(null);
   const [postedToNews, setPostedToNews] = useState(false);
@@ -148,7 +148,7 @@ export function SendForm() {
                 </p>
               </div>
             </div>
-            {/* Which kind of News post (Nov 28): a closure sent by text also shows under Closures */}
+            {/* Which kind of News post: a closure sent by text also shows under Closures */}
             {postToNews && (
               <div>
                 <label htmlFor="news-kind" className="font-bold text-ink">
@@ -195,7 +195,7 @@ export function SendForm() {
 
       {error && <p className="mt-6 font-bold text-cranberry">Error: {error}</p>}
 
-      {/* One line after sending, not a list (Nov 28): the details are in the Message Log */}
+      {/* One line after sending, not a list: the details are in the Message Log */}
       {results && (
         <p role="status" className="mt-8 rounded border border-teal bg-cream p-3 text-ink">
           <span className="font-bold">{sentSummary(results)}</span>
@@ -203,7 +203,7 @@ export function SendForm() {
         </p>
       )}
 
-      {/* The history is on its own page (Nov 28), so this page stays about sending */}
+      {/* The history is on its own page, so this page stays about sending */}
       <p className="mt-6">
         <Link
           href="/admin/messages"

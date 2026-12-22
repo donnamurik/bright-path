@@ -32,7 +32,7 @@ const TRY_AGAIN = "Something went wrong, and your message wasn't sent. Please tr
 
 /**
  * Send a message in a group chat, or in a one-on-one conversation between
- * two students (part 2). A group chat: only people in the group (and admins). One-on-one:
+ * two students. A group chat: only people in the group (and admins). One-on-one:
  * only its two students, while both have one-on-one messages on and there's no block. Never
  * parents, a mentor who isn't cleared, someone whose posting is paused, or "View as".
  * The automatic check comes first:
@@ -69,7 +69,7 @@ export async function sendChatMessage(previous: ChatFormState, formData: FormDat
     const problem = await directSendProblem(profile, place.conversationId).catch(() => TRY_AGAIN);
     if (problem) return fail(problem);
   }
-  // Rate limit, counted only once the message passes its checks (code review)
+  // Rate limit, counted only once the message passes its checks
   if (await overLimit(`chat:${profile.id}`, LIMITS.chatPerPerson, profile.email)) return fail(SLOW_DOWN);
 
   const check = await moderate({

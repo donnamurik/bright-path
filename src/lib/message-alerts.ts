@@ -14,7 +14,7 @@ import { alertsOn } from "@/lib/alert-rules";
  *  - None during quiet hours, and no catch-up email afterwards: it waits in the app.
  *  - Email only for now: texts wait for the US carrier registration.
  *  - PROTOTYPE: only demo accounts with demo addresses (@messagebird.dev) are ever emailed.
- *  - Not while they're in the conversation (opened in the last 10 minutes), from the code review.
+ *  - Not while they're in the conversation (opened in the last 10 minutes).
  * Read and written with the secret key. Failures are logged without names, emails or text.
  */
 
@@ -244,7 +244,7 @@ export async function sendReactionAlert(place: AlertPlace, writerId: string, rea
   if (logError) console.error("Reaction alerts: logging failed:", logError.message);
 }
 
-/** Opened in the last this-many minutes counts as being in the conversation now (from the code review) */
+/** Opened in the last this-many minutes counts as being in the conversation now */
 const ACTIVE_MINUTES = 10;
 
 /**

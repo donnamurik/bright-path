@@ -2,7 +2,7 @@ import { cache } from "react";
 
 /**
  * Time limits for requests to the database (Supabase) and to Bird. Without them,
- * a request with no answer waits forever: on Nov 12 the Profile page hung for 8 minutes.
+ * a request with no answer waits forever: once the Profile page hung for 8 minutes.
  * With them, the request gives up after a few seconds, it's logged for staff (only what timed
  * out and for how long: never names, emails or phone numbers), and the page shows
  * "This is taking longer than usual" with a Try Again button (src/app/error.tsx).

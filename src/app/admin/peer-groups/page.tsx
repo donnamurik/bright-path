@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Peer Groups · Admin · Bright Path"
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * Peer Groups (admins only, Dec 16): the morning peer groups, about 10 to
+ * Peer Groups (admins only): the morning peer groups, about 10 to
  * 12 students each, the same all season, each led by a peer leader. Make a group, pick its peer
  * leader (students with the Peer Leader tag on People), and add or take out students. Each group gets a
  * group chat that staff can read; its peer leader gets their own page with their students.
@@ -103,7 +103,7 @@ async function PeerGroups() {
                 .filter((id) => names.has(id) && (g.students.some((p) => p.id === id) || !inAGroup.has(id)))
                 .map((id) => ({ id, name: names.get(id)!.name }))
                 .sort(byName);
-              // The current leader always shows, so saving never clears them by surprise (code review)
+              // The current leader always shows, so saving never clears them by surprise
               if (g.leader && !leaders.some((l) => l.id === g.leaderId)) leaders.unshift({ id: g.leader.id, name: g.leader.name });
               return (
                 <li key={g.id} className="rounded-lg border border-grey/40 border-t-[6px] border-t-teal bg-white p-5 text-ink">

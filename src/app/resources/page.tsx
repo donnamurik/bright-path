@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Resources · Bright Path" };
 
 /**
  * Resources: a calm main page, the same for every role: one card per
- * category, each with its icon (Dec 10) and opening its own page, so this page never gets busy.
- * No Help Now box at the top (Dec 10): the 24/7 lines are first on their category pages,
+ * category, each with its icon and opening its own page, so this page never gets busy.
+ * No Help Now box at the top: the 24/7 lines are first on their category pages,
  * 988 in Health and Mental Health and The Trevor Project in LGBTQ+. Organizations are listed with a short description and their
  * website; only the 24/7 help lines show a phone number. Everything is in src/lib/resources-data.ts,
  * except the last card, Bright Path Links, whose links admins set.
@@ -32,7 +32,7 @@ async function Resources() {
   await requireAnyRole(["student", "parent", "instructor", "mentor", "admin"]);
   return (
     <>
-      {/* No Help Now box at the top (Dec 10): 988 is first in Health and Mental Health, and
+      {/* No Help Now box at the top: 988 is first in Health and Mental Health, and
           The Trevor Project is in LGBTQ+ and Health */}
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {RESOURCE_CATEGORIES.map((c) => (

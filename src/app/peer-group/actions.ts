@@ -10,7 +10,7 @@ import { localDay } from "@/lib/local-time";
 const TRY_AGAIN = "Something went wrong, and nothing was saved. Please try again.";
 
 /**
- * The peer leader's attendance follow-up (Dec 16): they tick "Checked in"
+ * The peer leader's attendance follow-up: they tick "Checked in"
  * for a student in their group before a Saturday. Only that group's peer leader (not "View as").
  * Returns an error message, or null when it saved.
  */
@@ -28,7 +28,7 @@ export async function tickCheckin(groupId: string, studentId: string, saturday: 
     return "Only this group's peer leader can tick check-ins.";
   }
   if (!member.data) return "They aren't in this group any more. Please reload the page.";
-  // Only the next Saturday (an old page can't tick a past one, from the code review)
+  // Only the next Saturday (an old page can't tick a past one)
   const next = await nextSaturday(localDay(new Date())).catch(() => null);
   if (next?.day !== saturday) return "That Saturday has passed. Please reload the page for the next one.";
   const { error } = done

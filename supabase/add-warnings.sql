@@ -1,5 +1,5 @@
 -- =====================================================================
--- Warnings and suspensions, for students only (decided Nov 19).
+-- Warnings and suspensions, for students only.
 --  - Warn: the student sees a short reminder of the community rules the next time they open
 --    the app, and taps OK (seen_at).
 --  - Suspend: for a set time (placeholder lengths: 1 day or 1 week, src/lib/consequences.ts).

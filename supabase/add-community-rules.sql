@@ -2,8 +2,8 @@
 -- Community rules on first login:
 --  - Everyone sees the community rules the first time they log in, and agrees before using
 --    the app. The app records when they agreed and which version of the rules they saw.
---  - When the rules change in a way that matters (for example once the program director approves the
---    final wording, or new promises are added), RULES_VERSION in
+--  - When the rules change in a way that matters (for example new wording or new
+--    promises), RULES_VERSION in
 --    src/lib/community-rules-text.ts goes up by one and everyone sees the rules again.
 --  - Only our server records an agreement (after checking who is logged in), so nobody can
 --    mark someone else, or skip the rules from the browser: policies.sql adds both columns

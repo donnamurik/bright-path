@@ -7,7 +7,7 @@ import { mentorCleared, type Profile } from "@/lib/roles";
 import { CHAT_REACTIONS, type ChatReactionKind, type ChatReactionSummary } from "@/lib/chat-limits";
 
 /**
- * Group chats (Messages part 1): one chat for each Bright Path
+ * Group chats: one chat for each Bright Path
  * group, for its students, its facilitators and its cleared mentors; admins can read every chat.
  * Parents aren't in group chats. Text only. Mentors reach students only here, where staff can
  * always read it (the in-app version of "email their program email address with programs@ copied").
@@ -21,9 +21,9 @@ export const CHAT_PAGE = 50;
 export type ChatGroup = {
   id: string;
   name: string;
-  /** The group's career field, for its color (color pass 3), or null */
+  /** The group's career field, for its color, or null */
   field: string | null;
-  /** career, peer or team: with the field, its color (groupColor, Dec 19) */
+  /** career, peer or team: with the field, its color (groupColor) */
   kind: string | null;
   /** The newest message, for the list in Messages (null: no messages yet). person: the sender's
    *  name card for their picture (names, role and avatar only, like the chat itself) */
@@ -42,7 +42,7 @@ export type ChatMessage = {
 
 /**
  * The groups whose chats this person can open (all for admins); none for parents or uncleared
- * mentors. Includes their morning peer group (Dec 16), whose chat works like any group chat.
+ * mentors. Includes their morning peer group, whose chat works like any group chat.
  */
 export async function chatGroupIds(profile: Profile): Promise<string[] | null> {
   if (profile.role === "parent" || !mentorCleared(profile)) return [];

@@ -24,7 +24,7 @@ export function isUuid(value: unknown): value is string {
 /**
  * Text with any email address or phone number replaced by "[contact]", for messages shown to
  * people who shouldn't see contact details, such as a send error from Bird shown to a
- * facilitator (decided Nov 23: names only; admins see the full error in the Message Log).
+ * facilitator (names only; admins see the full error in the Message Log).
  */
 export function hideContacts(text: string | null): string | null {
   if (text === null) return null;

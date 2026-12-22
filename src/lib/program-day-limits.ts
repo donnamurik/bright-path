@@ -14,9 +14,9 @@ export type ProgramDay = {
   /** A career field value ("tech"), or null for every field / each team's own */
   spotlight: string | null;
   goodToKnow: string | null;
-  /** The Saturday's Capstone Challenge milestone (Dec 17, from the Bright Path prototype), or null */
+  /** The Saturday's Capstone Challenge milestone (from the Bright Path prototype), or null */
   challenge?: string | null;
-  /** The huddle's local day, the week before (Dec 15), or null */
+  /** The huddle's local day, the week before, or null */
   huddleDay?: string | null;
 };
 

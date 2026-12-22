@@ -5,7 +5,7 @@ import { mentorCleared, type Profile } from "@/lib/roles";
 import type { TrackKind, TrackView, TrackedItem } from "@/lib/tracking-limits";
 
 /**
- * Plan and Steps tracking (Dec 12), on the server. A group's plan checklist (plan_items)
+ * Plan and Steps tracking, on the server. A group's plan checklist (plan_items)
  * and its project's steps (project_steps) work the same way:
  *  - each student ticks only their own items (plan_item_ticks, project_step_ticks)
  *  - an item is completed once every student in the group has ticked it, or a facilitator or admin
@@ -15,7 +15,7 @@ import type { TrackKind, TrackView, TrackedItem } from "@/lib/tracking-limits";
  * Read with the secret key after the page's own checks (the group page or project page).
  */
 
-/** Supabase returns at most 1000 rows per request: read every page (from the code review) */
+/** Supabase returns at most 1000 rows per request: read every page */
 const PAGE = 1000;
 async function allTicks(table: "plan_item_ticks" | "project_step_ticks", key: "item_id" | "step_id", ids: string[]) {
   const out: { id: string; student: string }[] = [];
@@ -58,7 +58,7 @@ export async function trackView(profile: Profile, classId: string, students: str
 type Row = { id: string; title: string; phase: string; kind: TrackKind; dueOn: string | null; doneAt: string | null; role?: string | null };
 
 /**
- * Who a step is for (team roles, Dec 17): the students with its role, or everyone when it has no
+ * Who a step is for (team roles): the students with its role, or everyone when it has no
  * role or nobody has that role yet
  */
 export function stepStudents(role: string | null | undefined, students: string[], roleOf: Map<string, string>): string[] {
@@ -96,7 +96,7 @@ async function track(
   const names = seesWho ? await cards(profile, students).catch(() => null) : null;
   return rows.map((r) => {
     const who = ticked.get(r.id) ?? new Set<string>();
-    // An event is completed from the day after its Saturday (nothing to make up, Dec 12)
+    // An event is completed from the day after its Saturday (nothing to make up)
     const pastDue = !!r.dueOn && r.dueOn < today;
     const theirs = stepStudents(r.role, students, roleOf);
     const everyone = theirs.length > 0 && theirs.every((g) => who.has(g));

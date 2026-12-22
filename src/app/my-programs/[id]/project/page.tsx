@@ -20,8 +20,8 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Adding or editing a group's project: its name, career field, description and
- * steps, with a live preview of what the students see and Feedback for the Students beside it (
- * Dec 10). For the group's facilitators, its mentors and admins only (anyone else gets "not
+ * steps, with a live preview of what the students see and Feedback for the Students beside it.
+ * For the group's facilitators, its mentors and admins only (anyone else gets "not
  * found"); "View as" is read-only. Every save goes through the automatic check
  * (src/app/projects/actions.ts).
  */
@@ -44,7 +44,7 @@ async function Edit({ params }: { params: Params }) {
     getGroupProject(profile, id, { readOnly: !!viewingAs }),
   ]);
   throwIfTimedOut(); // a slow database shows "taking longer than usual"
-  // Projects belong to project teams (Dec 17: "the project team is the work unit")
+  // Projects belong to project teams ("the project team is the work unit")
   if (!group || !group.canEdit || group.kind !== "team") notFound();
 
   return (
@@ -77,7 +77,7 @@ async function Edit({ params }: { params: Params }) {
         doneSteps={(project?.steps ?? []).filter((s) => s.done).map(stepLine)}
         side={
           project ? (
-            // Teal, with a light band and a speech-bubble icon, like the project page's feedback (Dec 12)
+            // Teal, with a light band and a speech-bubble icon, like the project page's feedback
             <section aria-labelledby="feedback-heading" className="overflow-hidden rounded-lg border border-teal/50 bg-white">
               <div className="flex items-center gap-3 border-b border-teal/50 bg-teal/10 px-5 py-3">
                 <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-teal">

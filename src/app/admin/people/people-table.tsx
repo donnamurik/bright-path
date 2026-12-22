@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 
 /**
- * The People table (Dec 9, option B): search and quick filters, then one row per person
+ * The People table: search and quick filters, then one row per person
  * with their role tag, details and status tags. "Edit" opens the person's form under the row
  * (the same forms as before, so saving works the same way). Filtering happens in the browser.
  */
@@ -27,7 +27,7 @@ export function PeopleTable({ rows }: { rows: PersonRow[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   // Rows with their form open stay in the list until closed, even if a save changes whether they
-  // match the filter (from the code review: otherwise "Saved." disappears with the row)
+  // match the filter (otherwise "Saved." disappears with the row)
   const [open, setOpen] = useState<Set<string>>(new Set());
   const attention = rows.filter((r) => r.attention).length;
   const shown = useMemo(() => {

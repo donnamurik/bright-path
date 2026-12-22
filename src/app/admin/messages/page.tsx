@@ -31,7 +31,7 @@ const field =
 const button = mainButton;
 
 /**
- * The Message Log (part 3): every text and email sent through Bird from "Send an
+ * The Message Log: every text and email sent through Bird from "Send an
  * Announcement", newest first, 50 at a time, with delivery totals (delivered, on the way,
  * failed) for texts and emails. Filters are a plain form (?channel=…&status=…&from=…&to=…), so
  * they work without JavaScript; dates are local dates. "Check for Updates" asks Bird for the

@@ -4,8 +4,8 @@ import type { Profile } from "@/lib/roles";
 
 /**
  * My Path: one student's own answers and portfolio ticks, for their own My Path page (or
- * the demo student, for an admin using "View as", read only). What others may see of it (
- * Dec 10) is in the my_path_cards view (supabase/add-my-path-sharing.sql), src/lib/my-students.ts
+ * the demo student, for an admin using "View as", read only). What others may see of it
+ * is in the my_path_cards view (supabase/add-my-path-sharing.sql), src/lib/my-students.ts
  * and sharedPath in src/app/people/[id]/page.tsx: change all three together.
  */
 export type MyPath = {

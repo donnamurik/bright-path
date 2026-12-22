@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "People · Admin · Bright Path" };
  * the affidavit, and the training certificate) and "Current Bright Path
  * participant". Mentors have no contact with students until both steps are ticked.
  * Names only: no contact details (admins see those elsewhere when needed).
- * Design (Dec 9, option B): summary tiles, then search, quick filters and a table with
+ * Design: summary tiles, then search, quick filters and a table with
  * role and status tags; "Edit" opens the person's form. Delete an Account stays at the bottom.
  */
 export default function AdminPeoplePage() {
@@ -68,7 +68,7 @@ async function People() {
     .neq("role", "admin")
     .order("first_name")
     .order("last_name");
-  // Each student's stage from My Path (Dec 10: staff always see it, for mentor matching)
+  // Each student's stage from My Path (staff always see it, for mentor matching)
   const { data: stages, error: stagesError } = await adminDb.from("my_path").select("student_id, stage").not("stage", "is", null);
   if (stagesError) console.error("Loading the students' stages failed:", stagesError.message);
   const stageOf = new Map((stages ?? []).map((r) => [r.student_id as string, STAGES.find((x) => x.value === r.stage)?.label ?? null]));

@@ -19,8 +19,8 @@ import { throwIfTimedOut } from "@/lib/time-limits";
  * If the database fails, it throws, so pages show "couldn't load" instead of wrongly saying
  * "you're not in a group yet".
  *
- * kinds: "groups" (the default) is career groups and project teams (Dec 17); "career" is career
- * groups only; "all" adds the morning peer groups, which only the group chats use (Dec 16).
+ * kinds: "groups" (the default) is career groups and project teams; "career" is career
+ * groups only; "all" adds the morning peer groups, which only the group chats use.
  * Admins' null still means every group, so admin paths that read classes directly filter the
  * kind themselves.
  */
@@ -92,6 +92,6 @@ function classIdsOfStudents(studentIds: string[]): Promise<string[]> {
  * it returns none, rather than breaking the page.
  */
 export const myChildren = cache(async (parentId: string): Promise<string[]> => {
-  // Looked up once per page visit, however many times it's asked for (from the code review, Nov 28)
+  // Looked up once per page visit, however many times it's asked for
   return column("guardian_links", "student_id", "parent_id", [parentId]).catch(() => []);
 });

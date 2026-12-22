@@ -9,7 +9,7 @@ import { isTeamRole } from "@/lib/project-limits";
 import { cleanText, isUuid } from "@/lib/text";
 
 /**
- * Project teams (Dec 17), admins only ("View as" is read-only): make a team, rename it, add or
+ * Project teams, admins only ("View as" is read-only): make a team, rename it, add or
  * take out students (one team per student; usually 3 to 4, but any size), give each student their role, and
  * add the team's industry mentor and, if wanted, a facilitator. The brief is the team's project,
  * edited on its project page.

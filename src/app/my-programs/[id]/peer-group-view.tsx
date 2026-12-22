@@ -11,9 +11,9 @@ import { mainButton } from "@/app/ui-styles";
 import { CheckinList } from "@/app/peer-group/checkin-list";
 
 /**
- * A morning peer group's page (Dec 16): opened from its card on My Groups, like a career
+ * A morning peer group's page: opened from its card on My Groups, like a career
  * group. Its students, its group chat, and for its peer leader (and admins, read-only) the check-ins
- * for the next Saturday. No role notes (Dec 16: peer leaders are trained, the program director may add one).
+ * for the next Saturday. No role notes (peer leaders are trained).
  */
 export function PeerGroupView({
   profile,

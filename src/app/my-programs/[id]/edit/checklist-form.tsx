@@ -31,7 +31,7 @@ function toPhases(rows: ChecklistRow[]): Phase[] {
 }
 
 /**
- * Editing a group's plan checklist (Dec 12): its phases, and in each the items, each with
+ * Editing a group's plan checklist: its phases, and in each the items, each with
  * its kind ("Each student does it" or "Whole group event") and the Saturday it's due or happens.
  * Sent as one list; the server keeps each item's ticks while it keeps its id.
  *  - saturdays: this season's Bright Path Saturdays, YYYY-MM-DD with a label ("Jan 9")
@@ -111,7 +111,7 @@ export function ChecklistForm({
                     By
                     <select value={item.dueOn} onChange={(e) => updateItem(p.key, item.key, { dueOn: e.target.value })} className={field}>
                       <option value="">No date</option>
-                      {/* A date from an earlier season stays, shown as it is (from the code review) */}
+                      {/* A date from an earlier season stays, shown as it is */}
                       {item.dueOn && !saturdays.some((s) => s.day === item.dueOn) && (
                         <option value={item.dueOn}>{shortDay(item.dueOn)} (earlier date)</option>
                       )}

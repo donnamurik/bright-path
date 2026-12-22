@@ -22,7 +22,7 @@ const TRY_AGAIN = "Your reaction couldn't be saved. Please try again in a minute
  * send a message there: a group chat's students, facilitators, cleared mentors and admins; a
  * one-on-one conversation's two students while it's open. Never parents, "View as", or someone whose
  * posting is paused, and never on a message they can't see (a block either way). A new reaction
- * emails the message's writer (Dec 12, sendReactionAlert, with the new-message alert rules).
+ * emails the message's writer (sendReactionAlert, with the new-message alert rules).
  * Taking their own back works even while paused or after a one-on-one closes, like Community. Saved with the secret key after these checks (the table has no write rules).
  * Returns an error to show, or null.
  */
@@ -72,7 +72,7 @@ export async function reactToChatMessage(messageId: string, kind: string): Promi
       return TRY_AGAIN;
     }
   }
-  // Tell the writer (Dec 12): emailed after this answers, so they never wait for it
+  // Tell the writer: emailed after this answers, so they never wait for it
   const writer = message.authorId;
   if (writer && writer !== profile.id) {
     const place = message.classId ? { classId: message.classId } : { conversationId: message.conversationId! };

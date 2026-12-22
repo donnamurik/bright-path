@@ -8,8 +8,8 @@ import type { Profile, Role } from "@/lib/roles";
 import { isUuid } from "@/lib/text";
 
 /**
- * Admin: suspend a student's posting, or lift a suspension (part 2). Students only
- * (decided Nov 19). There's no separate warning: anything held shows the writer a rules
+ * Admin: suspend a student's posting, or lift a suspension. Students only.
+ * There's no separate warning: anything held shows the writer a rules
  * reminder automatically (src/lib/moderation.ts). Saved with the secret key after checking an
  * admin is asking; "View as" is read-only. Each one is also recorded in the audit log
  * (moderation_actions, kind "person"), and only what really happened is recorded: if the audit

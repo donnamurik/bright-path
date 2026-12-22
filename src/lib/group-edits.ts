@@ -9,7 +9,7 @@ import { getEditor, type Profile } from "@/lib/roles";
  */
 
 /**
- * The automatic check on one text, whoever wrote it (decided Nov 22). Recorded as kind
+ * The automatic check on one text, whoever wrote it. Recorded as kind
  * "group" with `where` starting "group <id>", so anything held shows on Review as a group plan
  * alert. null if the text is fine; otherwise why it wasn't saved.
  */

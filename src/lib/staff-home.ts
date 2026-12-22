@@ -8,7 +8,7 @@ import { localDay } from "@/lib/local-time";
 import { cards, groupFields, type Person } from "@/lib/groups";
 
 /*
- * Data for the facilitator, mentor, parent and admin home pages (uniform home pages, Dec 7).
+ * Data for the facilitator, mentor, parent and admin home pages (uniform home pages).
  * Each part loads on its own and is left out (null) if it fails, so one slow or broken part never
  * blanks the page. Only what the app really has: no made-up numbers. Server only.
  */
@@ -29,7 +29,7 @@ export async function getFirstChild(
     console.error("Loading a parent's child failed:", error.message);
     return null;
   }
-  // Counted the same way as the My Child page: linked students only (from the code review)
+  // Counted the same way as the My Child page: linked students only
   const rows = (data ?? []) as { id: string; first_name: string; last_name: string; nickname: string | null }[];
   return rows[0] ? { ...rows[0], children: rows.length } : null;
 }
@@ -186,7 +186,7 @@ export async function getAdminWeek(): Promise<AdminWeek> {
   const head = { count: "exact" as const, head: true };
   const [students, enrolled, posts, chat, badges] = await Promise.all([
     adminDb.from("profiles").select("id").eq("role", "student"),
-    // Career groups only (Dec 16): a student only in a morning peer group still needs a group
+    // Career groups only: a student only in a morning peer group still needs a group
     adminDb.from("enrollments").select("student_id, classes!inner(kind)").eq("classes.kind", "career"),
     count(adminDb.from("posts").select("id", head).eq("status", "visible").gte("created_at", since), "posts this week"),
     count(adminDb.from("chat_messages").select("id", head).not("class_id", "is", null).gte("created_at", since), "group chat messages this week"),

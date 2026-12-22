@@ -10,7 +10,7 @@ const chip =
 
 /**
  * Reactions under a chat message. On their own message (isAuthor): the ones
- * people used, with counts, and "Who reacted". On anyone else's (Dec 12): only their own
+ * people used, with counts, and "Who reacted". On anyone else's: only their own
  * reaction, with no count, so nobody compares. Both have a
  * "React" button that shows the four to choose from. Pressing theirs again takes it back; one per
  * person per message. "Who reacted" lists the names. canReact false (View as, a paused student, a

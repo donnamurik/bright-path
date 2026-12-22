@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "My Page · Bright Path" };
 
 /**
  * Facilitators' home page (uniform home pages): the student
- * home's layout. "Hi, [name]!", the next session beside a white My Groups card (Dec 9: each group
+ * home's layout. "Hi, [name]!", the next session beside a white My Groups card (each group
  * with its career color, grade and a few students' pictures, then This Season), then What's New
  * in Your Groups: new chat messages (with the students' pictures), the group project's progress, the
  * newest message to parents with "Seen by", and the newest Community post. Each part is left out

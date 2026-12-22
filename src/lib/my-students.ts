@@ -4,7 +4,7 @@ import type { Stage } from "@/lib/my-path-data";
 import type { Profile } from "@/lib/roles";
 
 /**
- * My Students (Dec 10 and 12): the students a facilitator works with (the
+ * My Students: the students a facilitator works with (the
  * groups they lead), or every student for admins, with what staff may always see of each student's My
  * Path: their stage, first and second career choice and Career Wheel interests (for mentor
  * matching). Never their roadmap, values, mission or portfolio here: those show on their profile only
@@ -42,7 +42,7 @@ export async function getMyStudents(profile: Profile): Promise<StudentRow[]> {
   let studentsQ = adminDb.from("profiles").select("id, tier").eq("role", "student");
   const [enrolled, classes, projects] = await Promise.all([
     enrolledQ,
-    // Career groups only (Dec 16): peer groups aren't shown as a student's groups here
+    // Career groups only: peer groups aren't shown as a student's groups here
     (classIds
       ? adminDb.from("classes").select("id, name").eq("kind", "career").in("id", classIds)
       : adminDb.from("classes").select("id, name").eq("kind", "career")),

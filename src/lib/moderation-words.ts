@@ -1,5 +1,5 @@
 /**
- * Word lists for automatic moderation. STARTER LISTS, drafted Nov 15 for
+ * Word lists for automatic moderation. STARTER LISTS, for
  * the program team to review. Add, remove or move words here; nothing else needs changing.
  *
  * How the lists are used (see src/lib/moderation.ts):
@@ -30,14 +30,14 @@ export const SAFETY_PHRASES = [
   "suicidal", "self harm", "selfharm", "hurt myself", "hurting myself", "cut myself",
   "cutting myself", "dont want to live", "dont want to be alive", "dont want to be here anymore",
   "no reason to live", "better off dead", "better off without me", "overdose",
-  // Said indirectly (Dec 11): a list can't catch everything; the Claude check would catch more
+  // Said indirectly: a list can't catch everything; the Claude check would catch more
   "cant do this anymore", "cant take it anymore", "cant take this anymore", "cant go on anymore",
   "cant go on like this",
   "nobody would notice if i was gone", "nobody would care if i was gone", "nobody would miss me",
   "no one would miss me", "no one would care if i was gone", "everyone would be better off",
   "wish i was dead", "wish i were dead", "wish i wasnt alive", "wish i was never born",
   "want to disappear", "wanna disappear", "this is my goodbye", "goodbye forever",
-  // Eating disorders (APA advisory, recommendation 4: treated like self-harm; added Nov 15)
+  // Eating disorders (APA advisory, recommendation 4: treated like self-harm)
   "starve myself", "starving myself", "going to stop eating", "gonna stop eating",
   "not eating anymore", "make myself throw up", "made myself throw up",
   "making myself throw up", "throw up after i eat", "purging", "pro ana", "proana", "pro mia",
@@ -48,7 +48,7 @@ export const SAFETY_PHRASES = [
   "someone touched me", "abuses me", "abused me", "abusing me",
   "not safe at home", "scared to go home", "afraid to go home", "run away from home",
   "ran away from home",
-  // Grooming signs (Dec 11): someone pressuring a student to keep secrets, meet alone or send photos
+  // Grooming signs: someone pressuring a student to keep secrets, meet alone or send photos
   "our little secret", "keep it a secret from your", "keep this between us", "keep this between you and me",
   "dont tell your parents", "dont tell your mom", "dont tell your dad", "dont tell your mother",
   "dont tell your father", "dont tell anyone about us", "nobody has to know", "no one has to know",

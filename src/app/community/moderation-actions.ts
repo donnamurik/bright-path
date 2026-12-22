@@ -92,7 +92,7 @@ async function findVisibleChatItem(profile: Profile, id: string) {
   const message = await findVisibleMessage(profile, id);
   if (!message || !message.authorId) return null;
   // If the writer's role can't be read, nothing is reported (never guess "student": that would
-  // let a student block an adult, code review Nov 25)
+  // let a student block an adult)
   const { data: author, error } = await adminDb.from("profiles").select("role").eq("id", message.authorId).maybeSingle();
   if (error || !author) return null;
   return {

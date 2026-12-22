@@ -1,6 +1,6 @@
 -- =====================================================================
 -- GIM App Prototype — add mentors
--- Every student gets a mentor: a working professional in their project's field (corrected Nov 10). Mentors and students will
+-- Every student gets a mentor: a working professional in their project's field. Mentors and students will
 -- message inside the app only, after a parent consents.
 --
 -- Run AFTER schema.sql (and before policies.sql). Safe to re-run.

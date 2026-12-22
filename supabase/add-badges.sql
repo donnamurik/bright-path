@@ -4,10 +4,10 @@
 -- Path site's Message Flow page). The app only shows them: it never awards badges.
 --  - earned_badges: which student earned which Saturday's badge, and the link to that badge on
 --    the sign-up system (where students 16 and older can "Add to LinkedIn"). Which badge it is comes from
---    the Saturday's skill in program_days, so if a skill changes on the Schedule page (the
--- Nov 21 skill is pending), the badge follows.
+--    the Saturday's skill in program_days, so if a skill changes on the Schedule page, the
+--    badge follows.
 --  - profiles.show_badges: their choice to show their badges on their profile (off unless they turn it
---    on, decided Nov 30). In My Path they always see them themselves.
+--    on). In My Path they always see them themselves.
 --  - A badge means they attended, so the rules in policies.sql let them, admins, and (only when
 --    they turn it on) people who can see their profile read them.
 --  - Only our server adds badges. For now: demo badges for the demo students. Later: from

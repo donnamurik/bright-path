@@ -1,5 +1,5 @@
 -- =====================================================================
--- One-time fix: stop storing birth year (privacy decision, Nov 6)
+-- One-time fix: stop storing birth year (for privacy)
 -- Run once in Supabase's SQL Editor on the existing project.
 -- A brand-new database doesn't need this: schema.sql no longer has the column.
 --

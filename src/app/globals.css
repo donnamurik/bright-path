@@ -38,7 +38,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* Main buttons (Dec 14, Buttons option C, src/app/ui-styles.ts): an arrow after the words. Drawn
+/* Main buttons (src/app/ui-styles.ts): an arrow after the words. Drawn
    with a mask in the button's own text color; decoration only, so screen readers skip it. */
 .btn-main::after {
   content: "";

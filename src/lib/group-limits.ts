@@ -24,7 +24,7 @@ export const LOCATION_LIMIT = 200;
 /**
  * Group chat links: a Slack link (a slack.com address, like a channel or the
  * workspace's invite link) and a WhatsApp group invite (chat.whatsapp.com). The database checks
- * the same (supabase/add-group-links.sql). Only organization-run channels staff can monitor (Nov 29).
+ * the same (supabase/add-group-links.sql). Only organization-run channels staff can monitor.
  */
 export const CHAT_LINK_LIMIT = 300;
 const SLACK = /^https:\/\/([a-z0-9-]+\.)?slack\.com\/\S*$/;
@@ -39,7 +39,7 @@ export function isWhatsAppLink(url: string): boolean {
 }
 
 /**
- * A pasted link, tidied the way people copy it (from the code review): spaces trimmed, the address
+ * A pasted link, tidied the way people copy it: spaces trimmed, the address
  * part (https://Host) in lower case, and for WhatsApp the "?mode=…" that its share button adds and
  * a trailing slash removed. Then isSlackLink / isWhatsAppLink check it, and the database the same.
  */

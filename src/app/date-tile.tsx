@@ -1,7 +1,7 @@
 /**
  * A session's date as a tile (the Bright Path site's look): "Sat / 9 / Jan" in Eastern time.
  * Cream with bold black words and a big red number: never small white text on red, which doesn't
- * pass color contrast (Nov 30 design rule). Screen readers hear the full date ("Saturday, January 9").
+ * pass color contrast. Screen readers hear the full date ("Saturday, January 9").
  */
 const LOCAL_TZ = "America/New_York";
 

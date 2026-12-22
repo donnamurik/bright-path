@@ -1,5 +1,5 @@
 -- =====================================================================
--- Bright Path tiers, mentor kinds and mentor training (decided Nov 24):
+-- Bright Path tiers, mentor kinds and mentor training:
 --  - Students are in two tiers by grade: 9th-10th (explore clusters, with college mentors) and
 --    11th-12th (one cluster for the year, with industry mentors). profiles.tier. Their exact
 --    grade stays in the sign-up system.
@@ -10,7 +10,7 @@
 --    them), and the app does the same.
 --  - profiles.is_participant: ticked by an admin for a mentor who is also a student in the program,
 --    so a student's protections apply (the last name shows as an initial). No ages or birth
---    dates are collected (decided Nov 6).
+--    dates are collected.
 --  - Groups (classes) have a tier, and 11th-12th groups have a cluster.
 --  Only admins change any of these (the guard in policies.sql), never the person themselves.
 --

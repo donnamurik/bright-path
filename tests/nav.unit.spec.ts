@@ -3,7 +3,7 @@ import { MENU } from "../src/lib/nav";
 import { HOME } from "../src/lib/roles";
 
 /**
- * One menu order for every role (decided Nov 23): Home, News, Schedule, My Groups (admins:
+ * One menu order for every role: Home, News, Schedule, My Groups (admins:
  * Groups), Projects, Community, Messages, Resources, then the role's own items. Each role sees
  * only the items it has. Runs without a browser.
  */

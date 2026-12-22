@@ -13,7 +13,7 @@ import { isUuid } from "@/lib/text";
  * as the database's can_see_class, without parents: parents get My Child).
  *  - Who edits a group's summary, plan and Saturday details: its facilitators, its mentors
  *    and admins (canEditGroup). Every edit goes through the automatic check.
- * Names follow the profile_cards rule (full names for everyone, Dec 11), worked out
+ * Names follow the profile_cards rule (full names for everyone), worked out
  * from the profile, like the Community feed (a documented exception).
  */
 
@@ -28,7 +28,7 @@ export type Person = {
   first_name: string;
   last_name: string;
   nickname: string | null;
-  /** Mentors: industry or college mentor (Nov 24) */
+  /** Mentors: industry or college mentor */
   mentor_kind?: MentorKind | null;
   /** Students: a peer leader */
   is_peer_leader?: boolean;
@@ -39,7 +39,7 @@ export type GroupKind = "career" | "team";
 export type GroupSummary = {
   id: string;
   name: string;
-  /** A career group, or a project team (Dec 17) */
+  /** A career group, or a project team */
   kind: GroupKind;
   /** "9-10" or "11-12" */
   tier: Tier | null;
@@ -84,7 +84,7 @@ export async function myGroupIds(profile: Profile): Promise<string[] | null> {
 
 /**
  * Names and pictures, as this person may see them: the same rule as the profile_cards view
- * (full names for everyone, Dec 11), worked out from the profile so admin "View as" shows what
+ * (full names for everyone), worked out from the profile so admin "View as" shows what
  * that role really sees. Uses the
  * Community feed's getAuthors (names, role and avatar only; a documented exception).
  */
@@ -113,7 +113,7 @@ export async function groupAdults(classIds: string[]) {
   if (classIds.length === 0) return { facilitators: new Map<string, string[]>(), mentors: new Map<string, string[]>() };
   const [instructors, mentors] = await Promise.all([
     adminDb.from("class_instructors").select("class_id, instructor_id").in("class_id", classIds),
-    // Only mentors whose training is complete: students don't see a mentor before then (Nov 24)
+    // Only mentors whose training is complete: students don't see a mentor before then
     adminDb
       .from("class_mentors")
       .select("class_id, mentor_id, profiles!inner(training_complete)")
@@ -132,7 +132,7 @@ export async function groupAdults(classIds: string[]) {
 }
 
 /**
- * Each group's career field, for its color (color pass 3): its own cluster
+ * Each group's career field, for its color: its own cluster
  * (11th-12th groups), else its project's field (9th-10th groups explore, so their project sets
  * the color). Group information only, nothing about people. The colors are extra (the names
  * always show), so if the projects can't be read the groups just stay grey.
@@ -153,7 +153,7 @@ export async function groupFields(groups: { id: string; cluster: string | null }
 /**
  * Each group's next session that hasn't ended yet, for My Groups' "Next" line (extra: left out
  * if it can't load). One small look-up per group, so every group gets its own, however many
- * sessions the others have planned (from the code review of color pass 3).
+ * sessions the others have planned.
  */
 async function nextSessions(classIds: string[]): Promise<Map<string, string>> {
   const now = new Date().toISOString();
@@ -190,7 +190,7 @@ export async function getMyGroups(profile: Profile): Promise<MyGroup[] | null> {
     return null; // "Your groups couldn't load right now" (or "taking longer than usual")
   }
   if (ids !== null && ids.length === 0) return [];
-  // Career groups and project teams (Dec 17); morning peer groups have their own card (Dec 16)
+  // Career groups and project teams; morning peer groups have their own card
   let query = adminDb.from("classes").select("id, name, description, tier, cluster, kind").in("kind", ["career", "team"]).order("name");
   if (ids !== null) query = query.in("id", ids);
   const { data, error } = await query;
@@ -224,12 +224,12 @@ export async function getMyGroups(profile: Profile): Promise<MyGroup[] | null> {
 
 /**
  * May this person edit this group's summary, plan and Saturday details? Its facilitators, its
- * assigned mentors and admins (the program director may limit mentors).
+ * assigned mentors and admins.
  */
 export async function canEditGroup(profile: Profile, classId: string, { teamProject = false } = {}): Promise<boolean> {
   if (!isUuid(classId)) return false;
-  // Career groups; a project team only for its project (its brief, Dec 17: teamProject), never a
-  // plan, summary or checklist; a peer group has nothing to edit (Dec 16)
+  // Career groups; a project team only for its project (its brief: teamProject), never a
+  // plan, summary or checklist; a peer group has nothing to edit
   const { data: kind } = await adminDb.from("classes").select("kind").eq("id", classId).maybeSingle();
   if (kind?.kind !== "career" && !(kind?.kind === "team" && teamProject)) return false;
   if (profile.role === "admin") return true;
@@ -259,7 +259,7 @@ export async function getGroupPage(profile: Profile, classId: string, { readOnly
       .from("classes")
       .select("id, name, description, location, curriculum, plan_updated_at, plan_updated_by, tier, cluster, kind")
       .eq("id", classId)
-      .in("kind", ["career", "team"]) // a peer group has its own view (Dec 16)
+      .in("kind", ["career", "team"]) // a peer group has its own view
       .maybeSingle(),
     adminDb.from("sessions").select("id, starts_at, ends_at, kind, location, notes").eq("class_id", classId).order("starts_at"),
     adminDb.from("enrollments").select("student_id").eq("class_id", classId),

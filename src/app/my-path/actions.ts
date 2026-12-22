@@ -25,7 +25,7 @@ import { createClient } from "@/lib/supabase/server";
  * unkind words or contact details (only they see it). After it's saved, text they CHANGED is
  * checked for safety signals (checkPrivateText): a signal alerts staff once, and they see the
  * support message. (Saving first, and checking only changed text, means no alert for text that
- * wasn't saved, and no repeat alerts when they save something else. From the code review.)
+ * wasn't saved, and no repeat alerts when they save something else.)
  */
 
 /** values: what they chose or typed, sent back when a save is refused, so the form keeps it */
