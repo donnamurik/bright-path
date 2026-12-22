@@ -2,7 +2,7 @@ import type { Role } from "./roles";
 
 /**
  * Staff sign-in with Google (decided Nov 8 and again Nov 28: staff only).
- * Girls, families and mentors keep the email login link. Whether girls should ever have
+ * Students, families and mentors keep the email login link. Whether students should ever have
  * Google sign-in is an open question.
  *
  * No server-only code here, so it's quick to test (tests/staff-google.unit.spec.ts).

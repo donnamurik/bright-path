@@ -18,7 +18,7 @@ export type Badge = {
   image: string | null;
   /** The Saturday hasn't happened yet */
   upcoming: boolean;
-  /** Earned: the link to it on the sign-up system (where girls 16 and older can add it to LinkedIn) */
+  /** Earned: the link to it on the sign-up system (where students 16 and older can add it to LinkedIn) */
   earned: { verifyUrl: string | null; earnedAt: string } | null;
 };
 

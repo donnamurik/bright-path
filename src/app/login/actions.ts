@@ -22,7 +22,7 @@ export async function sendLoginLink(_previous: LinkState, formData: FormData): P
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { sent: false, error: "Please enter your email." };
   // Rate limit: per network only, always counted (Supabase also limits each address; a
-  // per-address limit here would let anyone block a girl's login links, from the code review)
+  // per-address limit here would let anyone block a student's login links, from the code review)
   if (await overLimit(`login:net:${await networkKey()}`, LIMITS.loginPerNetwork)) {
     return { sent: false, error: SLOW_DOWN };
   }

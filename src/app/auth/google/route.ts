@@ -69,8 +69,8 @@ export async function GET(request: NextRequest) {
 
 /**
  * Leaves nothing behind for someone who isn't staff:
- *  - An existing girl, parent or mentor (for example with a Gmail address): Supabase has just
- *    attached Google to her login, so remove it again. Her email link keeps working.
+ *  - An existing student, parent or mentor (for example with a Gmail address): Supabase has just
+ *    attached Google to their login, so remove it again. Their email link keeps working.
  *  - A login made only by Google with no account (possible only if sign-ups were left on): delete it.
  * Then log out.
  */

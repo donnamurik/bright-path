@@ -42,7 +42,7 @@ export async function getMentees(mentorProfileId: string): Promise<Card[]> {
 }
 
 /**
- * A student's mentor (card details only), or null if she doesn't have one yet.
+ * A student's mentor (card details only), or null if they don't have one yet.
  * Call it only after requireRole("student"), with that student's own profile id.
  */
 export async function getMentor(studentProfileId: string): Promise<Card | null> {

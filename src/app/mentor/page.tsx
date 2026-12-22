@@ -8,7 +8,7 @@ import { MentorReferralLine } from "@/app/mentor-referral";
 import { getProgramLinks } from "@/lib/program-links";
 import { MENTOR_KIND_LABEL, TIER_LABEL } from "@/lib/people-labels";
 import { getMentees } from "@/lib/mentors";
-import { getHomeGroup, getNewestPost, getNextSession } from "@/lib/girl-home";
+import { getHomeGroup, getNewestPost, getNextSession } from "@/lib/student-home";
 import { LoadingStatus } from "@/app/loading-status";
 import { PersonPicture } from "@/app/person-picture";
 import { AvatarStack, HomeGreeting, NextSessionCard, ProgressBar, SideCard, Tag, WhatsNewCard, type HomeItem } from "@/app/home-cards";
@@ -23,12 +23,12 @@ import { localDay } from "@/lib/local-time";
 export const metadata: Metadata = { title: "My Page · Bright Path" };
 
 /**
- * Mentors' home page (uniform home pages): the girl home's
- * layout. "Hi, [name]!", the next session beside a white My Students card (Dec 9: her group's
- * tags, her students' big pictures, then This Season), then What's New in
- * Your Group: the group chat (with the girls' pictures), the team project's progress, the newest
+ * Mentors' home page (uniform home pages): the student home's
+ * layout. "Hi, [name]!", the next session beside a white My Students card (Dec 9: their group's
+ * tags, their students' big pictures, then This Season), then What's New in
+ * Your Group: the group chat (with the students' pictures), the team project's progress, the newest
  * Community post, and sharing the mentor application. Until both clearance steps are done, only
- * the clearance notice and the application (no girls).
+ * the clearance notice and the application (no students).
  * Only mentors can see it.
  */
 export default function MentorHomePage() {
@@ -43,13 +43,13 @@ export default function MentorHomePage() {
 
 async function MentorHome() {
   const { profile } = await requireRole("mentor");
-  // The mentor application link (set by admins). It involves no girls, so it shows
+  // The mentor application link (set by admins). It involves no students, so it shows
   // during training too. Started now, so it loads alongside the rest
   const linksLoading = getProgramLinks();
   const greeting = (
     <HomeGreeting label={profile.mentor_kind ? MENTOR_KIND_LABEL[profile.mentor_kind] : "Mentor"} name={profile.nickname || profile.first_name} />
   );
-  // No girls or groups until both clearance steps are done
+  // No students or groups until both clearance steps are done
   if (!mentorCleared(profile)) {
     const links = await linksLoading;
     throwIfTimedOut();
@@ -58,7 +58,7 @@ async function MentorHome() {
         {greeting}
         <TrainingNotice />
         <ClearanceSteps profile={profile} />
-        {/* Sharing a public application involves no girls, so it shows during training too */}
+        {/* Sharing a public application involves no students, so it shows during training too */}
         <MentorReferralLine href={links.mentor_apply} />
       </>
     );
@@ -84,7 +84,7 @@ async function MentorHome() {
       href: `/messages/group/${group.id}`,
       action: "Open",
       srAction: "your group chat",
-      visual: <AvatarStack people={group.girls} />,
+      visual: <AvatarStack people={group.students} />,
       text: (
         <>
           <b>Group chat</b> ·{" "}
@@ -140,7 +140,7 @@ async function MentorHome() {
   }
   const facilitators = group?.facilitators.map((f) => f.first_name).join(" and ");
 
-  // Mentors start at Session 2 (Dec 15): Kickoff is the girls' day,
+  // Mentors start at Session 2 (Dec 15): Kickoff is the students' day,
   // and the commitment is at least 4 of the Saturdays after it
   // Kickoff is found by name, not by position, in case its details were never filled in (code review)
   const mentorDays = saturdays.filter((d) => !/^kickoff/i.test(d.theme ?? ""));
@@ -156,7 +156,7 @@ async function MentorHome() {
         <HelpNote className="mt-4">
           Mentor Saturdays run from Session 2 on <time dateTime={mentorDays[0].day}>{huddleDate(mentorDays[0].day)}</time> to the
           Celebration on <time dateTime={mentorDays[mentorDays.length - 1].day}>{huddleDate(mentorDays[mentorDays.length - 1].day)}</time>.
-          Kickoff is the girls&rsquo; first day, so mentors start at Session 2.
+          Kickoff is the students&rsquo; first day, so mentors start at Session 2.
           {mentorDays.length >= 4 && <> Please come to at least 4 of these {mentorDays.length} Saturdays.</>}
           {nextHuddle && (
             <>
@@ -225,7 +225,7 @@ async function MentorHome() {
   );
 }
 
-/** The group couldn't load (not "no group"): say so, as the girl home does */
+/** The group couldn't load (not "no group"): say so, as the student home does */
 function GroupLoadError() {
   return (
     <p role="alert" className="mt-2 font-bold text-ink">

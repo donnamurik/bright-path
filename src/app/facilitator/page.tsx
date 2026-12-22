@@ -5,8 +5,8 @@ import { Lightbulb, Mail, MessageSquare, Users } from "lucide-react";
 import { getMyGroups } from "@/lib/groups";
 import { requireRole } from "@/lib/roles";
 import { TIER_LABEL } from "@/lib/people-labels";
-import { getHomeGroup, getNewestPost, getNextSession } from "@/lib/girl-home";
-import { getGroupGirls, getNewestSentNotice, getSeasonProgress } from "@/lib/staff-home";
+import { getHomeGroup, getNewestPost, getNextSession } from "@/lib/student-home";
+import { getGroupStudents, getNewestSentNotice, getSeasonProgress } from "@/lib/staff-home";
 import { fieldColor } from "@/lib/field-colors";
 import { throwIfTimedOut } from "@/lib/time-limits";
 import { LoadingStatus } from "@/app/loading-status";
@@ -15,10 +15,10 @@ import { AvatarStack, HomeGreeting, NextSessionCard, ProgressBar, SideCard, Tag,
 export const metadata: Metadata = { title: "My Page · Bright Path" };
 
 /**
- * Facilitators' home page (uniform home pages): the girl
+ * Facilitators' home page (uniform home pages): the student
  * home's layout. "Hi, [name]!", the next session beside a white My Groups card (Dec 9: each group
- * with its career color, grade and a few girls' pictures, then This Season), then What's New
- * in Your Groups: new chat messages (with the girls' pictures), the group project's progress, the
+ * with its career color, grade and a few students' pictures, then This Season), then What's New
+ * in Your Groups: new chat messages (with the students' pictures), the group project's progress, the
  * newest message to parents with "Seen by", and the newest Community post. Each part is left out
  * if it isn't there or can't load. Only facilitators can see it.
  */
@@ -42,7 +42,7 @@ async function FacilitatorHome() {
     getNewestPost(profile),
     getSeasonProgress(),
   ]);
-  const girls = groups ? await getGroupGirls(profile, groups.map((g) => g.id)) : new Map();
+  const students = groups ? await getGroupStudents(profile, groups.map((g) => g.id)) : new Map();
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
 
   const items: HomeItem[] = [];
@@ -53,7 +53,7 @@ async function FacilitatorHome() {
       href: `/messages/group/${group.id}`,
       action: "Open",
       srAction: `the ${group.name} chat`,
-      visual: <AvatarStack people={group.girls} />,
+      visual: <AvatarStack people={group.students} />,
       text: (
         <>
           <b>{group.name} chat</b> ·{" "}
@@ -105,7 +105,7 @@ async function FacilitatorHome() {
       </>
     ) : (
       <>
-        <b>Community</b> · Cheer on girls from every Bright Path group
+        <b>Community</b> · Cheer on students from every Bright Path group
       </>
     ),
   });
@@ -138,7 +138,7 @@ async function FacilitatorHome() {
                         </span>
                       )}
                     </span>
-                    <AvatarStack people={girls.get(g.id) ?? []} size="md" />
+                    <AvatarStack people={students.get(g.id) ?? []} size="md" />
                   </Link>
                 </li>
               ))}

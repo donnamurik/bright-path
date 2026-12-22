@@ -111,7 +111,7 @@ export function GroupDetailsForm({ group, name, tier, cluster }: { group: string
   );
 }
 
-/** Add a girl, facilitator or mentor */
+/** Add a student, facilitator or mentor */
 export function AddToGroupForm({ group, groupName, label, people }: { group: string; groupName: string; label: string; people: Option[] }) {
   const [state, action, pending] = useActionState(addToGroup, fresh);
   const id = useId();

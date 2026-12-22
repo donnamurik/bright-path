@@ -18,9 +18,9 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * The first-login welcome, step 1 of 2 (Nov 27): Our Promises, then "Next"
- * to the community rules (step 2, /rules), where she agrees. Everyone who hasn't agreed to the
+ * to the community rules (step 2, /rules), where they agree. Everyone who hasn't agreed to the
  * current rules is sent here first (src/lib/roles.ts). A full page, not a pop-up (
- * NN/g teen guidelines). The page she was opening (?next=) is passed along.
+ * NN/g teen guidelines). The page they were opening (?next=) is passed along.
  */
 export default function WelcomePage({ searchParams }: { searchParams: SearchParams }) {
   return (

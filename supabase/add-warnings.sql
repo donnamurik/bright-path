@@ -1,11 +1,11 @@
 -- =====================================================================
 -- Warnings and suspensions, for students only (decided Nov 19).
---  - Warn: the student sees a short reminder of the community rules the next time she opens
+--  - Warn: the student sees a short reminder of the community rules the next time they open
 --    the app, and taps OK (seen_at).
 --  - Suspend: for a set time (placeholder lengths: 1 day or 1 week, src/lib/consequences.ts).
---    She can still read everything and use Report, but can't post, comment or react until it
+--    They can still read everything and use Report, but can't post, comment or react until it
 --    ends (ends_at) or an admin lifts it (lifted_at).
---  - Only the student herself and admins can read these rows. Only our server (secret key)
+--  - Only the student themselves and admins can read these rows. Only our server (secret key)
 --    adds or changes them, after checking an admin is asking.
 --  - Every warning, suspension and lift is also in the audit log (moderation_actions, with
 --    kind 'person').
@@ -18,7 +18,7 @@
 create table if not exists public.account_actions (
   id          uuid primary key default gen_random_uuid(),
   created_at  timestamptz not null default now(),
-  -- The student. If her account is deleted, these go too.
+  -- The student. If their account is deleted, these go too.
   person_id   uuid not null references public.profiles(id) on delete cascade,
   admin_id    uuid references public.profiles(id) on delete set null,
   action      text not null check (action in ('warn', 'suspend')),
@@ -26,7 +26,7 @@ create table if not exists public.account_actions (
   ends_at     timestamptz,
   lifted_at   timestamptz,
   lifted_by   uuid references public.profiles(id) on delete set null,
-  -- Warnings: when she tapped OK
+  -- Warnings: when they tapped OK
   seen_at     timestamptz,
   -- What it was about, if anything (kept if that report or check is removed later)
   report_id   uuid references public.reports(id) on delete set null,

@@ -13,7 +13,7 @@ const field =
   "mt-1 block w-full rounded border border-grey px-3 py-2 font-normal text-ink focus:outline-none focus:ring-2 focus:ring-teal";
 
 /**
- * Add a Community post. Mentors, facilitators and admins can add a photo, and girls
+ * Add a Community post. Mentors, facilitators and admins can add a photo, and students
  * with photo permission (Dec 9), whose photos a staff member checks first.
  * Folded away under "New post" so the page stays about the feed, like News.
  * Says plainly that posts are checked (Nov 15 addition, NTIA).
@@ -23,7 +23,7 @@ export function NewPostForm({
   photos,
 }: {
   groups: { id: string; name: string }[];
-  /** Photos: adults; girls with photo permission (checked first); girls without it see who to ask */
+  /** Photos: adults; students with photo permission (checked first); students without it see who to ask */
   photos: PhotoMode;
 }) {
   const [state, formAction, pending] = useActionState(createPost, initialState);
@@ -58,7 +58,7 @@ export function NewPostForm({
           </span>
         </label>
 
-        {(photos === "adult" || photos === "girl") && <PhotoFields key={photoRound} alt={state.alt} girl={photos === "girl"} />}
+        {(photos === "adult" || photos === "student") && <PhotoFields key={photoRound} alt={state.alt} student={photos === "student"} />}
         {photos === "ask" && (
           <p className="flex items-start gap-2 rounded border border-grey/40 bg-cream p-3 text-ink">
             <ImagePlus aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
@@ -106,7 +106,7 @@ export function NewPostForm({
  * checkbox are required. Inside the form, so it starts fresh after each saved post.
  * The checkbox wording is a placeholder until the program director approves it.
  */
-function PhotoFields({ alt, girl }: { alt: string; girl: boolean }) {
+function PhotoFields({ alt, student }: { alt: string; student: boolean }) {
   const [chosen, setChosen] = useState(false);
   const [tooBig, setTooBig] = useState(false);
 
@@ -140,7 +140,7 @@ function PhotoFields({ alt, girl }: { alt: string; girl: boolean }) {
         />
         <span id="photo-hint" className="mt-1 block font-normal text-ink/80">
           JPEG, PNG or WebP, up to 4 MB. Location and camera details are removed before anyone sees it.
-          {girl && " A staff member checks every photo before anyone else sees it."}
+          {student && " A staff member checks every photo before anyone else sees it."}
         </span>
       </label>
 
@@ -168,13 +168,13 @@ function PhotoFields({ alt, girl }: { alt: string; girl: boolean }) {
             </span>
           </label>
 
-          {girl && (
-            // Photo rules for girls: a DRAFT until the program director approves them
+          {student && (
+            // Photo rules for students: a DRAFT until the program director approves them
             <div className="rounded bg-cream p-3 text-sm text-ink">
               <p className="font-bold">Photo Rules</p>
               <ul className="mt-1 grid list-disc gap-1 pl-5">
                 <li>Share photos of yourself, your work and Bright Path moments.</li>
-                <li>Ask before sharing a photo of another girl, and leave her out if she says no.</li>
+                <li>Ask before sharing a photo of another student, and leave them out if they say no.</li>
                 <li>Leave out things like home addresses, school names and license plates.</li>
               </ul>
             </div>
@@ -182,7 +182,7 @@ function PhotoFields({ alt, girl }: { alt: string; girl: boolean }) {
           <label className="flex items-start gap-3 font-normal text-ink">
             <input name="photoPermission" type="checkbox" value="yes" required className="mt-1 size-5 shrink-0 accent-brand" />
             <span>
-              {girl
+              {student
                 ? "This photo follows the photo rules, and everyone in it said it's OK to share."
                 : "Everyone shown in this photo has photo permission on the consent form, or no participants are shown (for example, a flyer)."}
             </span>

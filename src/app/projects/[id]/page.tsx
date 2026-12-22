@@ -39,10 +39,10 @@ type Tab = (typeof TABS)[number]["id"];
  * card (title, field, about; progress is on the Steps tab), then three tabs: Steps, Notes and
  * Discussion, and Feedback (the newest, older ones folded). Only the project: the group's
  * Saturdays, people and chat links are on the group page, not repeated here.
- * Each girl ticks her own steps, and a step is completed once every girl has (Dec 12, see
+ * Each student ticks their own steps, and a step is completed once every student has (Dec 12, see
  * TrackedList); facilitators and admins can mark a step completed for the whole group. The group's
  * mentors, facilitators and admins also see the feedback form and "Edit the project". Everyone in the group edits the notes (decided Nov 23;
- * not a suspended girl). The team talks in its group chat (Dec 17: projects belong to project teams), so
+ * not a suspended student). The team talks in its group chat (Dec 17: projects belong to project teams), so
  * reporting, blocking, suspensions and the automatic check all apply there. Anyone outside the
  * group gets "not found".
  */
@@ -65,7 +65,7 @@ async function ProjectView({ params, searchParams }: { params: Params; searchPar
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not "not found"
   if (!project) notFound();
 
-  // The steps, with each girl's own ticks (Steps tab only); null if they couldn't load
+  // The steps, with each student's own ticks (Steps tab only); null if they couldn't load
   const steps = tab === "steps" ? await getTrackedSteps(profile, project.id, project.classId).catch(() => null) : null;
   throwIfTimedOut();
   const [newest, ...older] = project.feedback;
@@ -120,7 +120,7 @@ async function ProjectView({ params, searchParams }: { params: Params; searchPar
             Steps
           </h2>
           <Progress done={project.done} total={project.total} field={project.field} />
-          {/* Each girl ticks her own steps (Dec 12); a step is completed once every girl has */}
+          {/* Each student ticks their own steps (Dec 12); a step is completed once every student has */}
           {steps === null ? (
             <p role="alert" className="mt-4 font-bold text-ink">
               The steps couldn&rsquo;t load right now. Please refresh the page in a minute.
@@ -214,7 +214,7 @@ async function ProjectView({ params, searchParams }: { params: Params; searchPar
             <div className="mt-6 overflow-hidden rounded-lg border border-teal/50 bg-white">
               <div className="flex items-center gap-3 border-b border-teal/50 bg-teal/10 px-5 py-3">
                 <FeedbackIcon />
-                <h3 className="font-display text-xl font-black text-ink">Add Feedback for the Girls</h3>
+                <h3 className="font-display text-xl font-black text-ink">Add Feedback for the Students</h3>
               </div>
               <div className="px-5 pb-5">
                 <FeedbackForm projectId={project.id} />

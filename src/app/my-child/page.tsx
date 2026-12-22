@@ -18,9 +18,9 @@ export const metadata: Metadata = { title: "Your Family · Bright Path" };
 type SearchParams = Promise<{ child?: string }>;
 
 /**
- * My Child, or My Children (option B): a tab for each child, then her next
- * session, her badges with This Season, her group with its facilitators and mentors, and the
- * newest messages from the Bright Path team. Parents only. Never her projects, chats or My Path.
+ * My Child, or My Children (option B): a tab for each child, then their next
+ * session, their badges with This Season, their group with its facilitators and mentors, and the
+ * newest messages from the Bright Path team. Parents only. Never their projects, chats or My Path.
  * The tabs are plain links (?child=...), so they work without JavaScript.
  */
 export default function MyChildPage({ searchParams }: { searchParams: SearchParams }) {
@@ -127,7 +127,7 @@ async function MyChild({ searchParams }: { searchParams: SearchParams }) {
           intro={details.badges.length > 0 ? <p className="mt-1 text-sm font-bold">{details.badges.length} earned so far</p> : undefined}
         >
           {details.badges.length === 0 ? (
-            <p>Her badges show here once she earns them and chooses to show them on her profile.</p>
+            <p>Their badges show here once they earn them and choose to show them on their profile.</p>
           ) : (
             <ul aria-label={`${name}’s newest badges`} className="flex flex-wrap gap-3">
               {details.badges.slice(0, 4).map((b) =>
@@ -154,10 +154,10 @@ async function MyChild({ searchParams }: { searchParams: SearchParams }) {
           </h2>
           {details.groups === null ? (
             <p role="alert" className="mt-3 font-bold">
-              Her group couldn&rsquo;t load right now. Please refresh the page in a minute.
+              Their group couldn&rsquo;t load right now. Please refresh the page in a minute.
             </p>
           ) : details.groups.length === 0 ? (
-            <p className="mt-3">She isn&rsquo;t in a group yet. The Bright Path team will add her soon.</p>
+            <p className="mt-3">They aren&rsquo;t in a group yet. The Bright Path team will add them soon.</p>
           ) : (
             <ul className="mt-3 grid gap-4">
               {details.groups.map((g) => (

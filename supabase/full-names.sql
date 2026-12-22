@@ -1,5 +1,5 @@
--- Full names for everyone: girls see each other's full
--- names, as on the Bright Path site. Until now the view showed girls (and mentors who are program
+-- Full names for everyone: students see each other's full
+-- names, as on the Bright Path site. Until now the view showed students (and mentors who are program
 -- participants) to other people as first name and last initial. Who can see a profile at all
 -- (private.can_see_profile) is unchanged, and email and phone are still never in the view.
 -- The same change is in supabase/policies.sql. src/lib/community.ts getAuthors matches it.

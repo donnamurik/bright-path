@@ -52,9 +52,9 @@ const PIECE_ICON: Record<string, LucideIcon> = {
 export const metadata: Metadata = { title: "My Path · Bright Path" };
 
 /**
- * My Path (decided Nov 24): private to each girl. Her
- * direction (cluster choices; Discovering, Focusing or Going Deeper; the career wheel), her roadmap,
- * her values and mission, and My Portfolio, the pieces for her tier. Nobody else sees it in
+ * My Path (decided Nov 24): private to each student. Their
+ * direction (cluster choices; Discovering, Focusing or Going Deeper; the career wheel), their roadmap,
+ * their values and mission, and My Portfolio, the pieces for their tier. Nobody else sees it in
  * the app. Private text isn't checked for unkind words, but safety signals alert staff, and the
  * page says so.
  */
@@ -78,7 +78,7 @@ const sectionHeading = "flex scroll-mt-24 items-center gap-3 font-display text-2
 
 /**
  * My Path as a numbered journey (color pass 2): five steps, each with its own accent
- * color. A step she has started gets a thick ring in its color and "Started"; the others a
+ * color. A step they have started gets a thick ring in its color and "Started"; the others a
  * dashed grey ring. The numbers are always black on white, so they're easy to read.
  */
 const STEPS = [
@@ -110,9 +110,9 @@ async function MyPath() {
     );
   }
   const fields = CAREER_FIELDS.filter((f) => f.value !== "not_sure").map((f) => ({ value: f.value, label: f.label }));
-  // Her tier's checklist; both tiers' if an admin hasn't set her tier yet
+  // Their tier's checklist; both tiers' if an admin hasn't set their tier yet
   const { list: items, done, total } = portfolioProgress(profile.tier, path.items);
-  // Her cluster choices as colored chips: the same color as everywhere in the app
+  // Their cluster choices as colored chips: the same color as everywhere in the app
   const choices = [
     { rank: "1st", value: path.firstChoice },
     { rank: "2nd", value: path.secondChoice },
@@ -239,7 +239,7 @@ async function MyPath() {
           <StepNumber n={4} />
           My Values and Mission
         </h2>
-        {/* Her mission, once written, as a large quote (the brand's quote style: bold italic) */}
+        {/* Their mission, once written, as a large quote (the brand's quote style: bold italic) */}
         {path.mission && (
           <blockquote className="mt-4 border-l-4 border-brand pl-4 font-display text-xl font-bold italic text-ink">
             &ldquo;{path.mission}&rdquo;
@@ -260,7 +260,7 @@ async function MyPath() {
         <WhoSees text={path.sharing.sharePortfolio ? "You’re sharing this with the Bright Path staff and your mentor." : "Only you see this."} />
         <PortfolioCard done={done} total={total} title="Progress" level={3} className="mt-4" />
         {/* Portfolio option C (Dec 14): two columns of cards, each piece with its own icon in a
-            colored square (the brand colors in turn); a piece she has done gets a red square and a check */}
+            colored square (the brand colors in turn); a piece they have done gets a red square and a check */}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {items.map((i, n) => {
             const isDone = path.items.get(i.key)?.done ?? false;
@@ -297,7 +297,7 @@ async function MyPath() {
   );
 }
 
-/** Who sees this part of her path, in plain words above it */
+/** Who sees this part of their path, in plain words above it */
 function WhoSees({ text }: { text: string }) {
   return (
     <p className="mt-2 inline-flex items-center gap-2 rounded bg-cream px-3 py-1 text-base font-bold text-ink">

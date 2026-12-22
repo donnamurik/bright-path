@@ -7,7 +7,7 @@ import type { Role } from "@/lib/roles";
  * Decided Nov 19: there is no separate "warning" from staff. Anything held for a check shows
  * the writer a community rules reminder automatically (RULES_REMINDER in src/lib/moderation.ts),
  * and admins see it on Review. Admins suspend at their discretion, for repeated problems or
- * something especially harmful, and lift a suspension when they decide to reinstate her.
+ * something especially harmful, and lift a suspension when they decide to reinstate them.
  *
  * ---------------------------------------------------------------------------------------
  * PLACEHOLDERS, waiting on the program director: the wording a suspended student sees, the
@@ -29,8 +29,8 @@ export function isSuspensionLength(value: unknown): value is SuspensionLength {
 }
 
 /**
- * What a suspended student sees on Community (placeholder wording). She can still read
- * everything and use Report; she can't post, comment or react until it ends.
+ * What a suspended student sees on Community (placeholder wording). They can still read
+ * everything and use Report; they can't post, comment or react until it ends.
  */
 export function pausedNotice(endsAt: string): { title: string; body: string } {
   return {

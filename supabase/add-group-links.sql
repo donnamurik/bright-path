@@ -1,5 +1,5 @@
 -- =====================================================================
--- Group chat links, Slack and WhatsApp. Slack is the girls' main channel today,
+-- Group chat links, Slack and WhatsApp. Slack is the students' main channel today,
 -- along with a WhatsApp group (Nov 29). Each Bright Path group's page shows "Open our Slack
 -- channel" and "Open our WhatsApp group" buttons. Step 1: links only, no Slack messages
 -- inside the app.
@@ -7,9 +7,9 @@
 --  - Admins set the links (on the group's Edit page). Saved only by our server, after checking
 --    the person is an admin and the link is a real Slack or WhatsApp invite address.
 --  - A WhatsApp invite link lets anyone who has it join, so the links are in their own table,
---    readable only by the group's girls and facilitators, and admins. Not parents, other groups,
+--    readable only by the group's students and facilitators, and admins. Not parents, other groups,
 -- or mentors (until the program director decides: a WhatsApp group shows phone numbers and
---    allows private adult-to-girl messages, which the mentor rule doesn't allow).
+--    allows private adult-to-student messages, which the mentor rule doesn't allow).
 --
 -- Run once in the Supabase SQL Editor, BEFORE policies.sql. Safe to run again.
 -- =====================================================================
@@ -45,11 +45,11 @@ on conflict (class_id) do nothing;
 
 -- =====================================================================
 -- Program-wide chat links: one Bright Path Slack link (like #general) and one
--- Bright Path WhatsApp group, for everyone in the program. Shown on girls' home pages and in
+-- Bright Path WhatsApp group, for everyone in the program. Shown on students' home pages and in
 -- Messages. Until it's settled how WhatsApp is set up (one group for all, or one per group),
 -- both levels allow a WhatsApp link; a button shows only where a link is set.
 --  - One row only (id is always true).
---  - Read: girls, facilitators and admins (not parents; not mentors until the program director decides).
+--  - Read: students, facilitators and admins (not parents; not mentors until the program director decides).
 --    Saved only by our server, for admins.
 -- =====================================================================
 create table if not exists public.program_chat_links (

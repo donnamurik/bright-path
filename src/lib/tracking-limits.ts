@@ -3,18 +3,18 @@
  * use. No server-only code here.
  */
 
-/** "each": every girl does it and ticks it herself. "event": a whole-group event (a workshop, the Celebration) */
+/** "each": every student does it and ticks it themselves. "event": a whole-group event (a workshop, the Celebration) */
 export type TrackKind = "each" | "event";
 
 /**
  * Who is looking, which decides what each item shows:
- *  - girl: a girl in the group: only her own tick and "Completed" (never a count or names)
+ *  - student: a student in the group: only their own tick and "Completed" (never a count or names)
  *  - staff: the group's facilitators and admins: counts, who's still working on it, and "Mark
  *    completed for the whole group"
  *  - mentor: the group's cleared mentors: counts and names, without marking
  *  - other: anyone else who can see the group (a parent): only "Completed"
  */
-export type TrackView = "girl" | "staff" | "mentor" | "other";
+export type TrackView = "student" | "staff" | "mentor" | "other";
 
 export type TrackedItem = {
   id: string;
@@ -24,19 +24,19 @@ export type TrackedItem = {
   kind: TrackKind;
   /** The Saturday it's due or happens, YYYY-MM-DD, or null */
   dueOn: string | null;
-  /** Completed for the whole group: every girl ticked it, its event Saturday has passed, or it was marked */
+  /** Completed for the whole group: every student ticked it, its event Saturday has passed, or it was marked */
   completed: boolean;
   /** A facilitator or admin marked it completed (so they can undo it) */
   marked: boolean;
-  /** Her own tick (girls only) */
+  /** Their own tick (students only) */
   mine: boolean;
-  /** Staff and mentors only: how many girls ticked it, and who's still working on it */
+  /** Staff and mentors only: how many students ticked it, and who's still working on it */
   progress: { done: number; total: number; stillWorking: string[] } | null;
   /** Its Saturday has passed (for staff: "date passed" on an "each" item not yet completed) */
   pastDue: boolean;
   /** A project team's step for one role (Dec 17), or null for the whole team */
   role?: string | null;
-  /** Girls: this step is hers to tick (the whole team's, or her role's) */
+  /** Students: this step is theirs to tick (the whole team's, or their role's) */
   forMe?: boolean;
 };
 

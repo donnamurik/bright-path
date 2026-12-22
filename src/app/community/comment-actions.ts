@@ -31,7 +31,7 @@ import { cleanText, isUuid } from "@/lib/text";
 export type CommentState = {
   message: string | null;
   error: string | null;
-  /** Kept when the comment isn't saved, so the writer doesn't lose what she wrote */
+  /** Kept when the comment isn't saved, so the writer doesn't lose what they wrote */
   body: string;
   /** Changes after each saved comment, so the box starts empty again */
   savedAt: number;
@@ -47,8 +47,8 @@ function checkLength(body: string): string | null {
 const heldMessage = heldNotice;
 
 /**
- * May this person write on this post (add a comment, or change her own)? The post must be
- * visible to her, comments must be on, and her role must be allowed to comment there.
+ * May this person write on this post (add a comment, or change their own)? The post must be
+ * visible to them, comments must be on, and their role must be allowed to comment there.
  * Returns the post, or why not.
  */
 type OpenPost = NonNullable<Awaited<ReturnType<typeof findVisiblePost>>>;
@@ -143,11 +143,11 @@ export async function editComment(previous: EditState, formData: FormData): Prom
     .eq("id", commentId)
     .maybeSingle();
   if (!comment || comment.author_id !== profile.id) return fail("You can only edit your own comments.");
-  // Being checked: a staff member decides first. She can delete it and write a new one.
+  // Being checked: a staff member decides first. They can delete it and write a new one.
   if (comment.status === "held") return fail("This comment is being checked, so it can't be edited. You can delete it instead.");
   if (comment.status === "hidden") return fail("This comment was hidden by staff, so it can't be edited.");
 
-  // The same rules as a new comment: comments still on, and she can still comment here
+  // The same rules as a new comment: comments still on, and they can still comment here
   const open = await postOpenForComments(profile, comment.post_id as string);
   if (!open.post) return fail(open.error);
 
@@ -212,7 +212,7 @@ export async function deleteComment(commentId: string): Promise<string | null> {
   return null;
 }
 
-/** The poster turns comments on her own post off or on (NTIA recommendation). */
+/** The poster turns comments on their own post off or on (NTIA recommendation). */
 export async function setCommentsOff(postId: string, off: boolean): Promise<void> {
   const editor = await getEditor();
   if ("error" in editor || !isUuid(postId)) return;
@@ -226,10 +226,10 @@ export async function setCommentsOff(postId: string, off: boolean): Promise<void
 }
 
 /**
- * Adds a reaction, or takes it back if she already gave it. Done safely in one step each way,
+ * Adds a reaction, or takes it back if they already gave it. Done safely in one step each way,
  * so a double tap can't cause an error: remove it if it's there; if nothing was removed, add it
  * (and if the same tap already added it, nothing happens). A suspended student can
- * take back a reaction she gave earlier, but not add one.
+ * take back a reaction they gave earlier, but not add one.
  */
 export async function toggleReaction(postId: string, kind: string): Promise<void> {
   if (!isReactionKind(kind)) return;

@@ -13,8 +13,8 @@
 -- Safe to run again. Nobody is marked as agreed here: every login sees the rules once.
 -- =====================================================================
 
--- When she last agreed (empty: not yet)
+-- When they last agreed (empty: not yet)
 alter table public.profiles add column if not exists rules_accepted_at timestamptz;
 
--- Which version of the rules she agreed to (empty: none yet)
+-- Which version of the rules they agreed to (empty: none yet)
 alter table public.profiles add column if not exists rules_version integer;

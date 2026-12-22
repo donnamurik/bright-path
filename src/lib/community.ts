@@ -15,7 +15,7 @@ import { isUuid } from "@/lib/text";
  *    comment, and react only as PARENT_REACTIONS allows (Nov 28). Who can do what is in
  *    src/lib/community-rules.ts.
  *  - Blocks: posts and comments by students this person blocked, or who blocked
- *    her, are left out (src/lib/blocks.ts). Admins see everything.
+ *    them, are left out (src/lib/blocks.ts). Admins see everything.
  *
  * Read with the secret key on the server and filtered here, like News, so admin "View as"
  * shows what that role really sees. Emails and phone numbers are never selected.
@@ -41,7 +41,7 @@ export type Author = {
   avatar: unknown;
   /** Mentors: industry or college mentor (Nov 24), shown instead of "Mentor" */
   mentor_kind?: MentorKind | null;
-  /** Girls: a peer leader, shown as a "Peer Leader" tag */
+  /** Students: a peer leader, shown as a "Peer Leader" tag */
   is_peer_leader?: boolean;
 };
 
@@ -66,13 +66,13 @@ export type CommunityPost = {
   canComment: boolean;
   /** Can the viewer react? */
   canReact: boolean;
-  /** Can the viewer change her own things here (edit, delete, comments on/off)? false in "View as" */
+  /** Can the viewer change their own things here (edit, delete, comments on/off)? false in "View as" */
   canChange: boolean;
-  /** Can the viewer report things here (not in "View as")? Her own items can't be reported. */
+  /** Can the viewer report things here (not in "View as")? Their own items can't be reported. */
   canReport: boolean;
   /** Is the viewer an admin who can hide and remove (not in "View as")? */
   canModerate: boolean;
-  /** The viewer is a suspended student: she can read, delete and report, but not write or react */
+  /** The viewer is a suspended student: they can read, delete and report, but not write or react */
   paused: boolean;
   /** The viewer's role, to offer Block in the Report form; null in "View as" (read-only) */
   viewerRole: Role | null;
@@ -119,13 +119,13 @@ export async function getGroupsFor(ids: string[] | null): Promise<Group[]> {
 
 /**
  * The feed, newest first: visible posts for everyone, plus visible posts for this person's
- * groups, plus their own posts that are being checked ("held") or hidden by staff (she sees
+ * groups, plus their own posts that are being checked ("held") or hidden by staff (they see
  * "Hidden by staff"). Each post comes with its comments and reactions.
  * Posts and comments by people blocked either way are left out.
  * groupId narrows it to one group (already checked to be one of theirs).
  * readOnly (admin "View as"): shows everything, but nothing can be added or changed.
- * paused (a suspended student): no commenting, editing or new reactions; she can still
- * read, delete her own things, take back her reactions and report (the server checks this again).
+ * paused (a suspended student): no commenting, editing or new reactions; they can still
+ * read, delete their own things, take back their reactions and report (the server checks this again).
  * null if the block list couldn't be loaded: then nothing is shown, rather than risk showing
  * posts by blocked students (the page says it couldn't load).
  */
@@ -143,7 +143,7 @@ export async function getFeedFor(
     paused?: boolean;
     /** fewer posts, for a short view */
     limit?: number;
-    /** only visible posts, not her own that are being checked or hidden (a short view) */
+    /** only visible posts, not their own that are being checked or hidden (a short view) */
     visibleOnly?: boolean;
   } = {},
 ): Promise<CommunityPost[] | null> {
@@ -197,7 +197,7 @@ export async function getFeedFor(
     getReactions(profile.id, visibleIds, myPostIds),
     photoLinks(rows.flatMap((r) => (r.image_url ? [r.image_url] : []))),
     getAuthors(profile, [...new Set(rows.map((r) => r.author_id))]),
-    // A parent's own children, for which posts she can react to (PARENT_REACTIONS). If the lookup
+    // A parent's own children, for which posts they can react to (PARENT_REACTIONS). If the lookup
     // fails it's none: only staff posts, the more private choice
     profile.role === "parent" ? myChildren(profile.id).then((ids) => new Set(ids)) : Promise.resolve(new Set<string>()),
   ]);
@@ -331,7 +331,7 @@ async function getReactions(viewerId: string, postIds: string[], myPostIds: stri
 /**
  * The posters' and commenters' names and pictures. Like the profile_cards view: everyone's full
  * name (the Bright Path site shows full names too; until then
- * girls showed as first name and last initial). (Community follows the view's rule.)
+ * students showed as first name and last initial). (Community follows the view's rule.)
  * Also used for the Blocked list, which follows the same rule.
  */
 export async function getAuthors(viewer: Profile, ids: string[]): Promise<Map<string, Author>> {
@@ -348,7 +348,7 @@ export async function getAuthors(viewer: Profile, ids: string[]): Promise<Map<st
 /**
  * A post this person can see and act on (comment, react, report, turn comments off), or null.
  * The same rule as the feed: visible, and for everyone or one of their groups (admins: any),
- * and no block between her and the poster, either way.
+ * and no block between them and the poster, either way.
  */
 export async function findVisiblePost(profile: Profile, postId: string) {
   if (!isUuid(postId)) return null;
@@ -359,7 +359,7 @@ export async function findVisiblePost(profile: Profile, postId: string) {
     .maybeSingle();
   if (!data || data.status !== "visible") return null;
   if (data.class_id) {
-    // If the group lookup fails, say no (the action shows its usual message and keeps what she
+    // If the group lookup fails, say no (the action shows its usual message and keeps what they
     // typed), rather than the error page (from the code review of the clean-up PR)
     const classIds = await communityClassIds(profile).catch(() => [] as string[]);
     if (classIds !== null && !classIds.includes(data.class_id as string)) return null;
@@ -437,7 +437,7 @@ export function formatPostTime(iso: string): string {
 
 /**
  * Mentors whose training isn't complete: their posts and comments are
- * left out of everyone else's feed, so girls never see a mentor before her training is done
+ * left out of everyone else's feed, so students never see a mentor before their training is done
  * (for example after an admin unticks it). null if it couldn't be loaded (the feed then shows
  * nothing, the safer answer).
  */
@@ -452,10 +452,10 @@ export async function untrainedMentors(viewer: Profile): Promise<string[] | null
 }
 
 /**
- * How many posts she can see that arrived since she last opened Community (
+ * How many posts they can see that arrived since they last opened Community (
  * Dec 12), for a quiet number on the Community tab: never an alert or email, and nothing for
- * someone who hasn't opened Community yet. Posts for everyone and for her groups, not her own,
- * not by anyone in a block with her or an uncleared mentor. 0 if anything can't be loaded.
+ * someone who hasn't opened Community yet. Posts for everyone and for their groups, not their own,
+ * not by anyone in a block with them or an uncleared mentor. 0 if anything can't be loaded.
  */
 export async function newCommunityPostCount(profile: Profile): Promise<number> {
   try {
@@ -476,7 +476,7 @@ export async function newCommunityPostCount(profile: Profile): Promise<number> {
   }
 }
 
-/** She opened Community: newer posts count from now. Not while an admin uses "View as". */
+/** They opened Community: newer posts count from now. Not while an admin uses "View as". */
 export async function markCommunitySeen(profileId: string, at: Date): Promise<void> {
   const { error } = await adminDb.from("profiles").update({ community_seen_at: at.toISOString() }).eq("id", profileId);
   if (error) console.error("Saving when Community was opened failed:", error.message);

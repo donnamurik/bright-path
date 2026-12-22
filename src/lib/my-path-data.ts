@@ -10,7 +10,7 @@ export const MISSION_LIMIT = 1000;
 export const NOTE_LIMIT = 500;
 export const VALUES_MAX = 3;
 
-/** Where she is on her path (the stored values stay the same; only the labels show) */
+/** Where they are on their path (the stored values stay the same; only the labels show) */
 export const STAGES = [
   { value: "explorer", label: "Discovering", description: "I'm still finding out what I like." },
   { value: "navigator", label: "Focusing", description: "I have an area in mind, and I'm learning more about it." },
@@ -19,7 +19,7 @@ export const STAGES = [
 export type Stage = (typeof STAGES)[number]["value"];
 export const isStage = (v: unknown): v is Stage => STAGES.some((s) => s.value === v);
 
-/** Values she can choose her top 3 from */
+/** Values they can choose their top 3 from */
 export const VALUES = [
   "Creativity",
   "Helping others",
@@ -125,7 +125,7 @@ export const WHEEL_AREAS = new Set(CAREER_WHEEL.flatMap((g) => g.clusters.flatMa
 
 /**
  * My Portfolio: the pieces for each tier, by Saturday, plus LinkedIn for both tiers.
- * The keys are saved, so don't change them once girls are using the app (only the labels).
+ * The keys are saved, so don't change them once students are using the app (only the labels).
  */
 export type PortfolioItem = { key: string; label: string; when: string };
 

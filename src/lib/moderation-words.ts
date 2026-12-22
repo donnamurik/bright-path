@@ -43,12 +43,12 @@ export const SAFETY_PHRASES = [
   "making myself throw up", "throw up after i eat", "purging", "pro ana", "proana", "pro mia",
   "promia", "thinspo", "thinspiration", "meanspo", "bonespo",
   // Someone being hurt
-  "he hits me", "she hits me", "they hit me", "he hit me", "she hit me", "he hurts me",
-  "she hurts me", "he touched me", "she touched me", "he touches me", "she touches me",
+  "he hits me", "they hit me", "they hit me", "he hit me", "they hit me", "he hurts me",
+  "they hurt me", "he touched me", "they touched me", "he touches me", "they touch me",
   "someone touched me", "abuses me", "abused me", "abusing me",
   "not safe at home", "scared to go home", "afraid to go home", "run away from home",
   "ran away from home",
-  // Grooming signs (Dec 11): someone pressuring a girl to keep secrets, meet alone or send photos
+  // Grooming signs (Dec 11): someone pressuring a student to keep secrets, meet alone or send photos
   "our little secret", "keep it a secret from your", "keep this between us", "keep this between you and me",
   "dont tell your parents", "dont tell your mom", "dont tell your dad", "dont tell your mother",
   "dont tell your father", "dont tell anyone about us", "nobody has to know", "no one has to know",

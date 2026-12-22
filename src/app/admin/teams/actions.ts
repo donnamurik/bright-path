@@ -10,7 +10,7 @@ import { cleanText, isUuid } from "@/lib/text";
 
 /**
  * Project teams (Dec 17), admins only ("View as" is read-only): make a team, rename it, add or
- * take out girls (one team per girl; usually 3 to 4, but any size), give each girl her role, and
+ * take out students (one team per student; usually 3 to 4, but any size), give each student their role, and
  * add the team's industry mentor and, if wanted, a facilitator. The brief is the team's project,
  * edited on its project page.
  */
@@ -49,7 +49,7 @@ export async function createTeam(previous: TeamFormState, formData: FormData): P
     return fail(TRY_AGAIN);
   }
   refresh();
-  return { error: null, message: `Made “${name}.” Now add its girls, its industry mentor and its brief.`, savedAt: Date.now() };
+  return { error: null, message: `Made “${name}.” Now add its students, its industry mentor and its brief.`, savedAt: Date.now() };
 }
 
 /** A new name for a team */
@@ -73,60 +73,60 @@ export async function renameTeam(previous: TeamFormState, formData: FormData): P
   return { error: null, message: "Renamed.", savedAt: Date.now() };
 }
 
-/** A girl joins the team, with her role if one is chosen (one team per girl, enforced by the database too) */
+/** A student joins the team, with their role if one is chosen (one team per student, enforced by the database too) */
 export async function addToTeam(previous: TeamFormState, formData: FormData): Promise<TeamFormState> {
   const team = String(formData.get("team") ?? "");
-  const girl = String(formData.get("girl") ?? "");
+  const student = String(formData.get("student") ?? "");
   const role = String(formData.get("role") ?? "");
   const fail = (error: string): TeamFormState => ({ error, message: null, savedAt: previous.savedAt });
   if (!(await getActingAdmin())) return fail(ONLY_ADMINS);
   if (!(await isTeam(team)) || (role !== "" && !isTeamRole(role))) return fail(TRY_AGAIN);
-  if (!isUuid(girl)) return fail("Please choose a girl to add.");
-  const { data: who } = await adminDb.from("profiles").select("id").eq("id", girl).eq("role", "student").maybeSingle();
-  if (!who) return fail("That girl isn't there any more. Please reload the page.");
-  const { error } = await adminDb.from("enrollments").insert({ class_id: team, student_id: girl, team_role: role || null });
+  if (!isUuid(student)) return fail("Please choose a student to add.");
+  const { data: who } = await adminDb.from("profiles").select("id").eq("id", student).eq("role", "student").maybeSingle();
+  if (!who) return fail("That student isn't there any more. Please reload the page.");
+  const { error } = await adminDb.from("enrollments").insert({ class_id: team, student_id: student, team_role: role || null });
   if (error) {
-    if (error.code === "23505") return fail("She's already on a project team. Take her off that team first.");
-    console.error("Adding a girl to a project team failed:", error.message);
+    if (error.code === "23505") return fail("They're already on a project team. Take them off that team first.");
+    console.error("Adding a student to a project team failed:", error.message);
     return fail(TRY_AGAIN);
   }
   refresh();
   return { error: null, message: "Added.", savedAt: Date.now() };
 }
 
-/** A girl's role on her team (empty: no role yet) */
+/** A student's role on their team (empty: no role yet) */
 export async function setTeamRole(previous: TeamFormState, formData: FormData): Promise<TeamFormState> {
   const team = String(formData.get("team") ?? "");
-  const girl = String(formData.get("girl") ?? "");
+  const student = String(formData.get("student") ?? "");
   const role = String(formData.get("role") ?? "");
   const fail = (error: string): TeamFormState => ({ error, message: null, savedAt: previous.savedAt });
   if (!(await getActingAdmin())) return fail(ONLY_ADMINS);
-  if (!(await isTeam(team)) || !isUuid(girl) || (role !== "" && !isTeamRole(role))) return fail(TRY_AGAIN);
+  if (!(await isTeam(team)) || !isUuid(student) || (role !== "" && !isTeamRole(role))) return fail(TRY_AGAIN);
   const { data, error } = await adminDb
     .from("enrollments")
     .update({ team_role: role || null })
     .eq("class_id", team)
-    .eq("student_id", girl)
+    .eq("student_id", student)
     .select("student_id");
   if (error) {
     console.error("Saving a team role failed:", error.message);
     return fail(TRY_AGAIN);
   }
-  if (!data?.length) return fail("She isn't on this team any more. Please reload the page.");
+  if (!data?.length) return fail("They aren't on this team any more. Please reload the page.");
   refresh();
   return { error: null, message: "Role saved.", savedAt: Date.now() };
 }
 
-/** A girl leaves the team. Her chat messages and ticks stay, like any group; she just can't open it any more. */
+/** A student leaves the team. Their chat messages and ticks stay, like any group; they just can't open it any more. */
 export async function removeFromTeam(previous: TeamFormState, formData: FormData): Promise<TeamFormState> {
   const team = String(formData.get("team") ?? "");
-  const girl = String(formData.get("girl") ?? "");
+  const student = String(formData.get("student") ?? "");
   const fail = (error: string): TeamFormState => ({ error, message: null, savedAt: previous.savedAt });
   if (!(await getActingAdmin())) return fail(ONLY_ADMINS);
-  if (!(await isTeam(team)) || !isUuid(girl)) return fail(TRY_AGAIN);
-  const { error } = await adminDb.from("enrollments").delete().eq("class_id", team).eq("student_id", girl);
+  if (!(await isTeam(team)) || !isUuid(student)) return fail(TRY_AGAIN);
+  const { error } = await adminDb.from("enrollments").delete().eq("class_id", team).eq("student_id", student);
   if (error) {
-    console.error("Taking a girl off a project team failed:", error.message);
+    console.error("Taking a student off a project team failed:", error.message);
     return fail(TRY_AGAIN);
   }
   refresh();

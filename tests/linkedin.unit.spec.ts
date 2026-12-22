@@ -18,7 +18,7 @@ test.describe("LinkedIn links", () => {
     }
   });
 
-  test("adults, and girls who tick \"I'm 16 or older\" (Dec 14); never parents", () => {
+  test("adults, and students who tick \"I'm 16 or older\" (Dec 14); never parents", () => {
     expect(usesLinkedIn("mentor")).toBe(true);
     expect(usesLinkedIn("instructor")).toBe(true);
     expect(usesLinkedIn("admin")).toBe(true);

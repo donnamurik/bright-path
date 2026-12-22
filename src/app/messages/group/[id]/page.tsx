@@ -31,7 +31,7 @@ type SearchParams = Promise<{ done?: string }>;
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * One Bright Path group's chat: its girls, facilitators and cleared mentors,
+ * One Bright Path group's chat: its students, facilitators and cleared mentors,
  * and admins. The latest messages, oldest at the top, and a message box at the bottom.
  */
 export default function GroupChatPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
@@ -58,9 +58,9 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
     // Who's in the group, for the header's pictures (Dec 14); left out if it can't load
     getGroupPage(profile, id, { readOnly: true }).catch(() => null),
   ]);
-  // A morning peer group (Dec 16) has no group page: its girls and peer leader for the header
+  // A morning peer group (Dec 16) has no group page: its students and peer leader for the header
   const peer = page ? null : await getPeerGroupPage(profile, id).catch(() => null);
-  // Its peer leader in the header, like a group's adults, unless she's in a block with this girl
+  // Its peer leader in the header, like a group's adults, unless they're in a block with this student
   const hidden = peer?.leader ? await hiddenAuthors(profile).catch(() => null) : null;
   const leader = peer?.leader && hidden !== null && !hidden.has(peer.leader.id) ? peer.leader : null;
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not an empty chat
@@ -73,7 +73,7 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
     );
   }
   const readOnly = !!me?.viewingAs; // "View as" is read-only
-  // She opened it: her next new-message alert for this chat can be sent. Not for "View as"
+  // They opened it: their next new-message alert for this chat can be sent. Not for "View as"
   if (!readOnly) await markConversationOpened(profile.id, { classId: id });
 
   return (
@@ -97,7 +97,7 @@ async function Chat({ params, searchParams }: { params: Params; searchParams: Se
         )}
         {page && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            {/* The adults' pictures only: a girl in a block with her isn't shown anywhere in the chat (code review) */}
+            {/* The adults' pictures only: a student in a block with their isn't shown anywhere in the chat (code review) */}
             <AvatarStack people={[...page.facilitators, ...page.mentors].slice(0, 6)} size="sm" />
             <p className="font-bold">{membersLine(page)}</p>
           </div>
@@ -150,19 +150,19 @@ const BAND: Record<string, string> = {
   tech: "bg-cream",
 };
 
-/** "Maya Facilitator, Casey Mentor and 4 girls" */
+/** "Maya Facilitator, Casey Mentor and 4 students" */
 function membersLine(page: { facilitators: { name: string }[]; mentors: { name: string }[]; students: unknown[] }): string {
   const adults = [...page.facilitators, ...page.mentors].map((p) => p.name);
-  const girls = page.students.length;
-  const girlsText = girls === 0 ? "" : `${girls} ${girls === 1 ? "girl" : "girls"}`;
-  if (adults.length === 0) return girlsText;
-  if (!girlsText) return adults.join(", ");
-  return `${adults.join(", ")} and ${girlsText}`;
+  const students = page.students.length;
+  const studentsText = students === 0 ? "" : `${students} ${students === 1 ? "student" : "students"}`;
+  if (adults.length === 0) return studentsText;
+  if (!studentsText) return adults.join(", ");
+  return `${adults.join(", ")} and ${studentsText}`;
 }
 
-/** "Ana Demo (Peer Leader) and 10 girls", or just "11 girls" when her name isn't shown */
-function peerLine(peer: { girls: { id: string }[] }, leader: { id: string; name: string } | null): string {
-  const others = leader ? peer.girls.filter((g) => g.id !== leader.id).length : peer.girls.length;
-  const girlsText = `${others} ${others === 1 ? "girl" : "girls"}`;
-  return leader ? `${leader.name} (Peer Leader) and ${girlsText}` : girlsText;
+/** "Ana Demo (Peer Leader) and 10 students", or just "11 students" when their name isn't shown */
+function peerLine(peer: { students: { id: string }[] }, leader: { id: string; name: string } | null): string {
+  const others = leader ? peer.students.filter((g) => g.id !== leader.id).length : peer.students.length;
+  const studentsText = `${others} ${others === 1 ? "student" : "students"}`;
+  return leader ? `${leader.name} (Peer Leader) and ${studentsText}` : studentsText;
 }

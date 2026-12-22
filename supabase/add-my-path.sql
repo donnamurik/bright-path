@@ -1,16 +1,16 @@
 -- =====================================================================
 -- My Path, with My Portfolio (decided Nov 24).
--- Private to each girl (Settled Plan): nobody else sees it in the app, not mentors, staff or
--- parents. (An admin using "View as" sees the demo girl's, read only.)
---  - my_path: her first and second cluster choice, her stage (Discovering, Focusing or Going Deeper), the
---    career wheel areas that interest her, her roadmap (now, near future, longer term), her top
---    3 values and her mission statement.
---  - portfolio_items: her portfolio checklist (the pieces for her tier), each ticked when
+-- Private to each student (Settled Plan): nobody else sees it in the app, not mentors, staff or
+-- parents. (An admin using "View as" sees the demo student's, read only.)
+--  - my_path: their first and second cluster choice, their stage (Discovering, Focusing or Going Deeper), the
+--    career wheel areas that interest them, their roadmap (now, near future, longer term), their top
+--    3 values and their mission statement.
+--  - portfolio_items: their portfolio checklist (the pieces for their tier), each ticked when
 --    done, with an optional short private note.
---  - Private text isn't held for unkind words or contact details (only she sees it), but
+--  - Private text isn't held for unkind words or contact details (only they see it), but
 --    safety signals are recorded (moderation_checks kind 'private') and alert staff, as with
 --    private reminders. The page says so.
---  - Only our server saves, after checking she's a girl and the item is hers.
+--  - Only our server saves, after checking they're a student and the item is theirs.
 --
 -- Run once in the Supabase SQL Editor, BEFORE policies.sql. Safe to run again.
 -- =====================================================================
@@ -60,7 +60,7 @@ alter table public.moderation_checks drop constraint if exists moderation_checks
 alter table public.moderation_checks add constraint moderation_checks_kind_check
   check (kind in ('profile', 'post', 'comment', 'message', 'group', 'private'));
 
--- Locked by default: only the rules in policies.sql let people read (only the girl herself).
+-- Locked by default: only the rules in policies.sql let people read (only the student themselves).
 -- Only our server (the secret key) adds or changes rows.
 alter table public.my_path enable row level security;
 alter table public.portfolio_items enable row level security;
@@ -68,5 +68,5 @@ revoke all on public.my_path, public.portfolio_items from anon, authenticated;
 grant select on public.my_path, public.portfolio_items to authenticated;
 grant select, insert, update, delete on public.my_path, public.portfolio_items to service_role;
 
--- No demo data: each demo girl starts with an empty My Path.
+-- No demo data: each demo student starts with an empty My Path.
 select 'my_path ready' as result;

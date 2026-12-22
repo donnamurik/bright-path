@@ -1,7 +1,7 @@
 /**
- * Resources. The same for every role, and focused on the girls. No server-only code here.
+ * Resources. The same for every role, and focused on the students. No server-only code here.
  *  - Every organization: a short description (strengths-based) and its official website.
- *  - Phone numbers only for the 24/7 help lines (a girl who needs help right away
+ *  - Phone numbers only for the 24/7 help lines (a student who needs help right away
  *    shouldn't have to visit another site first). Tap to call or text. No emails.
  *  - Only national, public resources are listed here. Program links use example.org
  *    placeholders: replace them with your own.
@@ -196,26 +196,26 @@ export const RESOURCE_CATEGORIES: ResourceCategory[] = [
         id: "login",
         name: "Logging In",
         about:
-          "Girls, families and mentors log in with a link sent to their email: no password. Staff sign in with their example.org Google account. The app logs you out after 30 minutes without activity.",
+          "Students, families and mentors log in with a link sent to their email: no password. Staff sign in with their example.org Google account. The app logs you out after 30 minutes without activity.",
       },
       {
         id: "settings",
         name: "Notifications and Quiet Hours",
         about:
-          "Choose whether you get emails. Girls, mentors and staff can also turn new-message alerts on or off. Quiet hours: girls get no alerts at night, during school hours, or during Bright Path on Saturdays; adults get none at night.",
+          "Choose whether you get emails. Students, mentors and staff can also turn new-message alerts on or off. Quiet hours: students get no alerts at night, during school hours, or during Bright Path on Saturdays; adults get none at night.",
         inApp: { label: "Notification Settings", href: "/settings" },
       },
       {
         id: "safety",
         name: "Staying Safe",
         about:
-          "Every post and message is checked automatically, and staff can read group chats. You can report anything that doesn't feel right, about anyone. When a girl reports another girl's post or message, she can also block her.",
+          "Every post and message is checked automatically, and staff can read group chats. You can report anything that doesn't feel right, about anyone. When a student reports another student's post or message, they can also block them.",
         inApp: { label: "Community Rules", href: "/rules" },
       },
       {
         id: "promises",
         name: "Our Promises",
-        about: "What every girl in Bright Path can count on from us.",
+        about: "What every student in Bright Path can count on from us.",
         inApp: { label: "Read Our Promises", href: "/promises" },
       },
     ],

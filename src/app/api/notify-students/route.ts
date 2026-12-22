@@ -11,7 +11,7 @@ import { TEXTS_READY } from "@/lib/alert-rules";
 // Until 10DLC registration, texts must use one of Bird's built-in templates.
 // If this one ever fails, switch the slug to "bird_otp_verification".
 // When our own wording is allowed, the text is for announcements only (the sign-up system
-// sends the session reminders), doesn't open with her name and doesn't say "reply here".
+// sends the session reminders), doesn't open with their name and doesn't say "reply here".
 const SMS_TEMPLATE_SLUG = "bird_appointment_reminder";
 
 const escapeHtml = (s: string) =>
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     return Response.json({ error: SLOW_DOWN }, { status: 429 });
   }
 
-  // 2. The girls in the app who get emails or texts (their own Notification Settings;
+  // 2. The students in the app who get emails or texts (their own Notification Settings;
   // until Nov 28 this read the old test "students" table)
   const { data: students, error } = await supabase
     .from("profiles")

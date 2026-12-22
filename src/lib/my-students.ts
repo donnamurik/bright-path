@@ -4,24 +4,24 @@ import type { Stage } from "@/lib/my-path-data";
 import type { Profile } from "@/lib/roles";
 
 /**
- * My Students (Dec 10 and 12): the girls a facilitator works with (the
- * groups they lead), or every girl for admins, with what staff may always see of each girl's My
- * Path: her stage, first and second career choice and Career Wheel interests (for mentor
- * matching). Never her roadmap, values, mission or portfolio here: those show on her profile only
- * if she shares them (src/app/people/[id]/page.tsx, through the my_path_cards view).
+ * My Students (Dec 10 and 12): the students a facilitator works with (the
+ * groups they lead), or every student for admins, with what staff may always see of each student's My
+ * Path: their stage, first and second career choice and Career Wheel interests (for mentor
+ * matching). Never their roadmap, values, mission or portfolio here: those show on their profile only
+ * if they share them (src/app/people/[id]/page.tsx, through the my_path_cards view).
  * Names follow the profile_cards rule (cards in groups.ts). Read with the secret key after the
  * role check; the my_path_cards view says the same for staff. Throws if the database fails.
  */
 export type StudentRow = {
   person: Person;
   groups: { id: string; name: string }[];
-  /** Her group's project title, if her group has one */
+  /** Their group's project title, if their group has one */
   project: string | null;
   stage: Stage | null;
   firstChoice: string | null;
   secondChoice: string | null;
   interests: string[];
-  /** Her grade band, set by an admin ("9-10" or "11-12") */
+  /** Their grade band, set by an admin ("9-10" or "11-12") */
   tier: string | null;
 };
 
@@ -39,10 +39,10 @@ export async function getMyStudents(profile: Profile): Promise<StudentRow[]> {
 
   let enrolledQ = adminDb.from("enrollments").select("class_id, student_id");
   if (classIds) enrolledQ = enrolledQ.in("class_id", classIds);
-  let girlsQ = adminDb.from("profiles").select("id, tier").eq("role", "student");
+  let studentsQ = adminDb.from("profiles").select("id, tier").eq("role", "student");
   const [enrolled, classes, projects] = await Promise.all([
     enrolledQ,
-    // Career groups only (Dec 16): peer groups aren't shown as a girl's groups here
+    // Career groups only (Dec 16): peer groups aren't shown as a student's groups here
     (classIds
       ? adminDb.from("classes").select("id, name").eq("kind", "career").in("id", classIds)
       : adminDb.from("classes").select("id, name").eq("kind", "career")),
@@ -50,15 +50,15 @@ export async function getMyStudents(profile: Profile): Promise<StudentRow[]> {
   ]);
   for (const r of [enrolled, classes, projects]) if (r.error) failed(r.error.message);
 
-  // Facilitators: the girls in their groups. Admins: every girl, in a group or not
+  // Facilitators: the students in their groups. Admins: every student, in a group or not
   const enrolledIds = [...new Set((enrolled.data ?? []).map((e) => e.student_id as string))];
   if (classIds) {
     if (enrolledIds.length === 0) return [];
-    girlsQ = girlsQ.in("id", enrolledIds);
+    studentsQ = studentsQ.in("id", enrolledIds);
   }
-  const { data: girls, error: girlsError } = await girlsQ;
-  if (girlsError) failed(girlsError.message);
-  const ids = (girls ?? []).map((g) => g.id as string);
+  const { data: students, error: studentsError } = await studentsQ;
+  if (studentsError) failed(studentsError.message);
+  const ids = (students ?? []).map((g) => g.id as string);
   if (ids.length === 0) return [];
 
   const [paths, names] = await Promise.all([
@@ -70,7 +70,7 @@ export async function getMyStudents(profile: Profile): Promise<StudentRow[]> {
   const className = new Map((classes.data ?? []).map((c) => [c.id as string, c.name as string]));
   const projectOf = new Map((projects.data ?? []).map((p) => [p.class_id as string, p.title as string]));
   const pathOf = new Map((paths.data ?? []).map((p) => [p.student_id as string, p]));
-  const tierOf = new Map((girls ?? []).map((g) => [g.id as string, (g.tier as string | null) ?? null]));
+  const tierOf = new Map((students ?? []).map((g) => [g.id as string, (g.tier as string | null) ?? null]));
 
   return ids
     .flatMap((id) => {

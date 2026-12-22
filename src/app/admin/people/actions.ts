@@ -8,7 +8,7 @@ import { isUuid } from "@/lib/text";
 import { deletePerson } from "@/lib/data-cleanup";
 
 /**
- * The admin People page (decided Nov 24): only admins set a girl's tier
+ * The admin People page (decided Nov 24): only admins set a student's tier
  * and a mentor's kind, training and "Current Bright Path participant". The database's guard does
  * the same (nobody else can change these, not even for themselves). "View as" is read-only.
  */
@@ -24,8 +24,8 @@ function refresh() {
   revalidatePath("/admin/people");
 }
 
-/** A girl's tier (9th–10th or 11th–12th; empty: not set yet) and the Peer Leader tag */
-export async function saveGirl(previous: PersonFormState, formData: FormData): Promise<PersonFormState> {
+/** A student's tier (9th–10th or 11th–12th; empty: not set yet) and the Peer Leader tag */
+export async function saveStudent(previous: PersonFormState, formData: FormData): Promise<PersonFormState> {
   const id = String(formData.get("id") ?? "");
   const tier = String(formData.get("tier") ?? "");
   const peerLeader = formData.get("peerLeader") === "on";
@@ -36,7 +36,7 @@ export async function saveGirl(previous: PersonFormState, formData: FormData): P
   if (!(await getActingAdmin())) return fail(ONLY_ADMINS);
   if (!isUuid(id) || (tier !== "" && !isTier(tier))) return fail(TRY_AGAIN);
 
-  // Only if nobody changed her settings since this page was opened (two admins at once), the
+  // Only if nobody changed their settings since this page was opened (two admins at once), the
   // same as saveMentor: otherwise an old page could quietly undo another admin's Peer Leader tick
   const was = String(formData.get("was") ?? "");
   const { data: current, error: currentError } = await adminDb
@@ -46,12 +46,12 @@ export async function saveGirl(previous: PersonFormState, formData: FormData): P
     .eq("role", "student")
     .maybeSingle();
   if (currentError) {
-    console.error("Loading a girl's settings failed:", currentError.message);
+    console.error("Loading a student's settings failed:", currentError.message);
     return fail(TRY_AGAIN);
   }
   if (!current) return fail("That person isn't there any more. Please reload the page.");
   if (`${current.tier ?? ""}|${current.is_peer_leader}|${current.photo_permission}` !== was) {
-    return fail("Another admin changed her settings since you opened this page, so nothing was saved. Please reload the page.");
+    return fail("Another admin changed their settings since you opened this page, so nothing was saved. Please reload the page.");
   }
 
   const { data, error } = await adminDb
@@ -61,17 +61,17 @@ export async function saveGirl(previous: PersonFormState, formData: FormData): P
     .eq("role", "student")
     .select("id");
   if (error) {
-    console.error("Saving a girl's settings failed:", error.message);
+    console.error("Saving a student's settings failed:", error.message);
     return fail(TRY_AGAIN);
   }
   if (!data?.length) return fail("That person isn't there any more. Please reload the page.");
-  // No longer a peer leader (Dec 16): a peer group she led has no peer leader now. She stays one of its girls.
+  // No longer a peer leader (Dec 16): a peer group they led has no peer leader now. They stay one of its students.
   if (!peerLeader && current.is_peer_leader) {
     const { error: leadError } = await adminDb.from("classes").update({ leader_id: null }).eq("kind", "peer").eq("leader_id", id);
     if (leadError) {
       console.error("Clearing an old peer leader failed:", leadError.message);
       refresh();
-      return fail("Saved, but her peer group still names her as its leader. Please change it on the Peer Groups page.");
+      return fail("Saved, but their peer group still names them as its leader. Please change it on the Peer Groups page.");
     }
     revalidatePath("/admin/peer-groups");
   }
@@ -139,10 +139,10 @@ export async function saveMentor(previous: PersonFormState, formData: FormData):
   return {
     error: null,
     message: kindChanged
-      ? "Saved. The kind of mentor changed, so the screening step was cleared: tick it again once it's done. Until then, this mentor sees no girls."
+      ? "Saved. The kind of mentor changed, so the screening step was cleared: tick it again once it's done. Until then, this mentor sees no students."
       : screened && certificate
         ? "Saved. This mentor is cleared."
-        : "Saved. Until both clearance steps are ticked, this mentor sees no girls and can't contact them.",
+        : "Saved. Until both clearance steps are ticked, this mentor sees no students and can't contact them.",
     savedAt: Date.now(),
   };
 }
@@ -152,7 +152,7 @@ export type DeleteState = { error: string | null; message: string | null; savedA
 /**
  * Delete this account: everything about the person goes, in one step.
  * Admins only, not in "View as" (getActingAdmin). The admin types the person's full name to confirm.
- * Refused for admin accounts, and while a safety concern involving her is open (staff handle it
+ * Refused for admin accounts, and while a safety concern involving them is open (staff handle it
  * first, and may need to report it outside the organization).
  */
 export async function deleteAccount(previous: DeleteState, formData: FormData): Promise<DeleteState> {

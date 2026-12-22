@@ -6,7 +6,7 @@ import { checkGroupText, groupEditor } from "@/lib/group-edits";
 import { getSeasonDays } from "@/lib/program-days";
 import { getEditor } from "@/lib/roles";
 import { cleanText, isUuid } from "@/lib/text";
-import { groupGirls, stepGirls, teamRoles, trackView } from "@/lib/tracking";
+import { groupStudents, stepStudents, teamRoles, trackView } from "@/lib/tracking";
 import { localDay } from "@/lib/local-time";
 import { ITEM_LIMIT, MAX_ITEMS, PHASE_LIMIT, type ChecklistRow } from "@/lib/tracking-limits";
 
@@ -33,8 +33,8 @@ function refresh(place: { classId: string; projectId: string | null }) {
 }
 
 /**
- * A girl ticks one of her own items, or unticks it (Dec 12). Only girls in the group, never
- * "View as". Ticking isn't posting, so a paused girl can still track her own work. A whole-group
+ * A student ticks one of their own items, or unticks it (Dec 12). Only students in the group, never
+ * "View as". Ticking isn't posting, so a paused student can still track their own work. A whole-group
  * event has no personal tick. Returns null, or why it didn't work.
  */
 export async function tickItem(which: Which, id: string, done: boolean): Promise<string | null> {
@@ -44,17 +44,17 @@ export async function tickItem(which: Which, id: string, done: boolean): Promise
   const { profile } = editor;
   const place = await placeOf(which, id);
   if (!place) return "That item isn't there any more. Please reload the page.";
-  const girls = await groupGirls(place.classId).catch(() => null);
-  if (!girls) return TRY_AGAIN;
-  if ((await trackView(profile, place.classId, girls)) !== "girl") return "Only the girls in this group tick their own items.";
-  // A step for one team role (Dec 17) is ticked by the girls with that role
-  // (Taking a tick back is always allowed, even if her role changed since, from the code review)
+  const students = await groupStudents(place.classId).catch(() => null);
+  if (!students) return TRY_AGAIN;
+  if ((await trackView(profile, place.classId, students)) !== "student") return "Only the students in this group tick their own items.";
+  // A step for one team role (Dec 17) is ticked by the students with that role
+  // (Taking a tick back is always allowed, even if their role changed since, from the code review)
   if (which === "step" && done) {
     const { data: step, error: stepError } = await adminDb.from("project_steps").select("role").eq("id", id).maybeSingle();
     const roles = await teamRoles([place.classId]).catch(() => null);
     if (stepError || !roles) return TRY_AGAIN;
     const roleOf = new Map([...roles].map(([k, v]) => [k.split(":")[1], v]));
-    if (!stepGirls((step?.role as string | null) ?? null, girls, roleOf).includes(profile.id)) {
+    if (!stepStudents((step?.role as string | null) ?? null, students, roleOf).includes(profile.id)) {
       return "This step is for another role on your team.";
     }
   }
@@ -65,8 +65,8 @@ export async function tickItem(which: Which, id: string, done: boolean): Promise
   const table = which === "plan" ? "plan_item_ticks" : "project_step_ticks";
   const key = which === "plan" ? "item_id" : "step_id";
   const { error } = done
-    ? await adminDb.from(table).upsert({ [key]: id, girl_id: profile.id, done_at: new Date().toISOString() }, { onConflict: `${key},girl_id` })
-    : await adminDb.from(table).delete().eq(key, id).eq("girl_id", profile.id);
+    ? await adminDb.from(table).upsert({ [key]: id, student_id: profile.id, done_at: new Date().toISOString() }, { onConflict: `${key},student_id` })
+    : await adminDb.from(table).delete().eq(key, id).eq("student_id", profile.id);
   if (error) {
     console.error("Saving a tick failed:", error.message);
     return TRY_AGAIN;
@@ -87,9 +87,9 @@ export async function markForGroup(which: Which, id: string, done: boolean): Pro
   const { profile } = editor;
   const place = await placeOf(which, id);
   if (!place) return "That item isn't there any more. Please reload the page.";
-  const girls = await groupGirls(place.classId).catch(() => null);
-  if (!girls) return TRY_AGAIN;
-  if ((await trackView(profile, place.classId, girls)) !== "staff") return "Only this group's facilitators and admins can mark this for the whole group.";
+  const students = await groupStudents(place.classId).catch(() => null);
+  if (!students) return TRY_AGAIN;
+  if ((await trackView(profile, place.classId, students)) !== "staff") return "Only this group's facilitators and admins can mark this for the whole group.";
   const table = which === "plan" ? "plan_items" : "project_steps";
   const { error } = await adminDb
     .from(table)
@@ -112,7 +112,7 @@ export type ChecklistState = {
 };
 
 /**
- * Save a group's plan checklist (Dec 12): its phases and items, each "each girl does it" or a
+ * Save a group's plan checklist (Dec 12): its phases and items, each "each student does it" or a
  * "whole group event", with an optional Saturday. The group's facilitators, mentors and admins,
  * like the rest of the plan. Items keep their ticks while they keep their id; removed items take
  * their ticks with them. The words go through the automatic check.
@@ -181,7 +181,7 @@ export async function saveChecklist(previous: ChecklistState, formData: FormData
   revalidatePath(`/my-programs/${classId}/edit`);
   const saved = await loadChecklistRows(classId);
   // Without the saved list, a second save from this form would replace the new items (and their
-  // ticks), so ask her to reload first
+  // ticks), so ask them to reload first
   if (!saved) return fail("Saved. Please reload the page before changing the checklist again.");
   return { error: null, message: "Saved. Everyone in the group can see the checklist now.", savedAt: Date.now(), rows: saved };
 }

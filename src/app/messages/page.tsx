@@ -35,16 +35,16 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Messages (part 1):
- *  - Group Chats: one per Bright Path group, for its girls, facilitators and cleared mentors;
+ *  - Group Chats: one per Bright Path group, for its students, facilitators and cleared mentors;
  *    admins can open every chat. Parents aren't in group chats.
- *  - One-on-one messages between girls (part 2): off until she turns them on, and only
- *    with girls who have them on too; blocks work both ways.
+ *  - One-on-one messages between students (part 2): off until they turn them on, and only
+ *    with students who have them on too; blocks work both ways.
  *  - Contact the Program Office: an email to the official address, for every role.
  * Parents aren't in group chats or one-on-one messages, so they see only the Program Office
- * (Nov 28: the group chat note and the girls' description aren't for parents).
- * No private adult-to-girl messages (the mentor contact rule).
+ * (Nov 28: the group chat note and the students' description aren't for parents).
+ * No private adult-to-student messages (the mentor contact rule).
  * Color pass 3: each group chat has a top edge in its group's color and the last sender's
- * picture; each conversation the other girl's picture. Pictures are decorative: names show.
+ * picture; each conversation the other student's picture. Pictures are decorative: names show.
  */
 type SearchParams = Promise<{ direct?: string }>;
 
@@ -87,7 +87,7 @@ async function Messages({ searchParams }: { searchParams: SearchParams }) {
     <>
       <p className="mt-2 text-ink">
         {profile.role === "student"
-          ? "Your group chats, one-on-one messages with other girls, and how to reach the Program Office."
+          ? "Your group chats, one-on-one messages with other students, and how to reach the Program Office."
           : "Your group chats, and how to reach the Program Office."}
       </p>
       {canSendParentNotices(profile.role) && <SendCards admin={profile.role === "admin"} />}
@@ -200,7 +200,7 @@ function SendCards({ admin }: { admin: boolean }) {
               <Megaphone aria-hidden="true" className="mt-1 size-7 shrink-0 text-brand" />
               <span>
                 <span className="block font-display text-xl font-black">Send an Announcement</span>
-                <span className="mt-1 block">Email and text the girls.</span>
+                <span className="mt-1 block">Email and text the students.</span>
               </span>
             </Link>
           </li>
@@ -248,7 +248,7 @@ async function ParentInbox({ profile }: { profile: Profile }) {
           From the Bright Path Team
         </h2>
         {notices.length === 0 ? (
-          <p className="mt-2 text-ink">No messages yet. When your daughter&rsquo;s facilitators send one, it shows here.</p>
+          <p className="mt-2 text-ink">No messages yet. When your child&rsquo;s facilitators send one, it shows here.</p>
         ) : (
           <ul className="mt-4 grid gap-4">
             {notices.map((n) => (
@@ -288,12 +288,12 @@ async function ParentInbox({ profile }: { profile: Profile }) {
 
 const PROBLEMS: Record<string, string> = {
   paused: "You can't start new conversations while your posting is paused.",
-  unavailable: "That conversation isn't available. She may have turned one-on-one messages off.",
+  unavailable: "That conversation isn't available. They may have turned one-on-one messages off.",
   error: "Something went wrong, and the conversation didn't open. Please try again.",
 };
 
 /**
- * Girls only (part 2): the on/off switch, her conversations, and the girls she can
+ * Students only (part 2): the on/off switch, their conversations, and the students they can
  * start one with (one-on-one messages on, no block either way). Full names (Dec 11).
  */
 function OneOnOne({ home, problem, readOnly }: { home: DirectHome | null; problem: string | undefined; readOnly: boolean }) {
@@ -315,7 +315,7 @@ function OneOnOne({ home, problem, readOnly }: { home: DirectHome | null; proble
         <>
           {readOnly ? (
             <p className="mt-2 text-ink">
-              One-on-one messages are {home.on ? "on" : "off"} for this girl. &ldquo;View as&rdquo; is read-only, so they
+              One-on-one messages are {home.on ? "on" : "off"} for this student. &ldquo;View as&rdquo; is read-only, so they
               can&rsquo;t be changed here.
             </p>
           ) : (
@@ -355,10 +355,10 @@ function OneOnOne({ home, problem, readOnly }: { home: DirectHome | null; proble
               <h3 className="mt-6 font-bold text-ink">Start a Conversation</h3>
               {home.canStart.length === 0 ? (
                 <p className="mt-2 text-ink">
-                  No other girls have one-on-one messages on right now, or you&rsquo;re already talking with all of them.
+                  No other students have one-on-one messages on right now, or you&rsquo;re already talking with all of them.
                 </p>
               ) : (
-                <ul aria-label="Girls you can message" className="mt-2 flex flex-wrap gap-2">
+                <ul aria-label="Students you can message" className="mt-2 flex flex-wrap gap-2">
                   {home.canStart.map((g) => (
                     <li key={g.id}>
                       <form action={startConversation}>

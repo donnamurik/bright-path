@@ -8,17 +8,17 @@ import { alertsOn } from "@/lib/alert-rules";
 /**
  * New-message alerts: an email that says there's a new message, never
  * what it says, with a link to the app.
- *  - Only to people who turned alerts on (girls, mentors: off until they turn them on; facilitators
+ *  - Only to people who turned alerts on (students, mentors: off until they turn them on; facilitators
  *    and admins: on unless they turn them off) and who get emails (email_opt_in).
- *  - At most one per conversation until she opens it (message_alert_state).
+ *  - At most one per conversation until they open it (message_alert_state).
  *  - None during quiet hours, and no catch-up email afterwards: it waits in the app.
  *  - Email only for now: texts wait for the US carrier registration.
  *  - PROTOTYPE: only demo accounts with demo addresses (@messagebird.dev) are ever emailed.
- *  - Not while she's in the conversation (opened in the last 10 minutes), from the code review.
+ *  - Not while they're in the conversation (opened in the last 10 minutes), from the code review.
  * Read and written with the secret key. Failures are logged without names, emails or text.
  */
 
-/** Which conversation: a group's chat, or a one-on-one conversation between two girls */
+/** Which conversation: a group's chat, or a one-on-one conversation between two students */
 export type AlertPlace = { classId: string } | { conversationId: string };
 
 export function placeKey(place: AlertPlace): string {
@@ -36,33 +36,33 @@ async function pick(table: string, column: string, match: string, ids: string[])
   return [...new Set((data as unknown as Record<string, string>[]).map((r) => r[column]))];
 }
 
-/** Everyone in the conversation except the sender (a group: its girls, facilitators and cleared mentors) */
+/** Everyone in the conversation except the sender (a group: its students, facilitators and cleared mentors) */
 async function peopleIn(place: AlertPlace, senderId: string): Promise<string[]> {
   if ("conversationId" in place) {
-    const { data } = await adminDb.from("direct_conversations").select("girl_a, girl_b").eq("id", place.conversationId).maybeSingle();
-    return data ? [data.girl_a as string, data.girl_b as string].filter((id) => id !== senderId) : [];
+    const { data } = await adminDb.from("direct_conversations").select("student_a, student_b").eq("id", place.conversationId).maybeSingle();
+    return data ? [data.student_a as string, data.student_b as string].filter((id) => id !== senderId) : [];
   }
   const ids = [place.classId];
-  const [girls, facilitators, mentors] = await Promise.all([
+  const [students, facilitators, mentors] = await Promise.all([
     pick("enrollments", "student_id", "class_id", ids),
     pick("class_instructors", "instructor_id", "class_id", ids),
     pick("class_mentors", "mentor_id", "class_id", ids),
   ]);
-  return [...new Set([...girls, ...facilitators, ...mentors])].filter((id) => id !== senderId);
+  return [...new Set([...students, ...facilitators, ...mentors])].filter((id) => id !== senderId);
 }
 
 /**
  * After a message is sent (it passed the automatic check): emails an alert to the people in the
  * conversation who should get one. Runs after the sender's page has answered (next/server
- * `after`), so she never waits for it. origin is the app's address, for the link.
+ * `after`), so they never wait for it. origin is the app's address, for the link.
  */
 export async function sendNewMessageAlerts(place: AlertPlace, senderId: string, origin: string | null): Promise<void> {
-  // Quiet hours: nights for everyone; school hours and Bright Path Saturdays for girls only
+  // Quiet hours: nights for everyone; school hours and Bright Path Saturdays for students only
   const at = new Date();
-  const [quietForGirls, quietForAdults] = await Promise.all([isQuietHoursNow(at, "girl"), isQuietHoursNow(at, "adult")]);
-  if (quietForGirls && quietForAdults) return;
-  // One-on-one conversations are only between girls
-  if ("conversationId" in place && quietForGirls) return;
+  const [quietForStudents, quietForAdults] = await Promise.all([isQuietHoursNow(at, "student"), isQuietHoursNow(at, "adult")]);
+  if (quietForStudents && quietForAdults) return;
+  // One-on-one conversations are only between students
+  if ("conversationId" in place && quietForStudents) return;
   const key = placeKey(place);
   const people = await peopleIn(place, senderId);
   if (people.length === 0) return;
@@ -107,13 +107,13 @@ export async function sendNewMessageAlerts(place: AlertPlace, senderId: string, 
   const now = Date.now();
   const toAlert = ((profiles ?? []) as Person[]).filter((p) => {
     if (blocked.has(p.id) || !p.email || !p.is_demo || !isDemoEmail(p.email) || !p.email_opt_in) return false;
-    if (quietFor(p.role) === "girl" ? quietForGirls : quietForAdults) return false;
+    if (quietFor(p.role) === "student" ? quietForStudents : quietForAdults) return false;
     if (!alertsOn(p.role, p.message_alerts)) return false;
     if (p.role === "mentor" && !p.training_complete) return false; // no contact before clearance
     const s = state.get(p.id);
-    // She's in the conversation right now (opened in the last few minutes): she'll see it there
+    // They're in the conversation right now (opened in the last few minutes): they'll see it there
     if (s?.opened_at && now - new Date(s.opened_at).getTime() < ACTIVE_MINUTES * 60_000) return false;
-    // Already alerted, and she hasn't opened the conversation since: no second alert
+    // Already alerted, and they haven't opened the conversation since: no second alert
     if (s?.alerted_at && (!s.opened_at || s.opened_at < s.alerted_at)) return false;
     return true;
   });
@@ -124,7 +124,7 @@ export async function sendNewMessageAlerts(place: AlertPlace, senderId: string, 
   const link = origin ? `${origin}/messages` : null;
 
   for (const p of toAlert) {
-    // Claim the alert first, so two messages sent at the same moment can't both email her
+    // Claim the alert first, so two messages sent at the same moment can't both email them
     const previous = state.get(p.id)?.alerted_at ?? null;
     if (!(await claimAlert(p.id, key, previous, state.has(p.id)))) continue;
 
@@ -140,7 +140,7 @@ export async function sendNewMessageAlerts(place: AlertPlace, senderId: string, 
           `<p>Hi ${escapeHtml(p.first_name)},</p>` +
           `<p>There's a new message for you in ${escapeHtml(where)}. Open the Bright Path app to read it.</p>` +
           (link ? `<p><a href="${link}">Open Messages</a></p>` : "") +
-          (quietFor(p.role) === "girl"
+          (quietFor(p.role) === "student"
             ? "<p>You won't get another email about this conversation until you open it, and none at night, during school hours or during Bright Path on Saturdays. "
             : "<p>You won't get another email about this conversation until you open it, and none at night. ") +
           "You can turn these emails off in Notification Settings, in your account menu.</p>",
@@ -167,11 +167,11 @@ export async function sendNewMessageAlerts(place: AlertPlace, senderId: string, 
 }
 
 /**
- * Someone reacted to her message: an email to the writer that says so,
- * never who or which message (she opens the app to see), with the same rules as new-message
- * alerts: her alert setting, emails on, quiet hours, demo accounts only, and at most one email per
- * conversation until she opens it (shared with new-message alerts, so a busy chat can't flood
- * her). Not for her own reaction, and not across a block. Runs after the reactor's page answers.
+ * Someone reacted to their message: an email to the writer that says so,
+ * never who or which message (they open the app to see), with the same rules as new-message
+ * alerts: their alert setting, emails on, quiet hours, demo accounts only, and at most one email per
+ * conversation until they open it (shared with new-message alerts, so a busy chat can't flood
+ * them). Not for their own reaction, and not across a block. Runs after the reactor's page answers.
  */
 export async function sendReactionAlert(place: AlertPlace, writerId: string, reactorId: string, origin: string | null): Promise<void> {
   if (writerId === reactorId) return;
@@ -203,8 +203,8 @@ export async function sendReactionAlert(place: AlertPlace, writerId: string, rea
   if (await isQuietHoursNow(new Date(), quietFor(role))) return;
   const alertedAt = (s?.alerted_at as string | null) ?? null;
   const openedAt = (s?.opened_at as string | null) ?? null;
-  if (openedAt && Date.now() - new Date(openedAt).getTime() < ACTIVE_MINUTES * 60_000) return; // she's in it now
-  if (alertedAt && (!openedAt || openedAt < alertedAt)) return; // already alerted since she last opened it
+  if (openedAt && Date.now() - new Date(openedAt).getTime() < ACTIVE_MINUTES * 60_000) return; // they're in it now
+  if (alertedAt && (!openedAt || openedAt < alertedAt)) return; // already alerted since they last opened it
   if (!(await claimAlert(writerId, key, alertedAt, !!s))) return;
 
   const groupName = (group?.data?.name as string | undefined) ?? undefined;
@@ -248,7 +248,7 @@ export async function sendReactionAlert(place: AlertPlace, writerId: string, rea
 const ACTIVE_MINUTES = 10;
 
 /**
- * Records "alerted now" for her and this conversation, only if nobody else did since we looked
+ * Records "alerted now" for them and this conversation, only if nobody else did since we looked
  * (alerted_at is still what we read). True if this run may send the email.
  */
 async function claimAlert(profileId: string, place: string, previous: string | null, hasRow: boolean): Promise<boolean> {
@@ -268,7 +268,7 @@ async function claimAlert(profileId: string, place: string, previous: string | n
   return !error && (data ?? []).length === 1;
 }
 
-/** She opened the conversation: the next new message may send one alert again */
+/** They opened the conversation: the next new message may send one alert again */
 export async function markConversationOpened(profileId: string, place: AlertPlace): Promise<void> {
   const { error } = await adminDb
     .from("message_alert_state")

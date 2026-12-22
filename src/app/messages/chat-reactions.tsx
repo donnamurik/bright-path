@@ -9,13 +9,13 @@ const chip =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded border-2 px-2.5 text-base font-bold text-ink disabled:cursor-not-allowed";
 
 /**
- * Reactions under a chat message. On her own message (isAuthor): the ones
- * people used, with counts, and "Who reacted". On anyone else's (Dec 12): only her own
+ * Reactions under a chat message. On their own message (isAuthor): the ones
+ * people used, with counts, and "Who reacted". On anyone else's (Dec 12): only their own
  * reaction, with no count, so nobody compares. Both have a
- * "React" button that shows the four to choose from. Pressing hers again takes it back; one per
- * person per message. "Who reacted" lists the names. canReact false (View as, a paused girl, a
- * closed conversation, staff reading a one-on-one): the counts and names only, except that she
- * can still take back her own (canTakeBack, like Community, not for "View as").
+ * "React" button that shows the four to choose from. Pressing theirs again takes it back; one per
+ * person per message. "Who reacted" lists the names. canReact false (View as, a paused student, a
+ * closed conversation, staff reading a one-on-one): the counts and names only, except that they
+ * can still take back their own (canTakeBack, like Community, not for "View as").
  *  - about: which message, for screen readers ("Jada Demo, Dec 11 at 3:45 PM")
  */
 export function ChatReactions({
@@ -31,7 +31,7 @@ export function ChatReactions({
   reactions: ChatReactionSummary[];
   canReact: boolean;
   canTakeBack: boolean;
-  /** She wrote this message, so she sees the counts and who reacted */
+  /** They wrote this message, so they see the counts and who reacted */
   isAuthor: boolean;
 }) {
   const [open, setOpen] = useState(false);

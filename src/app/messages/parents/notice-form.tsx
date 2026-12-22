@@ -12,7 +12,7 @@ const field =
 /**
  * The "Message Parents" form. Who it can go to comes from the server
  * (audienceOptions) and is checked again when it's sent. readOnly: an admin using "View as".
- * Every field keeps what she chose if sending is refused (for example by the safety check), so
+ * Every field keeps what they chose if sending is refused (for example by the safety check), so
  * "Also email it" never ticks itself again; after a message is sent, the fields start fresh
  * (they're keyed on savedAt). From the code review, Nov 28.
  */
@@ -47,7 +47,7 @@ export function NoticeForm({ options, readOnly }: { options: AudienceOptions; re
   );
 }
 
-/** The fields, each kept in state (so a refused send changes nothing she chose) */
+/** The fields, each kept in state (so a refused send changes nothing they chose) */
 function Fields({ options, readOnly }: { options: AudienceOptions; readOnly: boolean }) {
   const [to, setTo] = useState("");
   const [title, setTitle] = useState("");

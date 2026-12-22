@@ -2,10 +2,10 @@
 -- Staff-to-parent messages, "From the Bright Path Team".
 --  - One-way: facilitators and admins send, never mentors (mentor contact rule). Parents read;
 --    there are no replies in the app (questions go to programs@example.org).
---  - To one group's parents, all Bright Path parents (admins only), or one girl's family.
+--  - To one group's parents, all Bright Path parents (admins only), or one student's family.
 --  - The parents it went to are saved when it's sent (parent_notice_recipients), so "Seen by
 --    12 of 15" stays right even if a group changes later. seen_at is set when the parent opens
---    her Messages page with it on screen.
+--    their Messages page with it on screen.
 --  - An email copy, if sent, is logged in the messages table like other emails;
 --    email_message_id links to that row, so its delivery status (from Bird) shows too.
 --  - Everything is ADDED BY OUR SERVER (secret key), after the automatic safety check, never
@@ -20,7 +20,7 @@ create table if not exists public.parent_notices (
   author_id   uuid references public.profiles(id) on delete set null,
   audience    text not null check (audience in ('group', 'all', 'family')),
   class_id    uuid references public.classes(id) on delete set null,   -- audience 'group'
-  student_id  uuid references public.profiles(id) on delete set null,  -- audience 'family': the girl
+  student_id  uuid references public.profiles(id) on delete set null,  -- audience 'family': the student
   title       text not null check (char_length(title) between 1 and 120),
   body        text not null check (char_length(body) between 1 and 2000),
   emailed     boolean not null default false,

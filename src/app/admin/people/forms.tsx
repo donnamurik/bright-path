@@ -4,7 +4,7 @@ import { mainButton } from "@/app/ui-styles";
 import { useActionState, useState } from "react";
 import { MENTOR_KIND_LABEL, MENTOR_KINDS, SCREENING_LABEL, TIER_LABEL, TIERS } from "@/lib/people-labels";
 import type { MentorKind, Tier } from "@/lib/roles";
-import { deleteAccount, saveGirl, saveMentor, type PersonFormState } from "./actions";
+import { deleteAccount, saveStudent, saveMentor, type PersonFormState } from "./actions";
 
 const select =
   "mt-1 block min-h-11 w-full rounded border border-grey bg-white px-3 py-2 font-normal text-ink focus:outline-none focus:ring-2 focus:ring-teal";
@@ -30,8 +30,8 @@ function Result({ state }: { state: PersonFormState }) {
   return null;
 }
 
-/** One girl: her tier (9th–10th or 11th–12th), and whether she's a peer leader */
-export function GirlForm({
+/** One student: their tier (9th–10th or 11th–12th), and whether they're a peer leader */
+export function StudentForm({
   id,
   name,
   tier,
@@ -45,7 +45,7 @@ export function GirlForm({
   /** Photo permission (Dec 9) */
   photos: boolean;
 }) {
-  const [state, action, pending] = useActionState(saveGirl, fresh);
+  const [state, action, pending] = useActionState(saveStudent, fresh);
   return (
     <form action={action} aria-label={name} className="grid gap-3 rounded-lg border border-grey/40 bg-white p-4">
       <input type="hidden" name="id" value={id} />
@@ -66,13 +66,13 @@ export function GirlForm({
       <label className="flex min-h-11 flex-wrap items-center gap-x-3 text-ink">
         <input type="checkbox" name="peerLeader" defaultChecked={peerLeader} className="size-5" />
         <span className="font-bold">Peer Leader</span>
-        <span className="basis-full pl-8 text-sm">Applied, was selected and trained. Shows as a tag on her profile.</span>
+        <span className="basis-full pl-8 text-sm">Applied, was selected and trained. Shows as a tag on their profile.</span>
       </label>
       {/* Photo permission (Dec 9): from the organization's media release, until the consent form or the sign-up system supplies it */}
       <label className="flex min-h-11 flex-wrap items-center gap-x-3 text-ink">
         <input type="checkbox" name="photoPermission" defaultChecked={photos} className="size-5" />
         <span className="font-bold">Photo permission</span>
-        <span className="basis-full pl-8 text-sm">Her family signed the organization&rsquo;s media release. She can post photos in Community; staff check each one first.</span>
+        <span className="basis-full pl-8 text-sm">Their family signed the organization&rsquo;s media release. They can post photos in Community; staff check each one first.</span>
       </label>
       <button type="submit" disabled={pending} className={`${button} justify-self-start`}>
         {pending ? "Saving…" : "Save"}
@@ -83,7 +83,7 @@ export function GirlForm({
   );
 }
 
-/** One mentor: their kind, the two clearance steps, and whether they're also a girl in the program */
+/** One mentor: their kind, the two clearance steps, and whether they're also a student in the program */
 export function MentorForm({
   id,
   name,
@@ -122,7 +122,7 @@ export function MentorForm({
       </label>
       <fieldset className="grid gap-1">
         <legend className="font-bold text-ink">Clearance</legend>
-        <p className="text-sm text-ink">Until both are ticked, this mentor sees no girls and can&rsquo;t contact them.</p>
+        <p className="text-sm text-ink">Until both are ticked, this mentor sees no students and can&rsquo;t contact them.</p>
         <label className="flex min-h-11 flex-wrap items-center gap-x-3 text-ink">
           <input type="checkbox" name="screening" defaultChecked={screening} disabled={kindChanging} className="size-5" />
           <span className="font-bold">{SCREENING_LABEL}</span>
@@ -140,7 +140,7 @@ export function MentorForm({
       <label className="flex min-h-11 flex-wrap items-center gap-x-3 text-ink">
         <input type="checkbox" name="participant" defaultChecked={participant} className="size-5" />
         <span className="font-bold">Current Bright Path participant</span>
-        <span className="basis-full pl-8 text-sm">Also a girl in the program, so a girl&rsquo;s protections apply.</span>
+        <span className="basis-full pl-8 text-sm">Also a student in the program, so a student&rsquo;s protections apply.</span>
       </label>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className={button}>

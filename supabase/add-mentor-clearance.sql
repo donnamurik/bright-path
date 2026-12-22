@@ -1,4 +1,4 @@
--- Mentor clearance in two steps (Nov 25): a mentor stays away from the girls until
+-- Mentor clearance in two steps (Nov 25): a mentor stays away from the students until
 -- BOTH steps are done:
 --   1. screening_complete:   background check cleared (industry mentors) or attestation signed
 --                            (college mentors)

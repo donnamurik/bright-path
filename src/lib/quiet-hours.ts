@@ -5,16 +5,16 @@
  * Chosen on Nov 30, and split by who it's for on Dec 8:
  *  - nights, 7 pm to 7 am, every day: for EVERYONE (the Bright Path site's rule for texts). Friday
  *    and Saturday nights start at 9 pm instead (Dec 11)
- *  - school hours, 7 am to 3 pm, Monday to Friday: GIRLS only
+ *  - school hours, 7 am to 3 pm, Monday to Friday: STUDENTS only
  *  - Bright Path sessions, 10:00 am to 2:30 pm, on the season's Saturdays only (a Saturday with a
- *    session on the Schedule, or with program day details): GIRLS only
- * So girls get alerts only 3 pm to 7 pm on weekdays and 7 am to 7 pm on weekends (except during a
+ *    session on the Schedule, or with program day details): STUDENTS only
+ * So students get alerts only 3 pm to 7 pm on weekdays and 7 am to 7 pm on weekends (except during a
  * session); adults (parents, facilitators, mentors, admins) from 7 am to 7 pm every day. Safety
  * alerts to staff aren't alerts in this sense: they always go out, even at night. Times are in
  * Eastern time. School holidays aren't known to the app, so weekdays count as school days.
  *
  * A message that arrives during quiet hours waits in the app: no catch-up alert is sent later,
- * so nothing is designed to pull her back (Settled Plan).
+ * so nothing is designed to pull them back (Settled Plan).
  * No server-only code here, so it's quick to test (tests/quiet-hours.unit.spec.ts). The server
  * check that looks up the session days is isQuietHoursNow in src/lib/program-days.ts.
  */
@@ -33,22 +33,22 @@ export const QUIET_HOURS = {
   sessionEnd: 14 * 60 + 30,
 } as const;
 
-/** Who the quiet hours are for: girls have school hours and Bright Path Saturdays too; adults only nights */
-export type QuietFor = "girl" | "adult";
+/** Who the quiet hours are for: students have school hours and Bright Path Saturdays too; adults only nights */
+export type QuietFor = "student" | "adult";
 
 export function quietFor(role: string): QuietFor {
-  return role === "student" ? "girl" : "adult";
+  return role === "student" ? "student" : "adult";
 }
 
-/** How quiet hours are described on the Notification Settings page, for girls, adults and parents */
+/** How quiet hours are described on the Notification Settings page, for students, adults and parents */
 export const QUIET_HOURS_TEXT: Record<QuietFor | "parent", string> = {
-  girl: "No alerts at night (7 pm to 7 am, or 9 pm to 7 am on Friday and Saturday nights), from 7 am to 3 pm on weekdays (school hours), or from 10 am to 2:30 pm on Bright Path Saturdays. Anything that arrives then waits for you in the app.",
-  adult: "No alerts at night (7 pm to 7 am, or 9 pm to 7 am on Friday and Saturday nights). Anything that arrives then waits for you in the app. (Girls also get none during school hours or Bright Path Saturdays.)",
+  student: "No alerts at night (7 pm to 7 am, or 9 pm to 7 am on Friday and Saturday nights), from 7 am to 3 pm on weekdays (school hours), or from 10 am to 2:30 pm on Bright Path Saturdays. Anything that arrives then waits for you in the app.",
+  adult: "No alerts at night (7 pm to 7 am, or 9 pm to 7 am on Friday and Saturday nights). Anything that arrives then waits for you in the app. (Students also get none during school hours or Bright Path Saturdays.)",
   // Parents get no new-message alerts (they aren't in chats); emails from the Bright Path team can come any time
-  parent: "Parents don't get new-message alerts. Your daughter gets none at night, during school hours or during Bright Path Saturdays.",
+  parent: "Parents don't get new-message alerts. Your child gets none at night, during school hours or during Bright Path Saturdays.",
 };
 
-/** The girls' quiet hours, short, for error messages (texts go to girls) */
+/** The students' quiet hours, short, for error messages (texts go to students) */
 export const QUIET_HOURS_SHORT = "7 pm to 7 am (9 pm on Fridays and Saturdays), 7 am to 3 pm on weekdays, and 10 am to 2:30 pm on Bright Path Saturdays";
 
 /** The local date (YYYY-MM-DD), weekday (0 Sunday to 6 Saturday) and minutes after midnight */
@@ -82,10 +82,10 @@ export function inSessionHours(at: Date = new Date()): boolean {
 }
 
 /**
- * Is it quiet hours at this time, for a girl or an adult? programDay: whether this local day is a
+ * Is it quiet hours at this time, for a student or an adult? programDay: whether this local day is a
  * Bright Path day (the server looks it up, see isQuietHoursNow).
  */
-export function isQuietHours(at: Date = new Date(), programDay = false, who: QuietFor = "girl"): boolean {
+export function isQuietHours(at: Date = new Date(), programDay = false, who: QuietFor = "student"): boolean {
   const { day, minutes } = localTime(at);
   const hour = Math.floor(minutes / 60);
   const start = day === 5 || day === 6 ? QUIET_HOURS.weekendNightStart : QUIET_HOURS.nightStart;

@@ -6,14 +6,14 @@ import { throwIfTimedOut } from "@/lib/time-limits";
 import { isUuid } from "@/lib/text";
 
 /*
- * Morning peer groups (Dec 15 and 16): about 10 to 12 girls, mixed
- * grades and schools, the same all season, each led by a peer leader (a girl with the Peer Leader
- * tag, who is also one of its girls). A peer group is a classes row with kind = 'peer'
- * (supabase/add-peer-groups.sql): its girls share a group chat and see each other's names, like a
+ * Morning peer groups (Dec 15 and 16): about 10 to 12 students, mixed
+ * grades and schools, the same all season, each led by a peer leader (a student with the Peer Leader
+ * tag, who is also one of its students). A peer group is a classes row with kind = 'peer'
+ * (supabase/add-peer-groups.sql): its students share a group chat and see each other's names, like a
  * career group, and it stays out of the Schedule, Projects and the rest (connectedClassIds).
- * Admins manage them (/admin/peer-groups). Each girl sees her peer group as a card on My Groups
- * (Dec 16, not its own menu item), and its page under My Groups has its girls, its chat and,
- * for its peer leader, her attendance follow-up. Server only.
+ * Admins manage them (/admin/peer-groups). Each student sees their peer group as a card on My Groups
+ * (Dec 16, not its own menu item), and its page under My Groups has its students, its chat and,
+ * for its peer leader, their attendance follow-up. Server only.
  */
 
 export type PeerGroup = {
@@ -21,7 +21,7 @@ export type PeerGroup = {
   name: string;
   leader: Person | null;
   leaderId: string | null;
-  girls: Person[];
+  students: Person[];
 };
 
 function failed(what: string, message: string): never {
@@ -30,7 +30,7 @@ function failed(what: string, message: string): never {
   throw new Error(`Loading ${what} failed`);
 }
 
-/** Peer groups with their leaders and girls, by name. Only these ids, or all of them. Throws if the database fails. */
+/** Peer groups with their leaders and students, by name. Only these ids, or all of them. Throws if the database fails. */
 async function loadPeerGroups(viewer: Profile, onlyIds?: string[]): Promise<PeerGroup[]> {
   let q = adminDb.from("classes").select("id, name, leader_id").eq("kind", "peer").order("name");
   if (onlyIds) {
@@ -42,7 +42,7 @@ async function loadPeerGroups(viewer: Profile, onlyIds?: string[]): Promise<Peer
   const ids = (groups ?? []).map((g) => g.id as string);
   if (ids.length === 0) return [];
   const { data: members, error: membersError } = await adminDb.from("enrollments").select("class_id, student_id").in("class_id", ids);
-  if (membersError) failed("peer group girls", membersError.message);
+  if (membersError) failed("peer group students", membersError.message);
   const names = await cards(viewer, [
     ...(members ?? []).map((m) => m.student_id as string),
     ...(groups ?? []).flatMap((g) => (g.leader_id ? [g.leader_id as string] : [])),
@@ -55,7 +55,7 @@ async function loadPeerGroups(viewer: Profile, onlyIds?: string[]): Promise<Peer
       name: g.name as string,
       leaderId,
       leader: leaderId ? (names.get(leaderId) ?? null) : null,
-      girls: (members ?? [])
+      students: (members ?? [])
         .filter((m) => m.class_id === g.id)
         .flatMap((m) => (names.has(m.student_id as string) ? [names.get(m.student_id as string)!] : []))
         .sort(byName),
@@ -68,7 +68,7 @@ export function getAllPeerGroups(admin: Profile): Promise<PeerGroup[]> {
   return loadPeerGroups(admin);
 }
 
-/** The peer group this girl is in (one of its girls, or its peer leader), or null. Throws if the database fails. */
+/** The peer group this student is in (one of its students, or its peer leader), or null. Throws if the database fails. */
 export async function getMyPeerGroup(profile: Profile): Promise<PeerGroup | null> {
   if (profile.role !== "student") return null;
   const { data, error } = await adminDb
@@ -77,14 +77,14 @@ export async function getMyPeerGroup(profile: Profile): Promise<PeerGroup | null
     .eq("student_id", profile.id)
     .eq("classes.kind", "peer")
     .limit(1);
-  if (error) failed("her peer group", error.message);
+  if (error) failed("their peer group", error.message);
   const id = data?.[0]?.class_id as string | undefined;
   if (!id) return null;
   return (await loadPeerGroups(profile, [id]))[0] ?? null;
 }
 
 /**
- * A peer group's page, if this person may open it: one of its girls, or an admin (null otherwise,
+ * A peer group's page, if this person may open it: one of its students, or an admin (null otherwise,
  * the same as "not found"). Throws if the database fails.
  */
 export async function getPeerGroupPage(profile: Profile, id: string): Promise<PeerGroup | null> {
@@ -94,7 +94,7 @@ export async function getPeerGroupPage(profile: Profile, id: string): Promise<Pe
   return mine?.id === id ? mine : null;
 }
 
-/** Is this girl the group's peer leader (and still has the tag)? */
+/** Is this student the group's peer leader (and still has the tag)? */
 export function leadsGroup(profile: Profile, group: PeerGroup): boolean {
   return profile.role === "student" && !!profile.is_peer_leader && group.leaderId === profile.id;
 }
@@ -109,7 +109,7 @@ export async function nextSaturday(today: string): Promise<{ day: string; title:
   return next ? { day: next.day, title: next.theme } : null;
 }
 
-/** Which girls she has checked in with for this Saturday. Throws if the database fails. */
+/** Which students they have checked in with for this Saturday. Throws if the database fails. */
 export async function getCheckins(classId: string, saturday: string): Promise<Set<string>> {
   const { data, error } = await adminDb.from("peer_checkins").select("student_id").eq("class_id", classId).eq("saturday", saturday);
   if (error) failed("check-ins", error.message);

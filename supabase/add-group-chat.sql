@@ -1,10 +1,10 @@
 -- =====================================================================
 -- Group chats (Messages part 1): one chat for each Bright Path
--- group, for its girls, its facilitators and its cleared mentors. Admins can read every chat.
+-- group, for its students, its facilitators and its cleared mentors. Admins can read every chat.
 -- Parents aren't in group chats.
---  - Text only for now (Settled Plan, Nov 10). Mentors reach girls only here, where staff can
---    always read it: the in-app version of "email her program email address with programs@ copied"
---    (the mentor contact rule). No private adult-to-girl messages.
+--  - Text only for now (Settled Plan, Nov 10). Mentors reach students only here, where staff can
+--    always read it: the in-app version of "email their program email address with programs@ copied"
+--    (the mentor contact rule). No private adult-to-student messages.
 --  - Every message goes through the automatic check first. A message the check stops is never
 --    saved as a message: the writer is told why, and a held one's text waits for staff on Review
 --    ("Plan, Private Text and Chat Alerts"), with safety signals emailed to admins right away.
@@ -52,7 +52,7 @@ $$;
 revoke all on function private.chat_author_visible(uuid) from public;
 grant execute on function private.chat_author_visible(uuid) to authenticated;
 
--- Read: people in the group (its girls, facilitators and mentors) and admins, and a mentor only
+-- Read: people in the group (its students, facilitators and mentors) and admins, and a mentor only
 -- once cleared (training and screening). Parents aren't in groups. Not messages by an
 -- uncleared mentor, or by someone in a block with me.
 drop policy if exists "read: people in the group" on public.chat_messages;

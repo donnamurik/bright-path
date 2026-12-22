@@ -25,8 +25,8 @@ type SearchParams = Promise<{ done?: string }>;
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * A one-on-one conversation between two girls (part 2). Only its two girls open it,
- * and admins, reading it for safety (from Review). New messages only while both girls have
+ * A one-on-one conversation between two students (part 2). Only its two students open it,
+ * and admins, reading it for safety (from Review). New messages only while both students have
  * one-on-one messages on; a block closes it for both.
  */
 export default function DirectChatPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
@@ -73,7 +73,7 @@ async function Direct({ params, searchParams }: { params: Params; searchParams: 
     );
   }
   const readOnly = !!me?.viewingAs || profile.role === "admin"; // admins read for safety; "View as" is read-only
-  // She opened it: her next new-message alert for this conversation can be sent
+  // They opened it: their next new-message alert for this conversation can be sent
   if (!readOnly) await markConversationOpened(profile.id, { conversationId: id });
   const name = chat.other?.name ?? "someone no longer in the app";
 

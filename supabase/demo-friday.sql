@@ -1,10 +1,10 @@
 -- =====================================================================
 -- Demo data for Demo 1: makes the demo look like a real Bright Path season.
--- Every name and message here is made up; no real girls, families or channels.
+-- Every name and message here is made up; no real students, families or channels.
 --  - The demo groups get Bright Path names and the community center room: "Tech Explorers"
 --    (11th–12th, Technology & Innovation; not just "Technology & Innovation", which the page
 --    already shows as its cluster) and "Leadership Circle" (9th–10th).
--- - Demo girl A goes by Ana; girls B, C and D get nicknames (Jada, Sofia, Nia) and friendly
+-- - Demo student A goes by Ana; students B, C and D get nicknames (Jada, Sofia, Nia) and friendly
 --    avatars. Their logins and emails don't change, so the tests and demo logins keep working.
 --    (Not "Maya": that's the demo facilitator's name, from the code review.)
 --  - The 11th–12th team's project becomes the demo Capstone Challenge brief:
@@ -33,7 +33,7 @@ update public.classes set curriculum = replace(curriculum,
   'Capstone Challenge: design a homework help app for our client, Northside Library, so students can find tutoring hours and quiet study spaces.')
   where name = 'Tech Explorers';
 
--- Demo girls: nicknames and avatars (Avataaars choices from src/lib/avatar-options.ts)
+-- Demo students: nicknames and avatars (Avataaars choices from src/lib/avatar-options.ts)
 update public.profiles set nickname = 'Ana' where role = 'student' and is_demo and first_name = 'Test Student A';
 update public.profiles set nickname = 'Jada', avatar =
   '{"top":"fro","hairColor":"2c1b18","hatColor":"ff488e","skin":"614335","eyes":"happy","eyebrows":"defaultNatural","mouth":"smile","glasses":"none","clothes":"hoodie","clothesColor":"ff488e","background":"0f766e"}'::jsonb
@@ -66,7 +66,7 @@ cross join public.classes c
 where c.name = 'Tech Explorers'
   and not exists (select 1 from public.chat_messages m where m.class_id = c.id and m.body = v.body);
 
--- Community: hide the "test" posts, and add two friendly ones from girls
+-- Community: hide the "test" posts, and add two friendly ones from students
 update public.posts set status = 'hidden' where status = 'visible' and body in ('Hello! This is a test :)', 'This is a test! :)');
 insert into public.posts (author_id, class_id, body, status, created_at)
 select p.id, null, v.body, 'visible', now() - (v.hours_ago || ' hours')::interval

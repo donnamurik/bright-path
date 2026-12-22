@@ -26,7 +26,7 @@ import { avatarDataUri } from "@/lib/avatar-svg";
 /**
  * The avatar builder. Every choice is a real radio button, so it works with
  * the keyboard (arrow keys) and screen readers. Picture choices show a small preview of
- * her avatar with that option; color choices show a swatch with the color's name.
+ * their avatar with that option; color choices show a swatch with the color's name.
  * The sections fold away so the page isn't overwhelming on a phone.
  */
 export function AvatarBuilder({

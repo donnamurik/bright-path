@@ -6,7 +6,7 @@ import { requireRole, ROLE_LABEL, type MentorKind, type Role, type Tier } from "
 import { throwIfTimedOut } from "@/lib/time-limits";
 import { LoadingStatus } from "@/app/loading-status";
 import { PageHeading } from "@/app/page-heading";
-import { DeleteAccountForm, GirlForm, MentorForm } from "./forms";
+import { DeleteAccountForm, StudentForm, MentorForm } from "./forms";
 import { PeopleTable, type PersonRow } from "./people-table";
 import { PersonPicture } from "@/app/person-picture";
 import { Tag } from "@/app/home-cards";
@@ -15,10 +15,10 @@ import { MENTOR_KIND_LABEL, TIER_LABEL } from "@/lib/people-labels";
 export const metadata: Metadata = { title: "People · Admin · Bright Path" };
 
 /**
- * People (admins only): each girl's tier (9th–10th or
+ * People (admins only): each student's tier (9th–10th or
  * 11th–12th), and each mentor's kind (industry or college), two clearance steps (
  * the affidavit, and the training certificate) and "Current Bright Path
- * participant". Mentors have no contact with girls until both steps are ticked.
+ * participant". Mentors have no contact with students until both steps are ticked.
  * Names only: no contact details (admins see those elsewhere when needed).
  * Design (Dec 9, option B): summary tiles, then search, quick filters and a table with
  * role and status tags; "Edit" opens the person's form. Delete an Account stays at the bottom.
@@ -29,7 +29,7 @@ export default function AdminPeoplePage() {
       <PageHeading
         eyebrow="Admin"
         title="People"
-        description="Mentors' clearance, girls' tiers, Peer Leaders and photo permission. Mentors see no girls until both clearance steps are ticked."
+        description="Mentors' clearance, students' tiers, Peer Leaders and photo permission. Mentors see no students until both clearance steps are ticked."
       />
       <Suspense fallback={<LoadingStatus />}>
         <People />
@@ -68,9 +68,9 @@ async function People() {
     .neq("role", "admin")
     .order("first_name")
     .order("last_name");
-  // Each girl's stage from My Path (Dec 10: staff always see it, for mentor matching)
+  // Each student's stage from My Path (Dec 10: staff always see it, for mentor matching)
   const { data: stages, error: stagesError } = await adminDb.from("my_path").select("student_id, stage").not("stage", "is", null);
-  if (stagesError) console.error("Loading the girls' stages failed:", stagesError.message);
+  if (stagesError) console.error("Loading the students' stages failed:", stagesError.message);
   const stageOf = new Map((stages ?? []).map((r) => [r.student_id as string, STAGES.find((x) => x.value === r.stage)?.label ?? null]));
   throwIfTimedOut(); // a slow database shows "taking longer than usual"
   if (error || everyoneError) {
@@ -82,7 +82,7 @@ async function People() {
     );
   }
   const all = (data ?? []) as Row[];
-  const girls = all.filter((p) => p.role === "student");
+  const students = all.filter((p) => p.role === "student");
   const mentors = all.filter((p) => p.role === "mentor");
   const name = (p: Row) => `${p.first_name} ${p.last_name}`.trim();
   // Cleared = both steps (the same rule the database uses for training_complete)
@@ -123,18 +123,18 @@ async function People() {
         ),
       };
     }),
-    ...girls.map((g): PersonRow => ({
+    ...students.map((g): PersonRow => ({
       id: g.id,
       name: name(g),
-      kind: "girl",
+      kind: "student",
       attention: false,
       picture: <PersonPicture person={{ ...g, role: "student" as Role }} size="sm" />,
-      roleTag: statusTag("bg-teal", "Girl"),
+      roleTag: statusTag("bg-teal", "Student"),
       details: [g.tier ? TIER_LABEL[g.tier] : "Tier not set", stageOf.get(g.id) ?? null, g.is_peer_leader ? "Peer Leader" : null]
         .filter(Boolean)
         .join(" · "),
       status: g.photo_permission ? statusTag("bg-magenta", "Photo permission") : <span className="text-sm text-ink">No photo permission</span>,
-      form: <GirlForm id={g.id} name={name(g)} tier={g.tier} peerLeader={g.is_peer_leader} photos={g.photo_permission} />,
+      form: <StudentForm id={g.id} name={name(g)} tier={g.tier} peerLeader={g.is_peer_leader} photos={g.photo_permission} />,
     })),
   ];
 
@@ -142,10 +142,10 @@ async function People() {
     <>
       <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
-          { n: girls.length, label: "Girls", edge: "border-t-teal", flag: null },
+          { n: students.length, label: "Students", edge: "border-t-teal", flag: null },
           { n: mentors.length, label: "Mentors", edge: "border-t-orchid", flag: untrained > 0 ? `${untrained} waiting for clearance` : null },
-          { n: girls.filter((g) => g.is_peer_leader).length, label: "Peer Leaders", edge: "border-t-ink", flag: null },
-          { n: girls.filter((g) => g.photo_permission).length, label: "Girls with photo permission", edge: "border-t-magenta", flag: null },
+          { n: students.filter((g) => g.is_peer_leader).length, label: "Peer Leaders", edge: "border-t-ink", flag: null },
+          { n: students.filter((g) => g.photo_permission).length, label: "Students with photo permission", edge: "border-t-magenta", flag: null },
         ].map((t) => (
           <li key={t.label} className={`rounded-lg border border-grey/40 border-t-4 ${t.edge} bg-white px-4 py-3 text-ink`}>
             <span className="block font-display text-3xl font-black">{t.n}</span>

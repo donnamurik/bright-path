@@ -7,19 +7,19 @@ import type { Person } from "@/lib/groups";
 import { tickCheckin } from "./actions";
 
 /**
- * Her girls, each with a "Checked in" tick for the next Saturday (Dec 16). A tick saves straight
+ * Their students, each with a "Checked in" tick for the next Saturday (Dec 16). A tick saves straight
  * away; if it can't, it goes back and the reason shows.
  */
 export function CheckinList({
   groupId,
   saturday,
-  girls,
+  students,
   checked,
   readOnly,
 }: {
   groupId: string;
   saturday: string | null;
-  girls: Person[];
+  students: Person[];
   checked: string[];
   readOnly: boolean;
 }) {
@@ -31,13 +31,13 @@ export function CheckinList({
   });
   const [error, setError] = useState<string | null>(null);
   const [, start] = useTransition();
-  const done = girls.filter((g) => shown.has(g.id)).length;
+  const done = students.filter((g) => shown.has(g.id)).length;
 
   return (
     <>
       {saturday && (
         <p className="mt-3 font-bold text-ink" aria-live="polite">
-          {done} of {girls.length} checked in
+          {done} of {students.length} checked in
         </p>
       )}
       {error && (
@@ -46,10 +46,10 @@ export function CheckinList({
         </p>
       )}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {girls.map((g) => {
+        {students.map((g) => {
           const on = shown.has(g.id);
           return (
-            <li key={g.id} data-girl={g.id} className={`flex items-center gap-3 rounded-lg border-2 bg-white p-3 text-ink ${on ? "border-teal" : "border-grey/40"}`}>
+            <li key={g.id} data-student={g.id} className={`flex items-center gap-3 rounded-lg border-2 bg-white p-3 text-ink ${on ? "border-teal" : "border-grey/40"}`}>
               <PersonPicture person={g} size="md" />
               <span className="min-w-0 flex-1 font-bold">{g.name}</span>
               {saturday && (

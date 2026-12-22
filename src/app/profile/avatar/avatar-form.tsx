@@ -8,14 +8,14 @@ import { AvatarBuilder } from "../avatar-builder";
 const initialState: AvatarState = { message: null, error: null };
 
 /**
- * The avatar builder with its own Save button (Nov 28): opened from the pen on her
+ * The avatar builder with its own Save button (Nov 28): opened from the pen on their
  * picture, so My profile isn't taken up by every choice.
  * readOnly: an admin using "View as" sees the builder but can't change anything.
  */
 export function AvatarForm({ initial, readOnly }: { initial: AvatarChoices; readOnly: boolean }) {
   const [state, formAction, pending] = useActionState(saveAvatar, initialState);
   const [avatar, setAvatar] = useState<AvatarChoices>(initial);
-  // What was on screen when she pressed Save: "Saved!" disappears as soon as she changes a choice
+  // What was on screen when they pressed Save: "Saved!" disappears as soon as they change a choice
   const [submitted, setSubmitted] = useState<string | null>(null);
   const current = JSON.stringify(avatar);
 

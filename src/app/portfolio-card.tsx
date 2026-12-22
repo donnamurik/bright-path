@@ -2,7 +2,7 @@ import { useId } from "react";
 import { portfolioLine } from "@/lib/portfolio-progress";
 
 /**
- * Her portfolio progress as a black card with one electric-lemon square per finished piece
+ * Their portfolio progress as a black card with one electric-lemon square per finished piece
  * (color pass). Lemon only ever sits on black (brand rule). The sentence carries the
  * meaning; the squares are extra, so screen readers skip them.
  */

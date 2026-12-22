@@ -18,7 +18,7 @@ export const MENTOR_KIND_LABEL: Record<MentorKind, string> = {
 /**
  * Who someone is, in words: "Industry Mentor" or "College Mentor" in
  * place of "mentor", "Peer Leader" in place of "student", and "Staff" in place of "admin" (Dec 3:
- * clearer for girls and parents; exact job titles may come later). Null for
+ * clearer for students and parents; exact job titles may come later). Null for
  * everyone else, so each page shows its usual role label. Admin-only screens (demo logins, the
  * account menu, action lines) keep "admin". Words, not only colors.
  */

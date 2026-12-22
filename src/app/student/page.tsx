@@ -14,7 +14,7 @@ import { TIER_LABEL } from "@/lib/people-labels";
 import { careerFieldLabel } from "@/lib/profile-fields";
 import { readAvatar } from "@/lib/avatar-options";
 import { getMyBadges } from "@/lib/badges";
-import { getHomeGroup, getNewestPost, getNextSession, type HomeGroup, type HomePost } from "@/lib/girl-home";
+import { getHomeGroup, getNewestPost, getNextSession, type HomeGroup, type HomePost } from "@/lib/student-home";
 import type { Badge } from "@/lib/badge-art";
 import { LoadingStatus } from "@/app/loading-status";
 import { PersonPicture } from "@/app/person-picture";
@@ -28,12 +28,12 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 const eyebrow = "text-xs font-bold uppercase tracking-[0.14em] text-ink";
 
 /**
- * A girl's home page ("Girl Home C"): community first.
- *  - "Hi, [name]!" with her grade band and first cluster choice
+ * A student's home page ("Student Home C"): community first.
+ *  - "Hi, [name]!" with their grade band and first cluster choice
  *  - Next Session (date tile, time, place, spotlight and badge) beside My Badges (black card)
- *  - What's New in Your Group: her mentor, a few groupmates, Open Group Chat, then new chat
- *    messages, her group's project, the newest Community post and her My Path progress
- * On phones her group comes first. Friendly empty states for a new girl (no group, no badges)
+ *  - What's New in Your Group: their mentor, a few groupmates, Open Group Chat, then new chat
+ *    messages, their group's project, the newest Community post and their My Path progress
+ * On phones their group comes first. Friendly empty states for a new student (no group, no badges)
  * and for a long break (December).
  */
 export default function StudentHomePage() {
@@ -49,7 +49,7 @@ export default function StudentHomePage() {
 async function StudentHome() {
   const { profile } = await requireRole("student");
   const homeGroup = getHomeGroup(profile);
-  // Up next for you: her next unticked plan item, soonest first; left out if none
+  // Up next for you: their next unticked plan item, soonest first; left out if none
   const upNextPromise = homeGroup.then((g) => (g ? nextPlanItem(profile, g.id) : null)).catch(() => null);
   const [path, next, group, badges, post, mentor, program, season, upNext] = await Promise.all([
     getPortfolioSummary(profile).catch(() => null),
@@ -57,7 +57,7 @@ async function StudentHome() {
     homeGroup,
     getMyBadges(profile.id).catch(() => null),
     getNewestPost(profile),
-    // Her own mentor (mentor_links), not just the first mentor in her group (from the code review)
+    // Their own mentor (mentor_links), not just the first mentor in their group (from the code review)
     getMentor(profile.id).catch(() => null),
     getProgramChatLinks(profile),
     getSeasonProgress(), // This Season on My Badges (Dec 9)
@@ -85,7 +85,7 @@ async function StudentHome() {
         </h1>
       </div>
 
-      {/* Her group comes first in the page (phones, screen readers and keyboards); on computers it
+      {/* Their group comes first in the page (phones, screen readers and keyboards); on computers it
           moves below the next session and badges (md:order-last), as in the approved design */}
       <div className="mt-6 flex flex-col gap-6">
         <div className="md:order-last">
@@ -102,7 +102,7 @@ async function StudentHome() {
 
 /**
  * My Badges (Dec 9): a white card like the staff homes' side cards (no more black card), with
- * her newest badges and This Season ("Saturday 4 of 7") at the bottom.
+ * their newest badges and This Season ("Saturday 4 of 7") at the bottom.
  */
 function MyBadges({ earned, failed, season }: { earned: Badge[]; failed: boolean; season: { done: number; total: number } | null }) {
   const newest = [...earned].reverse().slice(0, 3);
@@ -149,8 +149,8 @@ function MyBadges({ earned, failed, season }: { earned: Badge[]; failed: boolean
 
 /** Each row has the same black icon as its page in the menu (Dec 2 design, no new colors) */
 /**
- * The "Your profile" row is a gentle nudge for brand-new girls only (Dec 2): it shows until
- * she has an avatar, and for her first 30 days at most. The avatar is optional, so a girl who keeps
+ * The "Your profile" row is a gentle nudge for brand-new students only (Dec 2): it shows until
+ * they have an avatar, and for their first 30 days at most. The avatar is optional, so a student who keeps
  * the plain icon simply stops seeing it, with nothing to dismiss.
  */
 function profileNudge(avatar: unknown, createdAt: string | undefined): boolean {
@@ -178,7 +178,7 @@ function YourGroup({
   program: GroupChatLinks;
   showProfileNudge: boolean;
 }) {
-  // Outside the app: her group's Slack channel, then the program-wide Slack and WhatsApp
+  // Outside the app: their group's Slack channel, then the program-wide Slack and WhatsApp
   const outside = [
     group?.links.slack ? { href: group.links.slack, label: "Your group’s Slack channel", kind: "slack" } : null,
     group?.links.whatsapp ? { href: group.links.whatsapp, label: "Your group’s WhatsApp", kind: "whatsapp" } : null,
@@ -254,12 +254,12 @@ function YourGroup({
           srAction: "Community",
           text: (
             <>
-              <b>Community</b> · Say hi to girls from every Bright Path group
+              <b>Community</b> · Say hi to students from every Bright Path group
             </>
           ),
         },
   );
-  // A nudge for brand-new girls only (see profileNudge): her profile also opens from her picture in the menu
+  // A nudge for brand-new students only (see profileNudge): their profile also opens from their picture in the menu
   if (showProfileNudge) {
     items.push({
       key: "profile",
@@ -319,9 +319,9 @@ function YourGroup({
         </div>
         {group && (
           <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto">
-            {group.girls.length > 0 && (
+            {group.students.length > 0 && (
               <ul aria-label="Some of your groupmates" className="flex">
-                {group.girls.map((g, i) => (
+                {group.students.map((g, i) => (
                   <li key={g.id} className={i > 0 ? "-ml-2" : undefined}>
                     <Link href={`/people/${g.id}`} className="block rounded-full border-2 border-white" title={g.name}>
                       <PersonPicture person={g} size="md" />
@@ -381,12 +381,12 @@ function YourGroup({
 }
 
 /**
- * Her next item to tick on her group's plan: the soonest "each girl does it"
- * item she hasn't ticked and that isn't completed. null if there's none, or it can't load.
+ * Their next item to tick on their group's plan: the soonest "each student does it"
+ * item they haven't ticked and that isn't completed. null if there's none, or it can't load.
  */
 async function nextPlanItem(profile: Profile, groupId: string): Promise<{ title: string; dueOn: string | null } | null> {
   const checklist = await getChecklist(profile, groupId).catch(() => null);
-  if (!checklist || checklist.view !== "girl") return null;
+  if (!checklist || checklist.view !== "student") return null;
   const open = checklist.items.filter((i) => i.kind === "each" && !i.mine && !i.completed);
   const next = [...open].sort((a, b) => (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"))[0];
   return next ? { title: next.title, dueOn: next.dueOn } : null;

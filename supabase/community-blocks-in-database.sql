@@ -9,7 +9,7 @@
 --  - an uncleared mentor sees no one else's posts or comments
 -- Your own posts, and admins, are unchanged. The same rules are in supabase/policies.sql.
 -- (The database is a little stricter: it honours any block, while the app's blocks are only
--- between girls, so in practice they say the same.)
+-- between students, so in practice they say the same.)
 -- Safe to run again.
 -- =====================================================================
 

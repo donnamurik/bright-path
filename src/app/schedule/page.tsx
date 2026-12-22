@@ -27,7 +27,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
  * The Schedule: one page for every role, as a list (better on
  * phones than a grid calendar, NN/g teen guideline #19). Today, Coming Up, and earlier sessions
  * folded away. Each session links to its group's page, and can be added to a calendar.
- * Girls see their group's sessions, facilitators the groups they run (this is their home page),
+ * Students see their group's sessions, facilitators the groups they run (this is their home page),
  * mentors the groups they're assigned to, admins every group with a filter.
  */
 export default function SchedulePage({ searchParams }: { searchParams: SearchParams }) {

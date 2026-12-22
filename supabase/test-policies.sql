@@ -58,7 +58,7 @@ insert into public.moderation_actions (action, kind, item_id, note)
 values ('dismiss', 'post', gen_random_uuid(), 'test-policies.sql');
 
 -- Two sample blocks, so the test can show who can read them: Test Student A
--- blocks Test Student B, and Student B blocks Student A. Student A should see only her own
+-- blocks Test Student B, and Student B blocks Student A. Student A should see only their own
 -- row (1), Student B has no login, admins see both (2), everyone else 0.
 -- Marked with a date in the year 2000, and removed again at the end.
 insert into public.blocks (blocker_id, blocked_id, created_at)
@@ -71,13 +71,13 @@ join public.profiles a on lower(a.email) = v.blocker
 join public.profiles b on lower(b.email) = v.blocked
 on conflict do nothing;
 
--- One sample warning for Test Student A: only she and admins should see it.
+-- One sample warning for Test Student A: only that student and admins should see it.
 -- Marked with a date in the year 2000, and removed again at the end.
 insert into public.account_actions (person_id, action, created_at)
 select p.id, 'warn', timestamptz '2000-01-01'
 from public.profiles p where lower(p.email) = 'delivered+studenta@messagebird.dev';
 
--- One sample HELD Community post by the first demo student: only she and admins
+-- One sample HELD Community post by the first demo student: only that student and admins
 -- should see it. Removed again at the end.
 insert into public.posts (author_id, body, status)
 select p.id, 'test-policies.sql sample (held)', 'held'
@@ -113,7 +113,7 @@ begin
     limit 1;
 
     -- Mentors: the students they may see, worked out before we become them:
-    -- the girls in the groups they're assigned to, and their own mentees
+    -- the students in the groups they're assigned to, and their own mentees
     my_students := array(
       select e.student_id from public.enrollments e
         join public.class_mentors cm on cm.class_id = e.class_id where cm.mentor_id = person.pid
@@ -260,7 +260,7 @@ begin
       r.try_add_action := case when sqlerrm = 'undo' then 'ALLOWED ⚠️' else 'blocked ✅' end;
     end;
 
-    -- Blocks: each person reads only her own list (admins: all), and
+    -- Blocks: each person reads only their own list (admins: all), and
     -- nobody can add rows from the app, not even admins (only our server, after checks)
     select count(*) into r.blocks_seen from public.blocks where created_at = timestamptz '2000-01-01';
     begin
@@ -272,7 +272,7 @@ begin
       r.try_add_block := case when sqlerrm = 'undo' then 'ALLOWED ⚠️' else 'blocked ✅' end;
     end;
 
-    -- Warnings and suspensions: each student reads only her own (admins: all),
+    -- Warnings and suspensions: each student reads only their own (admins: all),
     -- and nobody can add one from the app, not even admins (only our server, after checks)
     select count(*) into r.account_actions_seen from public.account_actions where created_at = timestamptz '2000-01-01';
     begin
@@ -331,7 +331,7 @@ begin
           if col = 'tier' then
             update public.profiles set tier = case when tier = '11-12' then '9-10' else '11-12' end where id = person.pid;
           elsif col = 'photo_permission' then
-            -- Girls' photo permission (Dec 9): only admins set it
+            -- Students' photo permission (Dec 9): only admins set it
             update public.profiles set photo_permission = not photo_permission where id = person.pid;
           elsif col = 'is_peer_leader' then
             -- The Peer Leader tag: only admins set it
@@ -388,17 +388,17 @@ delete from public.posts where body like 'test-policies.sql sample%';
 select * from rls_test order by role, login;
 
 -- Mentor clearance (two steps): a mentor missing
--- either step has no contact with girls. For a moment, each demo mentor is missing one step and
--- the test looks as them: they should see 0 girls' cards and 0 groups. Each step is tried on its
+-- either step has no contact with students. For a moment, each demo mentor is missing one step and
+-- the test looks as them: they should see 0 students' cards and 0 groups. Each step is tried on its
 -- own, and both are put back straight away.
 drop table if exists pg_temp.training_test;
-create temp table training_test (login text, missing text, girls_seen int, groups_seen int, result text);
+create temp table training_test (login text, missing text, students_seen int, groups_seen int, result text);
 grant all on training_test to authenticated;
 do $$
 declare
   m record;
   step text;
-  girls int;
+  students int;
   groups int;
 begin
   for m in
@@ -416,23 +416,23 @@ begin
       perform set_config('request.jwt.claims',
         json_build_object('sub', m.uid, 'role', 'authenticated')::text, true);
       set local role authenticated;
-      select count(*) into girls from public.profile_cards where role = 'student';
+      select count(*) into students from public.profile_cards where role = 'student';
       select count(*) into groups from public.classes;
       reset role;
       perform set_config('request.jwt.claims', '', true);
       update public.profiles
         set screening_complete = m.was_screened, certificate_received = m.was_certified
         where id = m.pid;
-      insert into training_test values (m.email, step, girls, groups,
-        case when girls = 0 and groups = 0 then 'no contact ✅' else 'SEES GIRLS ⚠️' end);
+      insert into training_test values (m.email, step, students, groups,
+        case when students = 0 and groups = 0 then 'no contact ✅' else 'SEES STUDENTS ⚠️' end);
     end loop;
   end loop;
 end $$;
 select * from training_test order by login, missing;
 
 
--- My Path: private to the girl herself. A sample row for Test Student A (removed
--- again at the end, unless she already had one): only she should see it (1); everyone else 0,
+-- My Path: private to the student themselves. A sample row for Test Student A (removed
+-- again at the end, unless they already had one): only they should see it (1); everyone else 0,
 -- admins included.
 drop table if exists pg_temp.my_path_test;
 create temp table my_path_test (login text, role text, my_path_rows int, portfolio_rows int, result text);
@@ -459,13 +459,13 @@ begin
   loop
     perform set_config('request.jwt.claims', json_build_object('sub', person.uid, 'role', 'authenticated')::text, true);
     set local role authenticated;
-    -- Only Student A's sample rows count (another girl correctly sees her own My Path)
+    -- Only Student A's sample rows count (another student correctly sees their own My Path)
     select count(*) into rows1 from public.my_path where student_id = a;
     select count(*) into rows2 from public.portfolio_items where student_id = a;
     reset role;
     insert into my_path_test values (person.email, person.role, rows1, rows2,
       case
-        when person.pid = a and rows1 >= 1 and rows2 >= 1 then 'sees her own ✅'
+        when person.pid = a and rows1 >= 1 and rows2 >= 1 then 'sees their own ✅'
         when person.pid <> a and rows1 = 0 and rows2 = 0 then 'sees none ✅'
         else 'WRONG ⚠️' end);
   end loop;
@@ -478,9 +478,9 @@ end $$;
 select * from my_path_test order by role, login;
 
 -- My Path sharing: Test Student A's direction (stage, choices, interests) is
--- seen by her group's facilitators and admins always; with "share my roadmap" and "share my
--- portfolio" on, also her mission and portfolio, by her staff and cleared mentor; never by
--- parents or other girls. Her own sample rows and switches are put back at the end.
+-- seen by their group's facilitators and admins always; with "share my roadmap" and "share my
+-- portfolio" on, also their mission and portfolio, by their staff and cleared mentor; never by
+-- parents or other students. Their own sample rows and switches are put back at the end.
 drop table if exists pg_temp.path_share_test;
 create temp table path_share_test (login text, role text, sees_stage boolean, sees_mission boolean, portfolio_rows int, result text);
 grant all on path_share_test to authenticated;
@@ -515,7 +515,7 @@ begin
     reset role;
     insert into path_share_test values (person.email, person.role, st is not null, mi is not null, n,
       case
-        when person.pid = a and st is not null and mi is not null and n = 1 then 'herself ✅'
+        when person.pid = a and st is not null and mi is not null and n = 1 then 'themselves ✅'
         when person.pid <> a and staff and st is not null and mi is not null and n = 1 then 'staff: sees it ✅'
         when person.pid <> a and not staff and staff_or_mentor and st is null and mi is not null and n = 1 then 'mentor: shared only ✅'
         when person.pid <> a and not staff_or_mentor and st is null and mi is null and n = 0 then 'sees none ✅'
@@ -581,7 +581,7 @@ begin
 end $$;
 select * from program_days_test order by role, login;
 -- Group chats: a sample message in Tech Explorers' chat. People in Tech Explorers
--- (its girls, facilitators and cleared mentors) and admins see it (1); everyone else 0, parents
+-- (its students, facilitators and cleared mentors) and admins see it (1); everyone else 0, parents
 -- included. Nobody can add a message from the browser, not even admins (only our server, after
 -- the automatic check). Removed again at the end.
 drop table if exists pg_temp.chat_test;
@@ -626,7 +626,7 @@ end $$;
 select * from chat_test order by role, login;
 
 -- Group chats and blocks (code review, Nov 25): a message by Test Student B in Tech Explorers'
--- chat. Test Student A sees it (1) until she blocks B for a moment, then not (0). Everything is
+-- chat. Test Student A sees it (1) until they block B for a moment, then not (0). Everything is
 -- removed again at the end.
 drop table if exists pg_temp.block_chat_test;
 create temp table block_chat_test (check_name text, seen int, result text);
@@ -662,7 +662,7 @@ end $$;
 select * from block_chat_test;
 
 -- Community and blocks (from a security review): Test Student A sees a post and comment by
--- Test Student B (2) until she blocks B for a moment, then neither (0). The database now says the
+-- Test Student B (2) until they block B for a moment, then neither (0). The database now says the
 -- same as the app. Everything is removed again at the end.
 drop table if exists pg_temp.block_post_test;
 create temp table block_post_test (check_name text, seen int, result text);
@@ -698,7 +698,7 @@ select * from block_post_test;
 
 -- Reactions on chat messages: a sample message in Tech Explorers'
 -- chat with a heart from Test Student B. Whoever sees the message sees the reaction (1), everyone
--- else 0. Test Student A stops seeing B's reaction while she blocks B. Nobody can add a reaction
+-- else 0. Test Student A stops seeing B's reaction while they block B. Nobody can add a reaction
 -- from the browser (only our server). Everything is removed again at the end.
 drop table if exists pg_temp.chat_reaction_test;
 create temp table chat_reaction_test (login text, role text, messages_seen int, reactions_seen int, try_react text, result text);
@@ -740,7 +740,7 @@ begin
       case when r = n and added = 'blocked ✅' then 'right ✅' else 'WRONG ⚠️' end);
   end loop;
 
-  -- Test Student A blocks B for a moment: B's reaction disappears for her
+  -- Test Student A blocks B for a moment: B's reaction disappears for them
   perform set_config('request.jwt.claims', '', true);
   insert into public.blocks (blocker_id, blocked_id, created_at)
     select p.id, b, timestamptz '2000-01-01' from public.profiles p where lower(p.email) = 'delivered+studenta@messagebird.dev';
@@ -762,9 +762,9 @@ begin
 end $$;
 select * from chat_reaction_test order by role, login;
 
--- Plan tracking (Dec 12): Test Student B ticks a Tech Explorers checklist item. She sees her
+-- Plan tracking (Dec 12): Test Student B ticks a Tech Explorers checklist item. They see their
 -- own tick (1); the group's facilitators, cleared mentors and admins see it (1); everyone else,
--- Test Student A and parents included, sees 0, so no girl learns who hasn't finished. Nobody can
+-- Test Student A and parents included, sees 0, so no student learns who hasn't finished. Nobody can
 -- add a tick from the browser. Removed again at the end.
 drop table if exists pg_temp.tick_test;
 create temp table tick_test (login text, role text, ticks_seen int, try_tick text, result text);
@@ -784,7 +784,7 @@ begin
   select id into club from public.classes where name = 'Tech Explorers';
   select p.id into b from public.profiles p where lower(p.email) = 'delivered+studentb@messagebird.dev';
   insert into public.plan_items (class_id, title, position) values (club, 'test-policies.sql tick sample', 999) returning id into item;
-  insert into public.plan_item_ticks (item_id, girl_id) values (item, b);
+  insert into public.plan_item_ticks (item_id, student_id) values (item, b);
   -- A second item with no ticks, for the "try to tick" check (no duplicate to get in the way)
   insert into public.plan_items (class_id, title, position) values (club, 'test-policies.sql tick sample 2', 1000) returning id into bare;
   for person in
@@ -799,7 +799,7 @@ begin
     set local role authenticated;
     select count(*) into n from public.plan_item_ticks where item_id = item;
     begin
-      insert into public.plan_item_ticks (item_id, girl_id) values (bare, person.pid);
+      insert into public.plan_item_ticks (item_id, student_id) values (bare, person.pid);
       raise exception 'undo';
     exception when others then
       added := case when sqlerrm = 'undo' then 'ALLOWED ⚠️' else 'blocked ✅' end;
@@ -814,7 +814,7 @@ end $$;
 select * from tick_test order by role, login;
 
 -- Step tracking (Dec 12, from the code review): the same check for a project step. Test Student B
--- ticks a sample step of the demo project (Team Lantern's brief since Dec 17); only she, the group's facilitators,
+-- ticks a sample step of the demo project (Team Lantern's brief since Dec 17); only they, the group's facilitators,
 -- cleared mentors and admins see it (1); everyone else 0. Removed again at the end.
 drop table if exists pg_temp.step_tick_test;
 create temp table step_tick_test (login text, role text, ticks_seen int, result text);
@@ -834,7 +834,7 @@ begin
   select id, class_id into proj, club from public.projects where title = 'Homework Helper App';
   select p.id into b from public.profiles p where lower(p.email) = 'delivered+studentb@messagebird.dev';
   insert into public.project_steps (project_id, title, position) values (proj, 'test-policies.sql step sample', 999) returning id into step;
-  insert into public.project_step_ticks (step_id, girl_id) values (step, b);
+  insert into public.project_step_ticks (step_id, student_id) values (step, b);
   for person in
     select u.id as uid, u.email, p.role, p.id as pid
     from auth.users u join public.profiles p on p.user_id = u.id order by p.role, u.email
@@ -869,9 +869,9 @@ begin
   perform set_config('request.jwt.claims', '', true);
   select id into a from public.profiles where lower(email) = 'delivered+studenta@messagebird.dev';
   select id into b from public.profiles where lower(email) = 'delivered+studentb@messagebird.dev';
-  insert into public.direct_conversations (girl_a, girl_b)
+  insert into public.direct_conversations (student_a, student_b)
     values (least(a, b), greatest(a, b))
-    on conflict (girl_a, girl_b) do update set girl_a = excluded.girl_a
+    on conflict (student_a, student_b) do update set student_a = excluded.student_a
     returning id into conv;
   insert into public.chat_messages (conversation_id, author_id, body) values (conv, b, 'test-policies.sql direct sample');
   for person in
@@ -903,7 +903,7 @@ select * from direct_test order by role, login;
 
 -- Staff-to-parent messages: a sample message from Tech Explorers' first
 -- facilitator to Tech Explorers' parents, sent to Alex Parent. Admins, Tech Explorers' facilitators
--- and Alex see it and one "who it went to" row (1 and 1); everyone else 0 and 0: girls, mentors
+-- and Alex see it and one "who it went to" row (1 and 1); everyone else 0 and 0: students, mentors
 -- and other parents. Nobody can add one from the browser, not even admins (only our server).
 -- Removed again at the end.
 drop table if exists pg_temp.notice_test;
@@ -955,17 +955,17 @@ begin
 end $$;
 select * from notice_test order by role, login;
 
--- New-message alerts: a sample alert row for Test Student A. Only she
+-- New-message alerts: a sample alert row for Test Student A. Only they
 -- sees it (1); everyone else 0, admins included (it's private and only our server uses it).
--- Nobody can add one from the browser. Everyone can change her own message_alerts setting, and
+-- Nobody can add one from the browser. Everyone can change their own message_alerts setting, and
 -- nobody can change someone else's (admins can, by an existing admin rule). Only the sample row is
--- counted, and any row she had for Tech Explorers before is put back exactly as it was at the end.
+-- counted, and any row they had for Tech Explorers before is put back exactly as it was at the end.
 drop table if exists pg_temp.alert_test;
 create temp table alert_test (login text, role text, rows_seen int, try_add text, own_setting text, others_setting text, result text);
 grant all on alert_test to authenticated;
 do $$
 declare
-  girl uuid;
+  student uuid;
   other uuid;
   person record;
   n int;
@@ -978,12 +978,12 @@ declare
   old_opened timestamptz;
 begin
   perform set_config('request.jwt.claims', '', true);
-  select id into girl from public.profiles where lower(email) = 'delivered+studenta@messagebird.dev';
+  select id into student from public.profiles where lower(email) = 'delivered+studenta@messagebird.dev';
   select id into club from public.classes where name = 'Tech Explorers';
   select true, alerted_at, opened_at into had_row, old_alerted, old_opened
-    from public.message_alert_state where profile_id = girl and place = 'group:' || club;
+    from public.message_alert_state where profile_id = student and place = 'group:' || club;
   insert into public.message_alert_state (profile_id, place, alerted_at)
-    values (girl, 'group:' || club, now())
+    values (student, 'group:' || club, now())
     on conflict (profile_id, place) do update set alerted_at = excluded.alerted_at;
   for person in
     select u.id as uid, u.email, p.role, p.id as pid, p.message_alerts
@@ -992,7 +992,7 @@ begin
     select id into other from public.profiles where id <> person.pid order by id limit 1;
     perform set_config('request.jwt.claims', json_build_object('sub', person.uid, 'role', 'authenticated')::text, true);
     set local role authenticated;
-    select count(*) into n from public.message_alert_state where profile_id = girl and place = 'group:' || club;
+    select count(*) into n from public.message_alert_state where profile_id = student and place = 'group:' || club;
     begin
       insert into public.message_alert_state (profile_id, place) values (person.pid, 'group:' || club);
       raise exception 'undo';
@@ -1018,21 +1018,21 @@ begin
       case when person.role = 'admin' and others = 'ALLOWED' then 'allowed (admin) ✅' when others = 'ALLOWED' then 'ALLOWED ⚠️' else others end,
       case when added = 'blocked ✅' and own = 'allowed ✅'
                 and (others = 'blocked ✅' or person.role = 'admin')
-                and ((person.pid = girl and n = 1) or (person.pid <> girl and n = 0))
+                and ((person.pid = student and n = 1) or (person.pid <> student and n = 0))
            then 'right ✅' else 'WRONG ⚠️' end);
   end loop;
   perform set_config('request.jwt.claims', '', true);
   if coalesce(had_row, false) then
     update public.message_alert_state set alerted_at = old_alerted, opened_at = old_opened
-      where profile_id = girl and place = 'group:' || club;
+      where profile_id = student and place = 'group:' || club;
   else
-    delete from public.message_alert_state where profile_id = girl and place = 'group:' || club;
+    delete from public.message_alert_state where profile_id = student and place = 'group:' || club;
   end if;
 end $$;
 select * from alert_test order by role, login;
 
--- Badges: a badge means she attended, so the first demo girl's badges are seen by
--- her and admins always, and by people who can see her profile only while she shows them. The
+-- Badges: a badge means they attended, so the first demo student's badges are seen by
+-- them and admins always, and by people who can see their profile only while they show them. The
 -- test looks at both: with "Show my badges on my profile" on, then off for a moment (put back
 -- straight away). Nobody can add a badge from the browser, not even admins (only our server).
 drop table if exists pg_temp.badge_test;
@@ -1040,7 +1040,7 @@ create temp table badge_test (login text, role text, seen_when_shown int, seen_w
 grant all on badge_test to authenticated;
 do $$
 declare
-  girl uuid;
+  student uuid;
   was_shown boolean;
   person record;
   shown int;
@@ -1049,18 +1049,18 @@ declare
   added text;
 begin
   perform set_config('request.jwt.claims', '', true);
-  select p.id, p.show_badges into girl, was_shown
+  select p.id, p.show_badges into student, was_shown
     from public.profiles p where p.role = 'student' and p.is_demo order by p.first_name limit 1;
-  insert into public.earned_badges (student_id, day) values (girl, date '2000-01-01') on conflict do nothing;
+  insert into public.earned_badges (student_id, day) values (student, date '2000-01-01') on conflict do nothing;
   for person in
     select u.id as uid, u.email, p.role, p.id as pid
     from auth.users u join public.profiles p on p.user_id = u.id order by p.role, u.email
   loop
-    update public.profiles set show_badges = true where id = girl;
+    update public.profiles set show_badges = true where id = student;
     perform set_config('request.jwt.claims', json_build_object('sub', person.uid, 'role', 'authenticated')::text, true);
     set local role authenticated;
-    select count(*) into shown from public.earned_badges where student_id = girl and day = date '2000-01-01';
-    select private.can_see_profile(girl) into sees_profile;
+    select count(*) into shown from public.earned_badges where student_id = student and day = date '2000-01-01';
+    select private.can_see_profile(student) into sees_profile;
     begin
       insert into public.earned_badges (student_id, day) values (person.pid, date '2000-01-02');
       added := 'ALLOWED ⚠️';
@@ -1069,25 +1069,25 @@ begin
       if sqlerrm <> 'undo' then added := 'blocked ✅'; end if;
     end;
     reset role;
-    update public.profiles set show_badges = false where id = girl;
+    update public.profiles set show_badges = false where id = student;
     set local role authenticated;
-    select count(*) into hidden from public.earned_badges where student_id = girl and day = date '2000-01-01';
+    select count(*) into hidden from public.earned_badges where student_id = student and day = date '2000-01-01';
     reset role;
     insert into badge_test values (person.email, person.role, shown, hidden, added,
       case
         when added <> 'blocked ✅' then 'WRONG ⚠️'
-        when (person.pid = girl or person.role = 'admin') and shown = 1 and hidden = 1 then 'herself or admin: always ✅'
-        when person.pid <> girl and person.role <> 'admin' and sees_profile and shown = 1 and hidden = 0 then 'only when she shows them ✅'
-        when person.pid <> girl and person.role <> 'admin' and not sees_profile and shown = 0 and hidden = 0 then 'never (not connected) ✅'
+        when (person.pid = student or person.role = 'admin') and shown = 1 and hidden = 1 then 'themselves or admin: always ✅'
+        when person.pid <> student and person.role <> 'admin' and sees_profile and shown = 1 and hidden = 0 then 'only when they show them ✅'
+        when person.pid <> student and person.role <> 'admin' and not sees_profile and shown = 0 and hidden = 0 then 'never (not connected) ✅'
         else 'WRONG ⚠️' end);
   end loop;
   perform set_config('request.jwt.claims', '', true);
-  update public.profiles set show_badges = was_shown where id = girl;
-  delete from public.earned_badges where student_id = girl and day = date '2000-01-01';
+  update public.profiles set show_badges = was_shown where id = student;
+  delete from public.earned_badges where student_id = student and day = date '2000-01-01';
 end $$;
 select * from badge_test order by role, login;
 
--- Group chat links: the Tech Explorers' links are seen by its girls and facilitators,
+-- Group chat links: the Tech Explorers' links are seen by its students and facilitators,
 -- and admins; not parents, not mentors (until the program director decides), not other groups. The expected
 -- result is written out by role (not with the rule's own function). Nobody can change them from
 -- the browser, not even admins (only our server, for admins).
@@ -1132,7 +1132,7 @@ begin
 end $$;
 select * from chat_links_test order by role, login;
 
--- Program-wide chat links: girls, facilitators and admins see the one row; parents
+-- Program-wide chat links: students, facilitators and admins see the one row; parents
 -- and mentors don't (until the program director decides). Nobody changes it from the browser, not even admins.
 drop table if exists pg_temp.program_links_test;
 create temp table program_links_test (login text, role text, sees int, try_change text, result text);
@@ -1167,44 +1167,44 @@ begin
 end $$;
 select * from program_links_test order by role, login;
 
--- LinkedIn links: a girl's link shows on her profile card only once she
+-- LinkedIn links: a student's link shows on their profile card only once they
 -- ticked "I'm 16 or older"; a parent's never shows, even with the flag set. Seen as an admin
 -- (who can see every card). Everything is put back at the end.
 drop table if exists pg_temp.linkedin_test;
 create temp table linkedin_test (check_name text, shown boolean, result text);
 grant all on linkedin_test to authenticated;
 do $$
-declare admin_uid uuid; girl record; parent record; shown boolean;
+declare admin_uid uuid; student record; parent record; shown boolean;
 begin
   perform set_config('request.jwt.claims', '', true);
   select u.id into admin_uid from auth.users u join public.profiles p on p.user_id = u.id where p.role = 'admin' and p.is_demo limit 1;
-  select id, linkedin_url, linkedin_age_ok into girl from public.profiles where lower(email) = 'delivered+studenta@messagebird.dev';
+  select id, linkedin_url, linkedin_age_ok into student from public.profiles where lower(email) = 'delivered+studenta@messagebird.dev';
   select id, linkedin_url, linkedin_age_ok into parent from public.profiles where lower(email) = 'delivered+parent1@messagebird.dev';
-  update public.profiles set linkedin_url = 'https://www.linkedin.com/in/test-policies-girl', linkedin_age_ok = false where id = girl.id;
+  update public.profiles set linkedin_url = 'https://www.linkedin.com/in/test-policies-student', linkedin_age_ok = false where id = student.id;
   update public.profiles set linkedin_url = 'https://www.linkedin.com/in/test-policies-parent', linkedin_age_ok = true where id = parent.id;
   perform set_config('request.jwt.claims', json_build_object('sub', admin_uid, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  select linkedin_url is not null into shown from public.profile_cards where id = girl.id;
-  insert into linkedin_test values ('girl without the tick: hidden', shown, case when not shown then 'right ✅' else 'WRONG ⚠️' end);
+  select linkedin_url is not null into shown from public.profile_cards where id = student.id;
+  insert into linkedin_test values ('student without the tick: hidden', shown, case when not shown then 'right ✅' else 'WRONG ⚠️' end);
   select linkedin_url is not null into shown from public.profile_cards where id = parent.id;
   insert into linkedin_test values ('parent with the flag: hidden', shown, case when not shown then 'right ✅' else 'WRONG ⚠️' end);
   reset role;
   perform set_config('request.jwt.claims', '', true);
-  update public.profiles set linkedin_age_ok = true where id = girl.id;
+  update public.profiles set linkedin_age_ok = true where id = student.id;
   perform set_config('request.jwt.claims', json_build_object('sub', admin_uid, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  select linkedin_url is not null into shown from public.profile_cards where id = girl.id;
-  insert into linkedin_test values ('girl with the tick: shown', shown, case when shown then 'right ✅' else 'WRONG ⚠️' end);
+  select linkedin_url is not null into shown from public.profile_cards where id = student.id;
+  insert into linkedin_test values ('student with the tick: shown', shown, case when shown then 'right ✅' else 'WRONG ⚠️' end);
   reset role;
   perform set_config('request.jwt.claims', '', true);
-  update public.profiles set linkedin_url = girl.linkedin_url, linkedin_age_ok = girl.linkedin_age_ok where id = girl.id;
+  update public.profiles set linkedin_url = student.linkedin_url, linkedin_age_ok = student.linkedin_age_ok where id = student.id;
   update public.profiles set linkedin_url = parent.linkedin_url, linkedin_age_ok = parent.linkedin_age_ok where id = parent.id;
 end $$;
 select * from linkedin_test;
 
 -- Morning peer groups (Dec 16): only a group's peer leader and admins see its check-ins; nobody
--- writes them from the browser; a girl in the group who isn't its leader, and parents, see none;
--- and a girl can't be in two peer groups. Uses Test Student A (the demo girl with a login) and
+-- writes them from the browser; a student in the group who isn't its leader, and parents, see none;
+-- and a student can't be in two peer groups. Uses Test Student A (the demo student with a login) and
 -- Test Student B. The test groups are deleted at the end.
 drop table if exists pg_temp.peer_checkin_test;
 create temp table peer_checkin_test (check_name text, seen int, result text);
@@ -1217,7 +1217,7 @@ begin
   select id into b from public.profiles where lower(email) = 'delivered+studentb@messagebird.dev';
   select user_id into parent_uid from public.profiles where role = 'parent' and is_demo and user_id is not null limit 1;
   -- If A or B is already in a real peer group (the demo Morning Group A), step out of it for
-  -- the check and step back in at the end (a girl is in one peer group at a time)
+  -- the check and step back in at the end (a student is in one peer group at a time)
   drop table if exists pg_temp.saved_peer;
   create temp table saved_peer as
     select e.* from public.enrollments e join public.classes c on c.id = e.class_id
@@ -1234,12 +1234,12 @@ begin
     wrote := true;
   exception when others then wrote := false;
   end;
-  insert into peer_checkin_test values ('a girl can''t join a second peer group', case when wrote then 1 else 0 end, case when not wrote then 'right ✅' else 'WRONG ⚠️' end);
+  insert into peer_checkin_test values ('a student can''t join a second peer group', case when wrote then 1 else 0 end, case when not wrote then 'right ✅' else 'WRONG ⚠️' end);
 
   perform set_config('request.jwt.claims', json_build_object('sub', a.user_id, 'role', 'authenticated')::text, true);
   set local role authenticated;
   select count(*) into n from public.peer_checkins where class_id = g;
-  insert into peer_checkin_test values ('the peer leader sees her check-ins', n, case when n = 1 then 'right ✅' else 'WRONG ⚠️' end);
+  insert into peer_checkin_test values ('the peer leader sees their check-ins', n, case when n = 1 then 'right ✅' else 'WRONG ⚠️' end);
   begin
     insert into public.peer_checkins (class_id, student_id, saturday) values (g, a.id, date '2027-01-09');
     wrote := true;
@@ -1253,7 +1253,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', a.user_id, 'role', 'authenticated')::text, true);
   set local role authenticated;
   select count(*) into n from public.peer_checkins where class_id = g;
-  insert into peer_checkin_test values ('a girl in the group who isn''t its leader sees none', n, case when n = 0 then 'right ✅' else 'WRONG ⚠️' end);
+  insert into peer_checkin_test values ('a student in the group who isn''t its leader sees none', n, case when n = 0 then 'right ✅' else 'WRONG ⚠️' end);
   reset role;
 
   perform set_config('request.jwt.claims', json_build_object('sub', parent_uid, 'role', 'authenticated')::text, true);
@@ -1268,8 +1268,8 @@ begin
 end $$;
 select * from peer_checkin_test;
 
--- Project teams (Dec 17): a girl can be on one project team. Uses Test Student B: if she's already
--- on a team, joining another is refused; if not, she joins one test team and the second is
+-- Project teams (Dec 17): a student can be on one project team. Uses Test Student B: if they're already
+-- on a team, joining another is refused; if not, they join one test team and the second is
 -- refused. The test teams are deleted at the end.
 drop table if exists pg_temp.team_test;
 create temp table team_test (check_name text, result text);
@@ -1286,7 +1286,7 @@ begin
     wrote := true;
   exception when others then wrote := false;
   end;
-  insert into team_test values ('a girl can''t join a second project team', case when not wrote then 'right ✅' else 'WRONG ⚠️' end);
+  insert into team_test values ('a student can''t join a second project team', case when not wrote then 'right ✅' else 'WRONG ⚠️' end);
   delete from public.classes where id in (t1, t2);
 end $$;
 select * from team_test;

@@ -1,14 +1,14 @@
 -- =====================================================================
--- Project teams: girls rank the
+-- Project teams: students rank the
 -- Capstone Challenge briefs from any career field, and staff form teams around them. Usually 3 to
--- 4 girls, mixed grades, but larger teams (7 to 10) are allowed. The team's industry mentor plays
+-- 4 students, mixed grades, but larger teams (7 to 10) are allowed. The team's industry mentor plays
 -- the client.
 --
--- A team is a group (classes row) with kind = 'team': its girls (enrollments), its industry mentor
+-- A team is a group (classes row) with kind = 'team': its students (enrollments), its industry mentor
 -- (class_mentors) and, if staff add one, a facilitator (class_instructors). Its project (projects,
 -- with the brief's client and deliverable type) has the project space, steps, notes, feedback and
 -- the group chat, like a career group's. No Saturdays of its own (career groups keep those).
--- One project team per girl (the same trigger as peer groups).
+-- One project team per student (the same trigger as peer groups).
 --
 -- program_days.challenge: each Saturday's Capstone Challenge milestone; admins change it in a
 -- Saturday's details.
@@ -33,7 +33,7 @@ from (values
 ) as v(day, c)
 where program_days.day = v.day and program_days.challenge is null;
 
--- One peer group and one project team per girl (replaces the peer-only version in add-peer-groups.sql)
+-- One peer group and one project team per student (replaces the peer-only version in add-peer-groups.sql)
 create or replace function private.one_peer_group()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare k text;
@@ -45,7 +45,7 @@ begin
       select 1 from public.enrollments e join public.classes c on c.id = e.class_id
       where e.student_id = new.student_id and c.kind = k and e.class_id <> new.class_id
     ) then
-      raise exception 'She is already in a %', case when k = 'peer' then 'peer group' else 'project team' end using errcode = '23505';
+      raise exception 'They are already in a %', case when k = 'peer' then 'peer group' else 'project team' end using errcode = '23505';
     end if;
   end if;
   return new;
@@ -53,7 +53,7 @@ end;
 $$;
 
 -- Team roles (Project Manager, Researcher, Builder and Client Lead):
--- a girl's role on her project team (admins set it; a role can repeat in a bigger team), and which
+-- a student's role on their project team (admins set it; a role can repeat in a bigger team), and which
 -- role a project step is for (written "Builder: ..." in the steps box)
 alter table public.enrollments add column if not exists team_role text
   check (team_role is null or team_role in ('project_manager', 'researcher', 'builder', 'client_lead'));

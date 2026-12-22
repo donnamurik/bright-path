@@ -38,5 +38,5 @@ export async function saveProgramChatLinks(_previous: ProgramLinksState, formDat
   revalidatePath("/admin/links");
   revalidatePath("/student");
   revalidatePath("/messages");
-  return { error: null, message: "Saved. Girls and facilitators see the links on home pages and in Messages." };
+  return { error: null, message: "Saved. Students and facilitators see the links on home pages and in Messages." };
 }

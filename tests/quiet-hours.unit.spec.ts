@@ -5,7 +5,7 @@ import { alertsOn } from "../src/lib/alert-rules";
 /**
  * Quiet hours, the current choice until the program director confirms: nights 7 pm
  * to 7 am every day for everyone (9 pm on Friday and Saturday nights, Dec 11); school hours 7 am to 3 pm on weekdays and 10 am to 2:30 pm on
- * Bright Path Saturdays for girls only (Dec 8), in Eastern time. The times below are written with Eastern time's offset in December
+ * Bright Path Saturdays for students only (Dec 8), in Eastern time. The times below are written with Eastern time's offset in December
  * (-05:00) and January (-05:00).
  */
 const local = (iso: string) => new Date(`${iso}-05:00`);
@@ -35,7 +35,7 @@ test.describe("Quiet hours", () => {
     expect(isQuietHours(local("2026-12-06T19:00"))).toBe(true);
   });
 
-  test("Friday and Saturday nights start at 9 pm, for girls and adults (Dec 11)", () => {
+  test("Friday and Saturday nights start at 9 pm, for students and adults (Dec 11)", () => {
     // Friday, December 4, 2026
     expect(isQuietHours(local("2026-12-04T19:30"))).toBe(false);
     expect(isQuietHours(local("2026-12-04T21:00"))).toBe(true);
@@ -62,17 +62,17 @@ test.describe("Quiet hours", () => {
   });
 
   // Dec 8: adults (parents, facilitators, mentors, admins) are quiet only at night
-  test("girls (students) have the girls' quiet hours; every other role, the adults'", () => {
-    expect(quietFor("student")).toBe("girl");
+  test("students have the students' quiet hours; every other role, the adults'", () => {
+    expect(quietFor("student")).toBe("student");
     for (const role of ["parent", "instructor", "mentor", "admin"]) expect(quietFor(role)).toBe("adult");
   });
 
   test("adults: quiet only from 7 pm to 7 am, not during school hours or Bright Path", () => {
-    // Wednesday, December 2, 2026: school hours are quiet for girls, not adults
-    expect(isQuietHours(local("2026-12-02T10:00"), false, "girl")).toBe(true);
+    // Wednesday, December 2, 2026: school hours are quiet for students, not adults
+    expect(isQuietHours(local("2026-12-02T10:00"), false, "student")).toBe(true);
     expect(isQuietHours(local("2026-12-02T10:00"), false, "adult")).toBe(false);
-    // Saturday, January 9, 2027 (Session 4): a session is quiet for girls, not adults
-    expect(isQuietHours(local("2027-01-09T12:00"), true, "girl")).toBe(true);
+    // Saturday, January 9, 2027 (Session 4): a session is quiet for students, not adults
+    expect(isQuietHours(local("2027-01-09T12:00"), true, "student")).toBe(true);
     expect(isQuietHours(local("2027-01-09T12:00"), true, "adult")).toBe(false);
     // Night is quiet for everyone
     expect(isQuietHours(local("2026-12-02T06:59"), false, "adult")).toBe(true);
@@ -90,9 +90,9 @@ test.describe("Quiet hours", () => {
   });
 });
 
-/** New-message alerts: off for girls and mentors until they turn them on, on for staff */
+/** New-message alerts: off for students and mentors until they turn them on, on for staff */
 test.describe("New-message alert defaults", () => {
-  test("each role's default, and her own choice wins", () => {
+  test("each role's default, and their own choice wins", () => {
     expect(alertsOn("student", null)).toBe(false);
     expect(alertsOn("mentor", null)).toBe(false);
     expect(alertsOn("instructor", null)).toBe(true);

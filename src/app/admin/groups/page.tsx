@@ -23,7 +23,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 /**
  * Career Groups (admins only): the afternoon groups by grade and career
  * field, with their facilitators and mentors. Make a group, set its grade and career field, and add
- * or take off its girls, facilitators and cleared mentors. Its Saturdays are on the Schedule, its
+ * or take off its students, facilitators and cleared mentors. Its Saturdays are on the Schedule, its
  * summary and plan on its own Edit page. Peer groups and project teams have their own pages.
  */
 export default function CareerGroupsPage() {
@@ -32,7 +32,7 @@ export default function CareerGroupsPage() {
       <PageHeading
         eyebrow="Admin"
         title="Career Groups"
-        description="The afternoon groups by grade and career field: each one's girls, facilitators and mentors."
+        description="The afternoon groups by grade and career field: each one's students, facilitators and mentors."
       />
       <Suspense fallback={<LoadingStatus />}>
         <Groups />
@@ -67,11 +67,11 @@ async function Groups() {
   ]);
   if (enrolled.error) return failed;
   const people = peopleRes.data ?? [];
-  const girlIds = people.filter((p) => p.role === "student").map((p) => p.id as string);
+  const studentIds = people.filter((p) => p.role === "student").map((p) => p.id as string);
   const facilitatorIds = people.filter((p) => p.role === "instructor").map((p) => p.id as string);
-  // Mentors only once cleared (they see no girls before that)
+  // Mentors only once cleared (they see no students before that)
   const mentorIds = people.filter((p) => p.role === "mentor" && p.training_complete).map((p) => p.id as string);
-  const names = await cards(profile, [...girlIds, ...facilitatorIds, ...mentorIds]);
+  const names = await cards(profile, [...studentIds, ...facilitatorIds, ...mentorIds]);
   const nameOf = (id: string) => names.get(id)?.name ?? "Someone";
   const options = (list: string[], except: Set<string>) =>
     list
@@ -86,7 +86,7 @@ async function Groups() {
         <Link href="/schedule" className={link}>
           Schedule
         </Link>
-        , and its summary and plan on its own page (Edit). A girl can be in more than one career group. Mentors can be added once both
+        , and its summary and plan on its own page (Edit). A student can be in more than one career group. Mentors can be added once both
         clearance steps are ticked on{" "}
         <Link href="/admin/people" className={link}>
           People
@@ -110,15 +110,15 @@ async function Groups() {
         ) : (
           <ul className="mt-4 grid gap-5">
             {groups.map((g) => {
-              const girls = (enrolled.data ?? []).filter((e) => e.class_id === g.id).map((e) => e.student_id as string);
+              const students = (enrolled.data ?? []).filter((e) => e.class_id === g.id).map((e) => e.student_id as string);
               const facilitators = adults.facilitators.get(g.id) ?? [];
               const mentors = adults.mentors.get(g.id) ?? [];
               const members = [
                 ...facilitators.map((id) => ({ id, label: "Facilitator" })),
                 ...mentors.map((id) => ({ id, label: "Mentor" })),
-                ...girls.map((id) => ({ id, label: "Girl" })),
+                ...students.map((id) => ({ id, label: "Student" })),
               ];
-              const girlCards = girls.map((id) => names.get(id)).filter((p) => p !== undefined);
+              const studentCards = students.map((id) => names.get(id)).filter((p) => p !== undefined);
               return (
                 <li key={g.id} className={`rounded-lg border border-t-[6px] border-grey/40 bg-white p-5 text-ink ${groupColor("career", g.cluster).top}`}>
                   {/* The top reads like the group's card on My Groups (Dec 18, option C) */}
@@ -142,8 +142,8 @@ async function Groups() {
                     </Link>
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <AvatarStack people={girlCards.slice(0, 6)} size="sm" />
-                    <p className="text-sm font-bold">{girls.length === 1 ? "1 girl" : `${girls.length} girls`}</p>
+                    <AvatarStack people={studentCards.slice(0, 6)} size="sm" />
+                    <p className="text-sm font-bold">{students.length === 1 ? "1 student" : `${students.length} students`}</p>
                   </div>
                   {members.length > 0 && (
                     <ul aria-label={`People in ${g.name}`} className="mt-4 grid gap-2 border-t border-grey/30 pt-4 text-sm">
@@ -163,7 +163,7 @@ async function Groups() {
                   {/* Changing the group, below a line */}
                   <div className="mt-5 grid gap-4 border-t border-grey/30 pt-4">
                     <div className="grid gap-4 md:grid-cols-3">
-                      <AddToGroupForm group={g.id} groupName={g.name} label="Add a girl" people={options(girlIds, new Set(girls))} />
+                      <AddToGroupForm group={g.id} groupName={g.name} label="Add a student" people={options(studentIds, new Set(students))} />
                       <AddToGroupForm group={g.id} groupName={g.name} label="Add a facilitator" people={options(facilitatorIds, new Set(facilitators))} />
                       <AddToGroupForm group={g.id} groupName={g.name} label="Add a mentor" people={options(mentorIds, new Set(mentors))} />
                     </div>

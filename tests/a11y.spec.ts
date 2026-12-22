@@ -30,7 +30,7 @@ const EXTRA_PAGES: Partial<Record<Role, string[]>> = {
   // Message Parents is linked from Messages for facilitators and admins
   admin: ["/instructor", "/messages/parents", "/messages/parents/sent", "/profile", "/settings", "/privacy", "/promises", "/rules", "/welcome", "/admin/audit-log", "/admin/messages", "/admin/people", "/admin/demo-accounts", "/admin/groups", "/admin/peer-groups", "/admin/teams"],
   // The welcome's step 1 (Nov 27) stays readable after agreeing, so it's scanned for every role
-  // Her avatar builder is opened from the pen on her picture (Nov 28)
+  // Their avatar builder is opened from the pen on their picture (Nov 28)
   student: ["/profile", "/profile/avatar", "/settings", "/privacy", "/promises", "/rules", "/welcome", "/blocked"],
   parent: ["/profile", "/settings", "/privacy", "/promises", "/rules", "/welcome"],
   instructor: ["/messages/parents", "/messages/parents/sent", "/profile", "/settings", "/privacy", "/promises", "/rules", "/welcome"],
@@ -105,7 +105,7 @@ test.describe("logged out", () => {
       // The mission line, on the home page and the login page
       if (path === "/" || path === "/login") {
         await expect(page.getByRole("figure", { name: "Our mission" }).locator("blockquote")).toHaveText(
-          "Every girl, on her own path.",
+          "Every student, on their own path.",
         );
         // The mentor application isn't on the logged-out home page: everyone who logs in is
         // already in the program, so it's on Resources to share with someone else (Nov 24)
@@ -196,8 +196,8 @@ test.describe("automatic logout", () => {
 
 /**
  * Group chat links: the Tech Explorers has a demo Slack channel link, and the
- * program has demo Slack and WhatsApp links (WhatsApp is program-wide for now). A girl
- * sees the group's Slack on its page (opening in a new tab), all three on her home page, and the
+ * program has demo Slack and WhatsApp links (WhatsApp is program-wide for now). A student
+ * sees the group's Slack on its page (opening in a new tab), all three on their home page, and the
  * program's in Messages. Mentors don't see them (until the program director decides). Admins see the program
  * links on the admin home page; on a group's Edit page a link that isn't Slack's is refused.
  */
@@ -209,28 +209,28 @@ test.describe("Group chat links", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("girls open the group's Slack and WhatsApp; admins set them, and only real links", async ({ browser }, testInfo) => {
+  test("students open the group's Slack and WhatsApp; admins set them, and only real links", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(student) ?? skipReason(admin);
     test.skip(reason !== null, reason ?? "");
     const { data: club } = await db().from("classes").select("id").eq("name", "Tech Explorers").single();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
     try {
-      await scan(girlPage, `/my-programs/${club!.id}`);
-      const links = girlPage.getByRole("region", { name: "Also Chat On" });
+      await scan(studentPage, `/my-programs/${club!.id}`);
+      const links = studentPage.getByRole("region", { name: "Also Chat On" });
       const slack = links.getByRole("link", { name: /Open our Slack channel/ });
       await expect(slack).toHaveAttribute("href", /^https:\/\/[a-z0-9-]+\.slack\.com\//);
       await expect(slack).toHaveAttribute("target", "_blank");
-      // Her home page: the group's Slack, and the program's Slack and WhatsApp
-      await girlPage.goto("/student");
-      const home = girlPage.getByRole("region", { name: /Your Group$/ });
+      // Their home page: the group's Slack, and the program's Slack and WhatsApp
+      await studentPage.goto("/student");
+      const home = studentPage.getByRole("region", { name: /Your Group$/ });
       await expect(home.getByRole("link", { name: /Your group.s Slack channel/ })).toBeVisible({ timeout: 30_000 });
       await expect(home.getByRole("link", { name: /Bright Path WhatsApp/ })).toHaveAttribute("href", /^https:\/\/chat\.whatsapp\.com\//);
       // WhatsApp is program-wide for now, on Messages
-      await scan(girlPage, "/messages");
-      const outside = girlPage.getByRole("region", { name: "Bright Path Outside the App" });
+      await scan(studentPage, "/messages");
+      const outside = studentPage.getByRole("region", { name: "Bright Path Outside the App" });
       await expect(outside.getByRole("link", { name: /Open Bright Path on Slack/ })).toHaveAttribute("href", /slack\.com\//);
       await expect(outside.getByRole("link", { name: /Open the Bright Path WhatsApp group/ })).toHaveAttribute("href", /^https:\/\/chat\.whatsapp\.com\//);
 
@@ -248,7 +248,7 @@ test.describe("Group chat links", () => {
       await form.getByRole("button", { name: "Save the chat links" }).click();
       await expect(form.getByText(/needs to start with https:\/\/ and be a slack\.com address/)).toBeVisible({ timeout: 30_000 });
     } finally {
-      await girlPage.context().close();
+      await studentPage.context().close();
       await adminPage.context().close();
     }
   });
@@ -256,7 +256,7 @@ test.describe("Group chat links", () => {
 
 /**
  * Uniform home pages: every role's home follows
- * the girl home's layout: a greeting, the next card beside a side card, then What's New (admins:
+ * the student home's layout: a greeting, the next card beside a side card, then What's New (admins:
  * Your Next Steps, a black Next Session card and the tool tiles). Each home is also scanned with
  * the menu pages.
  */
@@ -291,49 +291,49 @@ test.describe("Home pages", () => {
 });
 
 /**
- * Privacy and Safety: in everyone's account menu. A girl's page has her own
+ * Privacy and Safety: in everyone's account menu. A student's page has their own
  * settings (one-on-one messages, badges, Blocked); a parent's is worded for parents, with only
  * the settings parents have. Every role's page is also scanned (EXTRA_PAGES).
  */
 test.describe("Privacy and Safety", () => {
-  test("a girl opens it from her account menu; a parent sees a parent's version", async ({ browser }, testInfo) => {
+  test("a student opens it from their account menu; a parent sees a parent's version", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const student = ACCOUNTS.find((a) => a.role === "student")!;
     const parent = ACCOUNTS.find((a) => a.role === "parent")!;
     const reason = skipReason(student) ?? skipReason(parent);
     test.skip(reason !== null, reason ?? "");
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const parentPage = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
     try {
-      await girlPage.goto("/community");
-      await girlPage.getByRole("button", { name: "Account menu" }).click();
-      await girlPage.getByRole("link", { name: "Privacy and safety" }).click();
-      await expect(girlPage).toHaveURL(/\/privacy$/, { timeout: 30_000 });
-      await expect(girlPage.getByRole("heading", { level: 1, name: "Privacy and Safety" })).toBeVisible({ timeout: 30_000 });
-      const girlSettings = girlPage.getByRole("region", { name: "Settings You Control" });
-      await expect(girlSettings.getByRole("link", { name: "One-on-one messages" })).toBeVisible();
-      await expect(girlSettings.getByRole("link", { name: "Blocked" })).toBeVisible();
+      await studentPage.goto("/community");
+      await studentPage.getByRole("button", { name: "Account menu" }).click();
+      await studentPage.getByRole("link", { name: "Privacy and safety" }).click();
+      await expect(studentPage).toHaveURL(/\/privacy$/, { timeout: 30_000 });
+      await expect(studentPage.getByRole("heading", { level: 1, name: "Privacy and Safety" })).toBeVisible({ timeout: 30_000 });
+      const studentSettings = studentPage.getByRole("region", { name: "Settings You Control" });
+      await expect(studentSettings.getByRole("link", { name: "One-on-one messages" })).toBeVisible();
+      await expect(studentSettings.getByRole("link", { name: "Blocked" })).toBeVisible();
 
       await parentPage.goto("/privacy");
-      await expect(parentPage.getByText(/your daughter.s My Path is private to her/i)).toBeVisible({ timeout: 30_000 });
+      await expect(parentPage.getByText(/your child.s My Path is private to them/i)).toBeVisible({ timeout: 30_000 });
       const parentSettings = parentPage.getByRole("region", { name: "Settings You Control" });
       await expect(parentSettings.getByRole("link", { name: "Notification settings" })).toBeVisible();
       await expect(parentSettings.getByRole("link", { name: "Blocked" })).toHaveCount(0);
     } finally {
-      await girlPage.context().close();
+      await studentPage.context().close();
       await parentPage.context().close();
     }
   });
 });
 
 /**
- * Girls' photos: an admin ticks a girl's photo permission on the People
- * page; her photo post waits on Review as "Photo Waiting for Approval" (only she sees it) until a
+ * Students' photos: an admin ticks a student's photo permission on the People
+ * page; their photo post waits on Review as "Photo Waiting for Approval" (only they see it) until a
  * staff member allows it. The test picture is a plain teal square, never a photo of a person.
- * Her permission, the post and its photo are removed at the end.
+ * Their permission, the post and its photo are removed at the end.
  */
-test.describe("Girls' photos", () => {
+test.describe("Students' photos", () => {
   const student = ACCOUNTS.find((a) => a.role === "student")!;
   const admin = ACCOUNTS.find((a) => a.role === "admin")!;
   const db = () =>
@@ -341,13 +341,13 @@ test.describe("Girls' photos", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("with photo permission, her photo waits for a staff member, then shows", async ({ browser }, testInfo) => {
+  test("with photo permission, their photo waits for a staff member, then shows", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(240_000);
     const reason = skipReason(student) ?? skipReason(admin);
     test.skip(reason !== null, reason ?? "");
-    const { data: girl } = await db().from("profiles").select("id, first_name, last_name, photo_permission").ilike("email", student.email!).single();
-    const girlName = `${girl!.first_name} ${girl!.last_name}`.trim();
+    const { data: studentRow } = await db().from("profiles").select("id, first_name, last_name, photo_permission").ilike("email", student.email!).single();
+    const studentName = `${studentRow!.first_name} ${studentRow!.last_name}`.trim();
     // Letters only: a long number would be refused as a possible phone number
     const words = `Our team poster, photo test ${Date.now().toString(36).replace(/[0-9]/g, (d) => "abcdefghij"[Number(d)])}`;
     const picture = {
@@ -356,39 +356,39 @@ test.describe("Girls' photos", () => {
       buffer: await sharp({ create: { width: 40, height: 40, channels: 3, background: "#00818a" } }).png().toBuffer(),
     };
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     try {
-      // An admin gives her photo permission on the People page
+      // An admin gives their photo permission on the People page
       await adminPage.goto("/admin/people");
-      const form = await personForm(adminPage, girlName);
+      const form = await personForm(adminPage, studentName);
       await form.getByRole("checkbox", { name: "Photo permission" }).check();
       await form.getByRole("button", { name: /^Save/ }).click();
       await expect(form.getByText("Saved.")).toBeVisible({ timeout: 30_000 });
 
-      // She posts a photo with the photo rules; it's held for a staff member. Community can be slow on
+      // They post a photo with the photo rules; it's held for a staff member. Community can be slow on
       // GitHub right after a save: if it shows "Taking Longer Than Usual", load it once more
       for (let attempt = 1; ; attempt++) {
-        await girlPage.goto("/community");
+        await studentPage.goto("/community");
         try {
-          await expect(girlPage.getByText("New post")).toBeVisible({ timeout: 45_000 });
+          await expect(studentPage.getByText("New post")).toBeVisible({ timeout: 45_000 });
           break;
         } catch (error) {
           if (attempt === 2) throw error;
         }
       }
-      await girlPage.getByText("New post").click({ timeout: 15_000 });
-      await girlPage.getByLabel("What would you like to share?").fill(words);
-      await expect(girlPage.locator('input[name="photo"]')).toBeAttached({ timeout: 15_000 });
-      await girlPage.locator('input[name="photo"]').setInputFiles(picture);
-      await expect(girlPage.getByText("Photo Rules", { exact: true })).toBeVisible();
-      await girlPage.getByLabel("Describe the photo").fill("A teal square");
-      await girlPage.getByRole("checkbox", { name: /follows the photo rules/ }).check();
-      const scan1 = await new AxeBuilder({ page: girlPage }).exclude("nextjs-portal").analyze();
+      await studentPage.getByText("New post").click({ timeout: 15_000 });
+      await studentPage.getByLabel("What would you like to share?").fill(words);
+      await expect(studentPage.locator('input[name="photo"]')).toBeAttached({ timeout: 15_000 });
+      await studentPage.locator('input[name="photo"]').setInputFiles(picture);
+      await expect(studentPage.getByText("Photo Rules", { exact: true })).toBeVisible();
+      await studentPage.getByLabel("Describe the photo").fill("A teal square");
+      await studentPage.getByRole("checkbox", { name: /follows the photo rules/ }).check();
+      const scan1 = await new AxeBuilder({ page: studentPage }).exclude("nextjs-portal").analyze();
       expect(scan1.violations.map((v) => v.id)).toEqual([]);
-      await girlPage.getByRole("button", { name: "Post", exact: true }).click({ timeout: 15_000 });
+      await studentPage.getByRole("button", { name: "Post", exact: true }).click({ timeout: 15_000 });
       // The form's own message (not the hint under the photo field): an error here would show as an alert
-      await expect(girlPage.locator("form").getByRole("alert")).toHaveCount(0, { timeout: 30_000 });
-      await expect(girlPage.locator("form").getByRole("status")).toContainText("Thanks for sharing! A staff member checks every photo", { timeout: 30_000 });
+      await expect(studentPage.locator("form").getByRole("alert")).toHaveCount(0, { timeout: 30_000 });
+      await expect(studentPage.locator("form").getByRole("status")).toContainText("Thanks for sharing! A staff member checks every photo", { timeout: 30_000 });
 
       // On Review it waits as a photo, and the admin allows it
       await adminPage.goto("/admin/review");
@@ -400,8 +400,8 @@ test.describe("Girls' photos", () => {
       // Now it's in the feed, with its description
       const { data: post } = await db().from("posts").select("status").eq("body", words).single();
       expect(post!.status).toBe("visible");
-      await girlPage.goto("/community");
-      await expect(girlPage.getByRole("img", { name: "A teal square" }).first()).toBeVisible({ timeout: 30_000 });
+      await studentPage.goto("/community");
+      await expect(studentPage.getByRole("img", { name: "A teal square" }).first()).toBeVisible({ timeout: 30_000 });
     } finally {
       const { data: posts } = await db().from("posts").select("id, image_url").eq("body", words);
       for (const p of posts ?? []) {
@@ -409,17 +409,17 @@ test.describe("Girls' photos", () => {
         await db().from("posts").delete().eq("id", p.id);
       }
       // Its moderation record stays: those can't be deleted (the audit trail), like other moderation tests
-      if (girl) await db().from("profiles").update({ photo_permission: girl.photo_permission }).eq("id", girl.id);
+      if (studentRow) await db().from("profiles").update({ photo_permission: studentRow.photo_permission }).eq("id", studentRow.id);
       await adminPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
     }
   });
 });
 
 /**
- * Keeping only what's needed. An admin deletes a temporary demo girl's account
- * on the People page: a wrong name is refused, then everything about her is gone (her profile,
- * her post, the copy of her words in moderation records, and her login). The daily clean-up page
+ * Keeping only what's needed. An admin deletes a temporary demo student's account
+ * on the People page: a wrong name is refused, then everything about them is gone (their profile,
+ * their post, the copy of their words in moderation records, and their login). The daily clean-up page
  * refuses anyone without Vercel's secret.
  */
 test.describe("Delete an account and the clean-up", () => {
@@ -429,7 +429,7 @@ test.describe("Delete an account and the clean-up", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("an admin deletes an account, and everything about her goes", async ({ browser }, testInfo) => {
+  test("an admin deletes an account, and everything about their goes", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(admin);
@@ -495,7 +495,7 @@ test.describe("Delete an account and the clean-up", () => {
  * Bright Path Links: admins set the links to the sign-up system and the Bright Path site on
  * the admin Links page (only example.org addresses). Each site shows the right view for whoever
  * logs in, so everyone sees both logins on Resources, under Bright Path Links (Dec 6: not on home
- * pages), opening in a new tab, with a line for their role. Girls, parents and facilitators also see
+ * pages), opening in a new tab, with a line for their role. Students, parents and facilitators also see
  * the mentor application, and mentors share it from their home page. The site link is put back.
  */
 test.describe("Bright Path Links", () => {
@@ -517,7 +517,7 @@ test.describe("Bright Path Links", () => {
     const testLink = "https://brightpath.example.org/?from=test-177";
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
     const parentPage = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const mentorPage = await (await browser.newContext({ storageState: authFile("mentor") })).newPage();
     try {
       await adminPage.goto("/admin");
@@ -532,7 +532,7 @@ test.describe("Bright Path Links", () => {
       await form.getByRole("button", { name: "Save the Bright Path links" }).click();
       await expect(form.getByText(/^Saved\./)).toBeVisible({ timeout: 30_000 });
 
-      // A parent finds the card on Resources, and her links on its page, opening in a new tab (scanned)
+      // A parent finds the card on Resources, and their links on its page, opening in a new tab (scanned)
       await parentPage.goto("/resources");
       await parentPage.getByRole("link", { name: /Bright Path Links/ }).click();
       await expect(parentPage).toHaveURL(/\/resources\/bright-path-links$/, { timeout: 30_000 });
@@ -545,23 +545,23 @@ test.describe("Bright Path Links", () => {
       // Parents may know great mentors (Dec 6), so the application is in their list too
       await expect(parentLinks.getByRole("link", { name: /The mentor application/ })).toBeVisible();
 
-      // A girl sees the sign-up system, with her badges mentioned, and the mentor application
-      await girlPage.goto("/resources/bright-path-links");
-      const girlLinks = girlPage.getByRole("main");
-      await expect(girlLinks.getByRole("link", { name: /Log in to the sign-up system/ })).toBeVisible({ timeout: 30_000 });
-      await expect(girlLinks.getByText(/your skill badges/)).toBeVisible();
-      await expect(girlLinks.getByRole("link", { name: /The mentor application/ })).toBeVisible();
-      // Not on her home page any more (Dec 6: home stays calm)
-      await girlPage.goto("/student");
-      await expect(girlPage.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.getByRole("link", { name: /Log in to the sign-up system/ })).toHaveCount(0);
+      // A student sees the sign-up system, with their badges mentioned, and the mentor application
+      await studentPage.goto("/resources/bright-path-links");
+      const studentLinks = studentPage.getByRole("main");
+      await expect(studentLinks.getByRole("link", { name: /Log in to the sign-up system/ })).toBeVisible({ timeout: 30_000 });
+      await expect(studentLinks.getByText(/your skill badges/)).toBeVisible();
+      await expect(studentLinks.getByRole("link", { name: /The mentor application/ })).toBeVisible();
+      // Not on their home page any more (Dec 6: home stays calm)
+      await studentPage.goto("/student");
+      await expect(studentPage.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByRole("link", { name: /Log in to the sign-up system/ })).toHaveCount(0);
 
       // A mentor reaches the mentor portal through the site, and shares the application from home
       await mentorPage.goto("/resources/bright-path-links");
       await expect(mentorPage.getByRole("main").getByText(/The mentor portal/)).toBeVisible({ timeout: 30_000 });
       await expect(mentorPage.getByRole("main").getByRole("link", { name: /The mentor application/ })).toHaveCount(0);
       await mentorPage.goto("/mentor");
-      // A cleared mentor shares it from What's New (Dec 8); one in training, from the line under her steps
+      // A cleared mentor shares it from What's New (Dec 8); one in training, from the line under their steps
       await expect(mentorPage.getByRole("link", { name: /Share( ?: the mentor| the) application/ })).toHaveAttribute("href", /^https:\/\/([a-z0-9-]+\.)*example\.org/, {
         timeout: 30_000,
       });
@@ -571,7 +571,7 @@ test.describe("Bright Path Links", () => {
       else await db().from("program_links").delete().eq("id", true);
       await adminPage.context().close();
       await parentPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
       await mentorPage.context().close();
     }
   });
@@ -579,9 +579,9 @@ test.describe("Bright Path Links", () => {
 
 /**
  * Badges: the sign-up system awards them, the app shows them. Test Student A has the
- * demo badges for Oct 3, Oct 24 and Nov 21. She sees the season in My Path, with the real
- * buttons; her facilitator sees them on her profile while she shows them, and not after she
- * turns that off. Her choice is put back at the end.
+ * demo badges for Oct 3, Oct 24 and Nov 21. They see the season in My Path, with the real
+ * buttons; their facilitator sees them on their profile while they show them, and not after they
+ * turns that off. Their choice is put back at the end.
  */
 test.describe("Badges", () => {
   const student = ACCOUNTS.find((a) => a.role === "student")!;
@@ -592,20 +592,20 @@ test.describe("Badges", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("a girl sees her badges and chooses whether her profile shows them", async ({ browser }, testInfo) => {
+  test("a student sees their badges and chooses whether their profile shows them", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(student) ?? skipReason(instructor);
     test.skip(reason !== null, reason ?? "");
     const { data: me } = await db().from("profiles").select("id, show_badges").ilike("email", exactEmail(student.email!)).single();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const staffPage = await (await browser.newContext({ storageState: authFile("instructor") })).newPage();
     try {
       await db().from("profiles").update({ show_badges: true }).eq("id", me!.id);
 
       // My Path: the whole season, the earned ones with a link to the sign-up system
-      await scan(girlPage, "/my-path");
-      const mine = girlPage.getByRole("region", { name: "My Badges" });
+      await scan(studentPage, "/my-path");
+      const mine = studentPage.getByRole("region", { name: "My Badges" });
       await expect(mine.getByText("3 earned so far this season")).toBeVisible({ timeout: 30_000 });
       const season = mine.getByRole("list", { name: "Your skill badges this season" });
       await expect(season.getByText("Growth Mindset", { exact: true })).toBeVisible();
@@ -614,11 +614,11 @@ test.describe("Badges", () => {
       await expect(season.getByText("Critical Thinking", { exact: true })).toBeVisible();
       await expect(season.getByRole("link", { name: /See it on the sign-up system/ })).toHaveCount(3);
 
-      // Her facilitator sees them on her profile
+      // Their facilitator sees them on their profile
       await staffPage.goto(`/people/${me!.id}`);
       await expect(staffPage.getByRole("list", { name: /badges$/ }).getByText("Communication", { exact: true })).toBeVisible({ timeout: 30_000 });
 
-      // She turns it off: only she sees them now
+      // They turn it off: only they see them now
       await mine.getByLabel("Show my badges on my profile").uncheck();
       await mine.getByRole("button", { name: "Save" }).click();
       await expect(mine.getByText("Saved. Only you and the Bright Path staff can see your badges.")).toBeVisible({ timeout: 30_000 });
@@ -627,16 +627,16 @@ test.describe("Badges", () => {
       await expect(staffPage.getByRole("list", { name: /badges$/ })).toHaveCount(0);
     } finally {
       await db().from("profiles").update({ show_badges: me!.show_badges }).eq("id", me!.id);
-      await girlPage.context().close();
+      await studentPage.context().close();
       await staffPage.context().close();
     }
   });
 });
 
 /**
- * My Path: private to each girl. Test Student A (11th–12th) saves her
- * direction, ticks an area on the career wheel and a portfolio piece; nobody else can open her
- * My Path. Her My Path is cleared again at the end. (No safety phrases here: those email staff.)
+ * My Path: private to each student. Test Student A (11th–12th) saves their
+ * direction, ticks an area on the career wheel and a portfolio piece; nobody else can open their
+ * My Path. Their My Path is cleared again at the end. (No safety phrases here: those email staff.)
  */
 test.describe("My Path", () => {
   const student = ACCOUNTS.find((a) => a.role === "student")!;
@@ -647,7 +647,7 @@ test.describe("My Path", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("a girl saves her direction, interests and a portfolio piece", async ({ browser }, testInfo) => {
+  test("a student saves their direction, interests and a portfolio piece", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(student);
@@ -657,7 +657,7 @@ test.describe("My Path", () => {
     try {
       await scan(page, "/my-path");
       await expect(page.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
-      // Dec 12: who sees what, with her three sharing switches, all off at first
+      // Dec 12: who sees what, with their three sharing switches, all off at first
       const sharing = page.getByRole("region", { name: "Who Sees Your Path" });
       await expect(sharing.getByLabel(/Share my roadmap, values and mission/)).not.toBeChecked();
 
@@ -690,7 +690,7 @@ test.describe("My Path", () => {
         page.getByRole("region", { name: "My Portfolio" }).getByText(/1 of \d+ portfolio pieces done\. Keep going!/),
       ).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("region", { name: "My Direction" }).getByLabel("First choice")).toHaveValue("tech");
-      // Her first choice shows as a colored chip
+      // Their first choice shows as a colored chip
       await expect(page.getByRole("list", { name: "Your cluster choices" })).toContainText("1st: Technology & Innovation");
     } finally {
       await db().from("portfolio_items").delete().eq("student_id", me!.id);
@@ -701,10 +701,10 @@ test.describe("My Path", () => {
 
   /**
    * My Path sharing and My Students: the facilitator always sees Test
-   * Student A's stage and career choice on My Students and her profile, but not her roadmap until
-   * she shares it; then she does. Her parent never sees it. Her My Path is cleared at the end.
+   * Student A's stage and career choice on My Students and their profile, but not their roadmap until
+   * they share it; then they do. Their parent never sees it. Their My Path is cleared at the end.
    */
-  test("staff see her direction; her roadmap only once she shares it; never her parent", async ({ browser }, testInfo) => {
+  test("staff see their direction; their roadmap only once they share it; never their parent", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(150_000);
     const facilitator = ACCOUNTS.find((a) => a.role === "instructor")!;
@@ -716,30 +716,30 @@ test.describe("My Path", () => {
       .from("my_path")
       .upsert({ student_id: me!.id, stage: "navigator", first_choice: "tech", roadmap_now: "Sharing test roadmap", share_path: false, show_on_profile: false });
     const staffPage = await (await browser.newContext({ storageState: authFile("instructor") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const parentPage = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
     try {
-      // My Students: her stage and first choice (staff always see these)
+      // My Students: their stage and first choice (staff always see these)
       await scan(staffPage, "/my-students");
-      // (Found by her profile link: the page shows her nickname)
+      // (Found by their profile link: the page shows their nickname)
       const card = staffPage.getByRole("article").filter({ has: staffPage.locator(`a[href="/people/${me!.id}"]`) });
       await expect(card.getByText("Focusing")).toBeVisible({ timeout: 30_000 });
       await expect(card.getByText("1st: Technology & Innovation")).toBeVisible();
       await scan(staffPage, "/my-students?field=tech");
 
-      // Her profile: direction yes, roadmap not yet
+      // Their profile: direction yes, roadmap not yet
       await staffPage.goto(`/people/${me!.id}`);
       await expect(staffPage.getByRole("region", { name: "Career Direction" })).toBeVisible({ timeout: 30_000 });
       await expect(staffPage.getByRole("region", { name: "Roadmap, Values and Mission" })).toHaveCount(0);
 
-      // She shares her roadmap
-      await girlPage.goto("/my-path");
-      const sharing = girlPage.getByRole("region", { name: "Who Sees Your Path" });
-      await expect(girlPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
+      // They share their roadmap
+      await studentPage.goto("/my-path");
+      const sharing = studentPage.getByRole("region", { name: "Who Sees Your Path" });
+      await expect(studentPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
       await sharing.getByLabel(/Share my roadmap, values and mission/).check();
       await sharing.getByRole("button", { name: /^Save/ }).click();
       await expect(sharing.getByText("Saved. Your sharing choices are up to date.")).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.getByText("You’re sharing this with the Bright Path staff and your mentor.").first()).toBeVisible();
+      await expect(studentPage.getByText("You’re sharing this with the Bright Path staff and your mentor.").first()).toBeVisible();
 
       // Now the facilitator sees it
       await staffPage.reload();
@@ -747,7 +747,7 @@ test.describe("My Path", () => {
       await expect(shared.getByText("Sharing test roadmap")).toBeVisible({ timeout: 30_000 });
       await scan(staffPage, `/people/${me!.id}`);
 
-      // Her parent: never her roadmap, and not her direction (she didn't put it on her profile)
+      // Their parent: never their roadmap, and not their direction (they didn't put it on their profile)
       await parentPage.goto(`/people/${me!.id}`);
       await expect(parentPage.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
       await expect(parentPage.getByText("Sharing test roadmap")).toHaveCount(0);
@@ -755,12 +755,12 @@ test.describe("My Path", () => {
     } finally {
       await db().from("my_path").delete().eq("student_id", me!.id);
       await staffPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
       await parentPage.context().close();
     }
   });
 
-  test("mentors can't open a girl's My Path", async ({ browser }) => {
+  test("mentors can't open a student's My Path", async ({ browser }) => {
     const reason = skipReason(mentor);
     test.skip(reason !== null, reason ?? "");
     const page = await (await browser.newContext({ storageState: authFile("mentor") })).newPage();
@@ -846,7 +846,7 @@ test.describe("News", () => {
       }
     });
 
-    test("sees the Tech Explorers post (she's in Tech Explorers)", async ({ page }) => {
+    test("sees the Tech Explorers post (they're in Tech Explorers)", async ({ page }) => {
       await page.goto("/news");
       await expect(page.getByRole("heading", { name: "Tech Explorers: Bring Your Project Ideas" })).toBeVisible();
     });
@@ -857,8 +857,8 @@ test.describe("News", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("mentor") });
 
-    // Riley Mentor is Tech Explorers' group mentor, so she sees its News too
-    test("sees her group's post and posts for everyone", async ({ page }) => {
+    // Riley Mentor is Tech Explorers' group mentor, so they see its News too
+    test("sees their group's post and posts for everyone", async ({ page }) => {
       await page.goto("/news");
       await expect(page.getByRole("heading", { name: "Bright Path Is Back on Thursday" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Tech Explorers: Bring Your Project Ideas" })).toBeVisible();
@@ -867,7 +867,7 @@ test.describe("News", () => {
 });
 
 /**
- * Community: a student sees posts for everyone and for her own group,
+ * Community: a student sees posts for everyone and for their own group,
  * the group filter works, parents read only, only adults can add photos (with a description
  * and photo permission), and automatic moderation stops a phone number before it's posted (blocked posts are never saved, so the demo feed doesn't change).
  * Uses the demo posts from supabase/add-community.sql.
@@ -882,7 +882,7 @@ test.describe("Community", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    test("sees posts for everyone and for Tech Explorers (she's in Tech Explorers)", async ({ page }) => {
+    test("sees posts for everyone and for Tech Explorers (they're in Tech Explorers)", async ({ page }) => {
       await page.goto("/community");
       await expect(page.locator("article").filter({ hasText: /Welcome to Community!/ })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByText(/Tech Explorers: this week we're sketching/)).toBeVisible();
@@ -897,7 +897,7 @@ test.describe("Community", () => {
       await expect(page.getByText(/Welcome to Community!/)).toHaveCount(0);
     });
 
-    test("automatic moderation blocks a phone number, and her text stays", async ({ page }) => {
+    test("automatic moderation blocks a phone number, and their text stays", async ({ page }) => {
       await page.goto("/community");
       await expect(page.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
       await page.getByText("New post").click();
@@ -910,17 +910,17 @@ test.describe("Community", () => {
       await expect(page.getByText("Posted!")).toHaveCount(0);
     });
 
-    // Girls' photos (Dec 9): only with photo permission. The test turns hers off first and puts it
+    // Students' photos (Dec 9): only with photo permission. The test turns theirs off first and puts it
     // back after, so an admin can leave it on for demos
-    test("without photo permission, she's told who to ask instead of a photo button", async ({ page }, testInfo) => {
-      // It changes shared demo data (her photo permission), so it runs at computer size only: the
+    test("without photo permission, they're told who to ask instead of a photo button", async ({ page }, testInfo) => {
+      // It changes shared demo data (their photo permission), so it runs at computer size only: the
       // phone copy put the permission back while this one was still checking
       test.skip(testInfo.project.name === "phone", "Changes shared demo data: computer size only");
       const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
-      const { data: girl } = await db.from("profiles").select("id, photo_permission").ilike("email", student.email!).single();
-      await db.from("profiles").update({ photo_permission: false }).eq("id", girl!.id);
+      const { data: studentRow } = await db.from("profiles").select("id, photo_permission").ilike("email", student.email!).single();
+      await db.from("profiles").update({ photo_permission: false }).eq("id", studentRow!.id);
       try {
         await page.goto("/community");
         await page.getByText("New post").click();
@@ -928,7 +928,7 @@ test.describe("Community", () => {
         await expect(page.locator('input[name="photo"]')).toHaveCount(0);
         await expect(page.getByText("Ask the Bright Path team about photo permission.")).toBeVisible();
       } finally {
-        if (girl?.photo_permission) await db.from("profiles").update({ photo_permission: true }).eq("id", girl.id);
+        if (studentRow?.photo_permission) await db.from("profiles").update({ photo_permission: true }).eq("id", studentRow.id);
       }
     });
   });
@@ -1051,10 +1051,10 @@ test.describe("Community comments and reactions", () => {
       await expect(comments.getByText("· Facilitator")).toBeVisible();
     });
 
-    test("only the poster sees how many reactions her post got", async ({ page }) => {
+    test("only the poster sees how many reactions their post got", async ({ page }) => {
       await openCommunity(page);
       await expect(herPost(page).getByText(/Your post got 1 clap\. Only you can see this\./)).toBeVisible();
-      // Someone else's post: her own reaction shows as pressed, but no count
+      // Someone else's post: their own reaction shows as pressed, but no count
       await expect(welcomePost(page).getByRole("button", { name: "Heart" })).toHaveAttribute("aria-pressed", "true");
       await expect(welcomePost(page).getByText(/Your post got|reactions yet/)).toHaveCount(0);
     });
@@ -1071,7 +1071,7 @@ test.describe("Community comments and reactions", () => {
       await expect(button).toHaveAttribute("aria-pressed", "false");
     });
 
-    test("adds, edits and deletes her own comment", async ({ page }, testInfo) => {
+    test("adds, edits and deletes their own comment", async ({ page }, testInfo) => {
       // Letters only: a long number would be blocked as a possible phone number
       const text = `Test comment ${testInfo.project.name} ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
       await openCommunity(page);
@@ -1102,7 +1102,7 @@ test.describe("Community comments and reactions", () => {
       await expect(post.getByLabel("Write a comment")).toHaveValue("Text me at 555 555 0123");
     });
 
-    test("turns comments off on her own post, and back on", async ({ page }, testInfo) => {
+    test("turns comments off on their own post, and back on", async ({ page }, testInfo) => {
       // Only at computer size: the phone run would switch the same post at the same time
       test.skip(testInfo.project.name === "phone", "Runs at computer size only");
       await openCommunity(page);
@@ -1119,8 +1119,8 @@ test.describe("Community comments and reactions", () => {
       await expect(herPost(page).getByLabel("Write a comment")).toBeVisible();
     });
     // From code review: editing follows the same rules as adding a comment
-    test("can't edit her comment after comments are turned off", async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === "phone", "Runs at computer size only (it switches her post)");
+    test("can't edit their comment after comments are turned off", async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === "phone", "Runs at computer size only (it switches their post)");
       const text = `Edit test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
       await openCommunity(page);
       const post = herPost(page);
@@ -1173,7 +1173,7 @@ test.describe("Community comments and reactions", () => {
     if (reason === null) test.use({ storageState: authFile("parent") });
 
     // Parents never comment. Reactions follow PARENT_REACTIONS (Dec 11: every post): Alex Parent can
-    // react to her daughter Test Student A's post, a facilitator's post and a mentor's post.
+    // react to their child Test Student A's post, a facilitator's post and a mentor's post.
     // Nothing is clicked, so the shared demo data isn't changed.
     test("reads comments, can't comment, and reacts to every post", async ({ page }) => {
       test.skip(PARENT_REACTIONS !== "all", "Checks the every-post setting");
@@ -1218,7 +1218,7 @@ test.describe("Reports and admin moderation", () => {
     const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
     try {
-      // The student reports the facilitator's comment on her post
+      // The student reports the facilitator's comment on their post
       await studentPage.goto("/community");
       await expect(studentPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
       const comment = studentPage.getByRole("listitem").filter({ hasText: "Great idea! We can save 10 minutes" });
@@ -1305,7 +1305,7 @@ test.describe("Reports and admin moderation", () => {
       const post = adminPage.locator("article").filter({ hasText: text });
       await expect(post).toBeVisible();
       await post.getByRole("button", { name: "Hide this post" }).click();
-      // It's the admin's own post, so she still sees it, marked for her only
+      // It's the admin's own post, so they still see it, marked for their only
       await expect(post.getByText("Hidden by staff. Only you can see this.")).toBeVisible();
 
       // A student doesn't see it
@@ -1425,7 +1425,7 @@ test.describe("Review queue and audit log", () => {
  * Bright Path groups: the facilitator opens Tech Explorers from My Groups and edits its
  * plan: one with an email address is refused by the automatic check, a good one is saved and
  * shown with "Last updated by". (The original plan is put back afterwards.) Test Student A sees
- * her group with its mentor and her classmates by full name (Dec 11), and no Edit
+ * their group with its mentor and their classmates by full name (Dec 11), and no Edit
  * link. The group mentor (Riley) can edit. Each page passes the axe scan.
  */
 test.describe("Bright Path groups", () => {
@@ -1532,7 +1532,7 @@ Helpful link: https://developer.mozilla.org`);
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    test("sees her group, its mentor and classmates, and can't edit", async ({ page }) => {
+    test("sees their group, its mentor and classmates, and can't edit", async ({ page }) => {
       await page.goto("/my-programs");
       await page.getByRole("link", { name: "Tech Explorers" }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Tech Explorers" })).toBeVisible({ timeout: 30_000 });
@@ -1554,7 +1554,7 @@ Helpful link: https://developer.mozilla.org`);
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("mentor") });
 
-    test("can open and edit her group", async ({ page }) => {
+    test("can open and edit their group", async ({ page }) => {
       await page.goto("/my-programs");
       await page.getByRole("link", { name: "Tech Explorers" }).click();
       await expect(page.getByRole("link", { name: "Edit the summary, plan and Saturdays" })).toBeVisible({ timeout: 30_000 });
@@ -1618,7 +1618,7 @@ test.describe("Projects", () => {
 
       // A good new step: the live preview shows it as it's typed (Dec 10), then it's saved and the earlier ticks stay
       await stepsBox.fill(`${existing}\n${marker}`);
-      await expect(page.locator("details").filter({ hasText: "Preview: What the Girls See" }).getByText(marker, { exact: true })).toBeVisible();
+      await expect(page.locator("details").filter({ hasText: "Preview: What the Students See" }).getByText(marker, { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Save the Project" }).click();
       await expect(page.getByText("Saved. Everyone in the group can see it now.")).toBeVisible();
 
@@ -1676,52 +1676,52 @@ test.describe("Projects", () => {
   });
 
   /**
-   * Plan and Steps tracking (Dec 12): Test Student A ticks her own project step and plan
-   * item (her ticks only, "Nice work!"), and never sees counts or names; the facilitator sees who's
-   * still working on it, and adds a whole-group event to the checklist on the edit page. Her ticks
+   * Plan and Steps tracking (Dec 12): Test Student A ticks their own project step and plan
+   * item (their ticks only, "Nice work!"), and never sees counts or names; the facilitator sees who's
+   * still working on it, and adds a whole-group event to the checklist on the edit page. Their ticks
    * and the test item are removed at the end. Computer size only (it changes shared demo data).
    */
-  test("a girl ticks her own step and plan item; the facilitator sees progress and edits the checklist", async ({ browser }, testInfo) => {
+  test("a student ticks their own step and plan item; the facilitator sees progress and edits the checklist", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(150_000);
     const reason = skipReason(student) ?? skipReason(facilitator);
     test.skip(reason !== null, reason ?? "");
-    const { data: girl } = await db().from("profiles").select("id").ilike("email", student.email!).single();
+    const { data: studentRow } = await db().from("profiles").select("id").ilike("email", student.email!).single();
     const { data: project } = await db().from("projects").select("id, class_id").eq("title", "Homework Helper App").single();
     // The plan checklist is the career group's (the project is Team Lantern's, Dec 17)
     const { data: career } = await db().from("classes").select("id").eq("name", "Tech Explorers").single();
     const marker = `Checklist test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const staffPage = await (await browser.newContext({ storageState: authFile("instructor") })).newPage();
     try {
-      await db().from("project_step_ticks").delete().eq("girl_id", girl!.id);
-      await db().from("plan_item_ticks").delete().eq("girl_id", girl!.id);
+      await db().from("project_step_ticks").delete().eq("student_id", studentRow!.id);
+      await db().from("plan_item_ticks").delete().eq("student_id", studentRow!.id);
 
-      // Her home page shows her next plan item
-      await girlPage.goto("/student");
-      await expect(girlPage.getByText(/Up next for you/)).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.getByText("Meet the group and choose a problem to solve")).toBeVisible();
+      // Their home page shows their next plan item
+      await studentPage.goto("/student");
+      await expect(studentPage.getByText(/Up next for you/)).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByText("Meet the group and choose a problem to solve")).toBeVisible();
 
-      // Her own step tick
-      await girlPage.goto(`/projects/${project!.id}`);
-      const steps = girlPage.getByRole("region", { name: "Steps" });
+      // Their own step tick
+      await studentPage.goto(`/projects/${project!.id}`);
+      const steps = studentPage.getByRole("region", { name: "Steps" });
       const step = steps.getByRole("checkbox", { name: /Choose the problem to solve/ });
       await expect(step).not.toBeChecked({ timeout: 30_000 });
       await step.check();
       await expect(steps.getByRole("status")).toHaveText(/Nice work!/, { timeout: 30_000 });
-      await expect(girlPage.getByText(/ of \d+ done/)).toHaveCount(0);
+      await expect(studentPage.getByText(/ of \d+ done/)).toHaveCount(0);
 
-      // Her own plan item tick, on the group's Plan tab
-      await girlPage.goto(`/my-programs/${career!.id}?tab=plan`);
-      const item = girlPage.getByRole("checkbox", { name: /Learn the basics of HTML and CSS/ });
+      // Their own plan item tick, on the group's Plan tab
+      await studentPage.goto(`/my-programs/${career!.id}?tab=plan`);
+      const item = studentPage.getByRole("checkbox", { name: /Learn the basics of HTML and CSS/ });
       await expect(item).toBeVisible({ timeout: 30_000 });
       await item.check();
-      await expect(girlPage.getByRole("status").filter({ hasText: "Nice work!" })).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.getByText(/Still working on it/)).toHaveCount(0);
+      await expect(studentPage.getByRole("status").filter({ hasText: "Nice work!" })).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByText(/Still working on it/)).toHaveCount(0);
       // A past whole-group event is completed for everyone, with no checkbox
-      await expect(girlPage.getByText(/Completed Nov 21/)).toBeVisible();
-      await expect(girlPage.getByRole("checkbox", { name: /Workshop/ })).toHaveCount(0);
-      await scan(girlPage, `/my-programs/${career!.id}?tab=plan`);
+      await expect(studentPage.getByText(/Completed Nov 21/)).toBeVisible();
+      await expect(studentPage.getByRole("checkbox", { name: /Workshop/ })).toHaveCount(0);
+      await scan(studentPage, `/my-programs/${career!.id}?tab=plan`);
 
       // The facilitator sees who's still working on it, and edits the checklist
       await staffPage.goto(`/my-programs/${career!.id}?tab=plan`);
@@ -1744,10 +1744,10 @@ test.describe("Projects", () => {
       await expect(added.getByText(/Happens Mar 13/)).toBeVisible({ timeout: 30_000 });
       await expect(staffPage.getByRole("button", { name: `Mark completed for the whole group: ${marker}` })).toBeVisible();
     } finally {
-      await db().from("project_step_ticks").delete().eq("girl_id", girl!.id);
-      await db().from("plan_item_ticks").delete().eq("girl_id", girl!.id);
+      await db().from("project_step_ticks").delete().eq("student_id", studentRow!.id);
+      await db().from("plan_item_ticks").delete().eq("student_id", studentRow!.id);
       await db().from("plan_items").delete().like("title", "Checklist test %");
-      await girlPage.context().close();
+      await studentPage.context().close();
       await staffPage.context().close();
     }
   });
@@ -1757,7 +1757,7 @@ test.describe("Projects", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    test("sees her group's project, its steps and feedback, and can't edit", async ({ page }) => {
+    test("sees their group's project, its steps and feedback, and can't edit", async ({ page }) => {
       await page.goto("/projects");
       await page.getByRole("link", { name: "Homework Helper App" }).click();
       await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/, { timeout: 30_000 });
@@ -1780,7 +1780,7 @@ test.describe("Projects", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("mentor") });
 
-    test("sees only her group's project, who's still working on each step, and gives feedback", async ({ page }) => {
+    test("sees only their group's project, who's still working on each step, and gives feedback", async ({ page }) => {
       await page.goto("/projects");
       await expect(page.getByRole("link", { name: "Homework Helper App" })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("link", { name: "Community Voices Day" })).toHaveCount(0);
@@ -1830,7 +1830,7 @@ test.describe("Project Spaces", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    test("edits the shared notes, gets her draft back, and sees the group's discussion", async ({ page }, testInfo) => {
+    test("edits the shared notes, gets their draft back, and sees the group's discussion", async ({ page }, testInfo) => {
       test.skip(testInfo.project.name === "phone", "Runs at computer size only");
       test.setTimeout(120_000);
       const { data: project } = await db()
@@ -1839,7 +1839,7 @@ test.describe("Project Spaces", () => {
         .eq("title", "Homework Helper App")
         .single();
       const marker = `Notes test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
-      // A link a mentor saved earlier: she can save the notes around it (from the review)
+      // A link a mentor saved earlier: they can save the notes around it (from the review)
       const mentorLink = "Helpful link: https://developer.mozilla.org/en-US/docs/Learn";
       await db().from("projects").update({ notes: mentorLink }).eq("id", project!.id);
       try {
@@ -1869,7 +1869,7 @@ test.describe("Project Spaces", () => {
         const open = await new AxeBuilder({ page }).exclude("nextjs-portal").analyze();
         expect(open.violations.map((v) => v.id)).toEqual([]);
 
-        // An unkind edit: refused, and what she typed stays
+        // An unkind edit: refused, and what they typed stays
         await box.fill(`${marker} you're so stupid`);
         await saveNotes();
         await expect(notesRegion.getByText(/wasn.t saved because part of it may be unkind/)).toBeVisible({ timeout: 30_000 });
@@ -1883,7 +1883,7 @@ test.describe("Project Spaces", () => {
         await expect(notesRegion.getByText("Your unsaved changes were brought back.")).toBeVisible();
         await expect(box).toHaveValue(`${marker} draft idea`);
 
-        // A new link of her own: refused (girls can't add links)
+        // A new link of their own: refused (students can't add links)
         await box.fill(`${mentorLink}\n${marker} see https://example.com`);
         await saveNotes();
         await expect(notesRegion.getByText("Links can't be shared here.")).toBeVisible({ timeout: 30_000 });
@@ -1894,7 +1894,7 @@ test.describe("Project Spaces", () => {
         await expect(notesRegion.getByText("Links can't be shared here.")).toBeVisible({ timeout: 30_000 });
 
         // Saved, keeping the mentor's link (with a period after it now, which is fine): everyone in
-        // the group sees it, with her name
+        // the group sees it, with their name
         await box.fill(`${mentorLink}.\n\n# ${marker}\n- Ask the librarian about quiet hours`);
         await saveNotes();
         await expect(notesRegion.getByText("Saved. Everyone in the group can see it now.")).toBeVisible({ timeout: 30_000 });
@@ -1937,11 +1937,11 @@ test.describe("Project Spaces", () => {
 });
 
 /**
- * Group chats (part 1): a girl sends a message in her group's chat, her
+ * Group chats (part 1): a student sends a message in their group's chat, their
  * group's mentor sees it, a phone number is stopped, and parents have no group chats. Every
- * role sees "Contact the Program Office". She adds an emoji with the Emojis
- * button, the mentor reacts with a heart and sees only her own reaction, with no count (Dec 12),
- * and the girl, who wrote the message, sees the count and who reacted. Test messages (and their
+ * role sees "Contact the Program Office". They add an emoji with the Emojis
+ * button, the mentor reacts with a heart and sees only their own reaction, with no count (Dec 12),
+ * and the student, who wrote the message, sees the count and who reacted. Test messages (and their
  * reactions) are removed at the end.
  */
 test.describe("Group chat", () => {
@@ -1953,7 +1953,7 @@ test.describe("Group chat", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("a girl sends a message; her group's mentor sees it; phone numbers are stopped", async ({ browser }, testInfo) => {
+  test("a student sends a message; their group's mentor sees it; phone numbers are stopped", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(student) ?? skipReason(mentor);
@@ -1961,24 +1961,24 @@ test.describe("Group chat", () => {
 
     // Letters only: a long number would look like a phone number to the automatic check
     const text = `Group chat test ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const mentorPage = await (await browser.newContext({ storageState: authFile("mentor") })).newPage();
     try {
-      await scan(girlPage, "/messages");
-      await expect(girlPage.getByRole("region", { name: "Contact the Program Office" })).toContainText("programs@example.org");
-      await girlPage.getByRole("region", { name: "Group Chats" }).getByRole("link", { name: "Tech Explorers" }).click();
-      await expect(girlPage).toHaveURL(/\/messages\/group\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-      const chatUrl = new URL(girlPage.url()).pathname;
-      await scan(girlPage, chatUrl);
+      await scan(studentPage, "/messages");
+      await expect(studentPage.getByRole("region", { name: "Contact the Program Office" })).toContainText("programs@example.org");
+      await studentPage.getByRole("region", { name: "Group Chats" }).getByRole("link", { name: "Tech Explorers" }).click();
+      await expect(studentPage).toHaveURL(/\/messages\/group\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+      const chatUrl = new URL(studentPage.url()).pathname;
+      await scan(studentPage, chatUrl);
 
-      const form = girlPage.getByRole("form", { name: "Send a message to Tech Explorers" });
+      const form = studentPage.getByRole("form", { name: "Send a message to Tech Explorers" });
       await form.getByLabel("Message").fill(text);
-      // The Emojis button adds one where she's typing
+      // The Emojis button adds one where they're typing
       await form.getByRole("button", { name: "Emojis" }).click();
       await form.getByRole("button", { name: "Add Party popper" }).click();
       await expect(form.getByLabel("Message")).toHaveValue(`${text}🎉`);
       await form.getByRole("button", { name: "Send" }).click();
-      await expect(girlPage.getByRole("listitem").filter({ hasText: `${text}🎉` })).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByRole("listitem").filter({ hasText: `${text}🎉` })).toBeVisible({ timeout: 30_000 });
 
       // A phone number is stopped, and the text stays in the box
       await form.getByLabel("Message").fill("Text me at 555 555 0100");
@@ -1992,20 +1992,20 @@ test.describe("Group chat", () => {
       await expect(message).toBeVisible({ timeout: 30_000 });
       await expect(message.getByRole("button", { name: /Report/ })).toBeVisible();
 
-      // The mentor reacts with a heart; the girl sees it and who reacted
+      // The mentor reacts with a heart; the student sees it and who reacted
       await message.getByRole("button", { name: "React" }).click();
       await message.getByRole("group", { name: "Choose a reaction" }).getByRole("button", { name: "Heart" }).click();
       await expect(message.getByRole("button", { name: "Heart, you reacted" })).toBeVisible({ timeout: 30_000 });
       await expect(message.getByText("Who reacted")).toHaveCount(0); // only the writer sees who
-      await girlPage.reload();
-      const mine = girlPage.getByRole("listitem").filter({ hasText: text });
+      await studentPage.reload();
+      const mine = studentPage.getByRole("listitem").filter({ hasText: text });
       await expect(mine.getByRole("button", { name: "Heart, 1" })).toBeVisible({ timeout: 30_000 });
       await mine.getByText("Who reacted").click();
       await expect(mine.getByText(/Riley Mentor/)).toBeVisible();
-      await scan(girlPage, chatUrl);
+      await scan(studentPage, chatUrl);
     } finally {
       await db().from("chat_messages").delete().like("body", "Group chat test %");
-      await girlPage.context().close();
+      await studentPage.context().close();
       await mentorPage.context().close();
     }
   });
@@ -2017,13 +2017,13 @@ test.describe("Group chat", () => {
     test.skip(reason !== null, reason ?? "");
 
     const text = `Group chat test live ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const mentorPage = await (await browser.newContext({ storageState: authFile("mentor") })).newPage();
     try {
-      await girlPage.goto("/messages");
-      await girlPage.getByRole("region", { name: "Group Chats" }).getByRole("link", { name: "Tech Explorers" }).click();
-      await expect(girlPage).toHaveURL(/\/messages\/group\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-      const chatUrl = new URL(girlPage.url()).pathname;
+      await studentPage.goto("/messages");
+      await studentPage.getByRole("region", { name: "Group Chats" }).getByRole("link", { name: "Tech Explorers" }).click();
+      await expect(studentPage).toHaveURL(/\/messages\/group\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+      const chatUrl = new URL(studentPage.url()).pathname;
       const groupId = chatUrl.split("/").pop()!;
       // The mentor already has the chat open, and doesn't reload it
       await mentorPage.goto(chatUrl);
@@ -2032,8 +2032,8 @@ test.describe("Group chat", () => {
       expect(await mentorPage.content()).not.toContain(`live-${groupId}`);
       await mentorPage.waitForTimeout(2_000); // the live connection opens
 
-      // She sends a message: it appears on the mentor's open page, and screen readers hear it
-      const form = girlPage.getByRole("form", { name: "Send a message to Tech Explorers" });
+      // They send a message: it appears on the mentor's open page, and screen readers hear it
+      const form = studentPage.getByRole("form", { name: "Send a message to Tech Explorers" });
       await form.getByLabel("Message").fill(text);
       await form.getByRole("button", { name: "Send" }).click();
       const message = mentorPage.getByRole("listitem").filter({ hasText: text });
@@ -2043,14 +2043,14 @@ test.describe("Group chat", () => {
       // What the mentor is typing stays while the page updates
       const mentorBox = mentorPage.getByRole("form", { name: "Send a message to Tech Explorers" }).getByLabel("Message");
       await mentorBox.fill("Still typing");
-      // The mentor reacts: the heart appears on her open page without a refresh
+      // The mentor reacts: the heart appears on their open page without a refresh
       await message.getByRole("button", { name: "React" }).click();
       await message.getByRole("group", { name: "Choose a reaction" }).getByRole("button", { name: "Heart" }).click();
-      await expect(girlPage.getByRole("listitem").filter({ hasText: text }).getByRole("button", { name: "Heart, 1" })).toBeVisible({ timeout: 20_000 });
+      await expect(studentPage.getByRole("listitem").filter({ hasText: text }).getByRole("button", { name: "Heart, 1" })).toBeVisible({ timeout: 20_000 });
       await expect(mentorBox).toHaveValue("Still typing");
     } finally {
       await db().from("chat_messages").delete().like("body", "Group chat test %");
-      await girlPage.context().close();
+      await studentPage.context().close();
       await mentorPage.context().close();
     }
   });
@@ -2068,7 +2068,7 @@ test.describe("Group chat", () => {
     test.skip(reason !== null, reason ?? "");
 
     const title = `Parent message test ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
-    const { data: girl } = await db().from("profiles").select("id").ilike("email", student.email!).single();
+    const { data: studentRow } = await db().from("profiles").select("id").ilike("email", student.email!).single();
     const staffPage = await (await browser.newContext({ storageState: authFile("instructor") })).newPage();
     const parentPage = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
     try {
@@ -2076,7 +2076,7 @@ test.describe("Group chat", () => {
       await staffPage.getByRole("link", { name: /^Message Parents/ }).click();
       await expect(staffPage).toHaveURL(/\/messages\/parents$/, { timeout: 30_000 });
       await expect(staffPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
-      await staffPage.getByLabel("To", { exact: true }).selectOption(`family:${girl!.id}`);
+      await staffPage.getByLabel("To", { exact: true }).selectOption(`family:${studentRow!.id}`);
       await staffPage.getByLabel("Title", { exact: true }).fill(title);
       await staffPage.getByLabel("Message", { exact: true }).fill("Remember to bring your computers on Saturday.");
       await staffPage.getByLabel("Also email it to parents who get emails").uncheck();
@@ -2087,7 +2087,7 @@ test.describe("Group chat", () => {
       await expect(staffPage).toHaveURL(/\/messages\/parents\/sent$/, { timeout: 30_000 });
       await expect(staffPage.locator("article").filter({ hasText: title }).getByText("Seen by 0 of 1")).toBeVisible({ timeout: 30_000 });
 
-      // Alex is told on her home page and by the number on Messages (Nov 28), then reads it
+      // Alex is told on their home page and by the number on Messages (Nov 28), then reads it
       await parentPage.goto("/parent");
       // Dec 10 (option A): the white From the Bright Path Team card shows how many are new and the newest one
       const team = parentPage.getByRole("region", { name: "From the Bright Path Team" });
@@ -2099,7 +2099,7 @@ test.describe("Group chat", () => {
       await expect(notice.getByText("New", { exact: true })).toBeVisible();
       await expect(notice.getByRole("link", { name: "programs@example.org" })).toBeVisible();
 
-      // Dec 10: she gives it a thumbs up; only staff see who reacted
+      // Dec 10: they give it a thumbs up; only staff see who reacted
       const thumbs = notice.getByRole("button", { name: "Thumbs up" });
       await thumbs.click();
       await expect(thumbs).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
@@ -2125,10 +2125,10 @@ test.describe("Group chat", () => {
     const page = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
     try {
       await page.goto("/messages");
-      // Only the Program Office: no group chat section or girls' wording (Nov 28)
+      // Only the Program Office: no group chat section or students' wording (Nov 28)
       await expect(page.getByText("Messages from the Bright Path team, and how to reach the Program Office.")).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("heading", { name: "Group Chats" })).toHaveCount(0);
-      await expect(page.getByText(/one-on-one messages with other girls/)).toHaveCount(0);
+      await expect(page.getByText(/one-on-one messages with other students/)).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Email programs@example.org" })).toHaveAttribute(
         "href",
         "mailto:programs@example.org",
@@ -2140,7 +2140,7 @@ test.describe("Group chat", () => {
 });
 
 /**
- * One-on-one messages (part 2): off until a girl turns them on, and only with girls
+ * One-on-one messages (part 2): off until a student turns them on, and only with students
  * who have them on too. Test Student A turns them on in the app; Test Student B (who has no
  * login) is turned on in the database. A starts a conversation and sends a message; a mentor
  * can't open it; when B turns them off, the conversation closes. Everything is put back at the end.
@@ -2153,60 +2153,60 @@ test.describe("One-on-one messages", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("both girls turn them on; one starts a conversation; turning off closes it", async ({ browser }, testInfo) => {
+  test("both students turn them on; one starts a conversation; turning off closes it", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(student) ?? skipReason(mentor);
     test.skip(reason !== null, reason ?? "");
 
-    const { data: girls } = await db()
+    const { data: students } = await db()
       .from("profiles")
       .select("id, first_name, last_name, nickname, email, direct_messages_on")
       .or("email.ilike.delivered+studenta@messagebird.dev,email.ilike.delivered+studentb@messagebird.dev");
-    const a = girls!.find((g) => (g.email as string).toLowerCase() === "delivered+studenta@messagebird.dev")!;
-    const b = girls!.find((g) => (g.email as string).toLowerCase() === "delivered+studentb@messagebird.dev")!;
+    const a = students!.find((g) => (g.email as string).toLowerCase() === "delivered+studenta@messagebird.dev")!;
+    const b = students!.find((g) => (g.email as string).toLowerCase() === "delivered+studentb@messagebird.dev")!;
     const bName = `${(b.nickname as string | null)?.trim() || b.first_name} ${b.last_name as string}`; // full names (Dec 11)
     const text = `One-on-one test ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
 
     await db().from("profiles").update({ direct_messages_on: false }).eq("id", a.id);
     await db().from("profiles").update({ direct_messages_on: true }).eq("id", b.id);
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const mentorPage = await (await browser.newContext({ storageState: authFile("mentor") })).newPage();
     try {
-      await girlPage.goto("/messages");
-      const section = girlPage.getByRole("region", { name: "One-on-One Messages" });
+      await studentPage.goto("/messages");
+      const section = studentPage.getByRole("region", { name: "One-on-One Messages" });
       await expect(section.getByText(/One-on-one messages are off/)).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
+      await expect(studentPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
       await section.getByRole("button", { name: "Turn on one-on-one messages" }).click();
       await expect(section.getByText(/One-on-one messages are on/)).toBeVisible({ timeout: 30_000 });
 
       await section.getByRole("button", { name: `Message ${bName}` }).click();
-      await expect(girlPage).toHaveURL(/\/messages\/direct\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-      const chatUrl = new URL(girlPage.url()).pathname;
-      await scan(girlPage, chatUrl);
-      const form = girlPage.getByRole("form", { name: `Send a message to ${bName}` });
+      await expect(studentPage).toHaveURL(/\/messages\/direct\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+      const chatUrl = new URL(studentPage.url()).pathname;
+      await scan(studentPage, chatUrl);
+      const form = studentPage.getByRole("form", { name: `Send a message to ${bName}` });
       await form.getByLabel("Message").fill(text);
       await form.getByRole("button", { name: "Send" }).click();
-      await expect(girlPage.getByRole("listitem").filter({ hasText: text })).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByRole("listitem").filter({ hasText: text })).toBeVisible({ timeout: 30_000 });
 
-      // A mentor can't open the girls' conversation: she's sent to her own home page
+      // A mentor can't open the students' conversation: they're sent to their own home page
       await mentorPage.goto(chatUrl);
       await expect(mentorPage).toHaveURL(/\/mentor$/, { timeout: 30_000 });
       await expect(mentorPage.getByText(text)).toHaveCount(0);
 
       // B turns one-on-one messages off: the conversation closes, and earlier messages stay
       await db().from("profiles").update({ direct_messages_on: false }).eq("id", b.id);
-      await girlPage.goto(chatUrl);
-      await expect(girlPage.getByText(/This conversation is closed for now/)).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.getByRole("listitem").filter({ hasText: text })).toBeVisible();
-      await expect(girlPage.getByRole("form", { name: `Send a message to ${bName}` })).toHaveCount(0);
+      await studentPage.goto(chatUrl);
+      await expect(studentPage.getByText(/This conversation is closed for now/)).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByRole("listitem").filter({ hasText: text })).toBeVisible();
+      await expect(studentPage.getByRole("form", { name: `Send a message to ${bName}` })).toHaveCount(0);
     } finally {
       await db().from("chat_messages").delete().like("body", "One-on-one test %");
       const pair = [a.id as string, b.id as string].sort();
-      await db().from("direct_conversations").delete().eq("girl_a", pair[0]).eq("girl_b", pair[1]);
+      await db().from("direct_conversations").delete().eq("student_a", pair[0]).eq("student_b", pair[1]);
       await db().from("profiles").update({ direct_messages_on: a.direct_messages_on }).eq("id", a.id);
       await db().from("profiles").update({ direct_messages_on: b.direct_messages_on }).eq("id", b.id);
-      await girlPage.context().close();
+      await studentPage.context().close();
       await mentorPage.context().close();
     }
   });
@@ -2214,7 +2214,7 @@ test.describe("One-on-one messages", () => {
 
 /**
  * Day details: an admin sets a day's "good to know" note once on the Schedule, and
- * every group's session that day shows it, here to a girl. Uses its own sessions on a day that
+ * every group's session that day shows it, here to a student. Uses its own sessions on a day that
  * has no details yet (never a real Bright Path Saturday), removed again at the end.
  */
 test.describe("Day details", () => {
@@ -2225,7 +2225,7 @@ test.describe("Day details", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("an admin saves a day's details; a girl sees them on her session", async ({ browser }, testInfo) => {
+  test("an admin saves a day's details; a student sees them on their session", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(admin) ?? skipReason(student);
@@ -2249,7 +2249,7 @@ test.describe("Day details", () => {
       .select("id");
 
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     try {
       await scan(adminPage, "/schedule");
       await adminPage.getByText(/^Edit the details/).click();
@@ -2264,30 +2264,30 @@ test.describe("Day details", () => {
       await form.getByRole("button", { name: /^Save details/ }).click();
       await expect(form.getByText("Saved for every group.")).toBeVisible({ timeout: 30_000 });
 
-      await girlPage.goto("/schedule");
-      const card = girlPage.getByRole("article").filter({ hasText: note });
+      await studentPage.goto("/schedule");
+      const card = studentPage.getByRole("article").filter({ hasText: note });
       await expect(card.first()).toBeVisible({ timeout: 30_000 });
       await expect(card.first()).toContainText("Skill of the day: Teamwork");
       await expect(card.first()).toContainText("Build the Prototype");
 
-      // The huddle shows to the admin under Huddles (girls who aren't peer leaders don't see it)
+      // The huddle shows to the admin under Huddles (students who aren't peer leaders don't see it)
       await adminPage.reload();
       const huddleText = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(huddle);
       const ours = adminPage.getByRole("region", { name: "Huddles" }).getByRole("listitem").filter({ hasText: "Build the Prototype" });
       await expect(ours.first()).toContainText(huddleText, { timeout: 30_000 });
-      // (only while she isn't a peer leader: the Peer groups test makes her one for a moment)
-      const { data: her } = await db().from("profiles").select("is_peer_leader").ilike("email", exactEmail(student.email!)).single();
-      if (!her?.is_peer_leader) {
-        await girlPage.reload();
-        await expect(girlPage.getByRole("heading", { name: "Schedule", level: 1 })).toBeVisible({ timeout: 30_000 });
-        await expect(girlPage.getByRole("heading", { name: "Huddles" })).toHaveCount(0);
+      // (only while they aren't a peer leader: the Peer groups test makes their one for a moment)
+      const { data: leaderRow } = await db().from("profiles").select("is_peer_leader").ilike("email", exactEmail(student.email!)).single();
+      if (!leaderRow?.is_peer_leader) {
+        await studentPage.reload();
+        await expect(studentPage.getByRole("heading", { name: "Schedule", level: 1 })).toBeVisible({ timeout: 30_000 });
+        await expect(studentPage.getByRole("heading", { name: "Huddles" })).toHaveCount(0);
       }
     } finally {
       if (added?.length) await db().from("sessions").delete().in("id", added.map((a) => a.id as string));
       const { error } = await db().from("program_days").delete().eq("day", day);
       expect(error).toBeNull();
       await adminPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
     }
   });
 });
@@ -2332,7 +2332,7 @@ test.describe("Schedule", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    test("sees her group's sessions, linked to the group, and can add them to her calendar", async ({ page }) => {
+    test("sees their group's sessions, linked to the group, and can add them to their calendar", async ({ page }) => {
       await page.goto("/schedule");
       const comingUp = page.getByRole("region", { name: "Coming Up" });
       const first = comingUp.getByRole("article").first();
@@ -2351,7 +2351,7 @@ test.describe("Schedule", () => {
         await expect(dots.nth(doneCount)).toHaveAttribute("aria-current", "step");
       }
 
-      // The "add all" file: a calendar with her upcoming sessions
+      // The "add all" file: a calendar with their upcoming sessions
       const all = await page.request.get("/schedule/calendar");
       expect(all.ok()).toBe(true);
       expect(all.headers()["content-type"]).toContain("text/calendar");
@@ -2366,7 +2366,7 @@ test.describe("Schedule", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("mentor") });
 
-    test("sees only her group's sessions, and can't download another group's", async ({ page }) => {
+    test("sees only their group's sessions, and can't download another group's", async ({ page }) => {
       await page.goto("/schedule");
       const comingUp = page.getByRole("region", { name: "Coming Up" });
       await expect(comingUp.getByRole("article").first()).toBeVisible({ timeout: 30_000 });
@@ -2391,25 +2391,25 @@ test.describe("Schedule", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("instructor") });
 
-    test("lands on her own home page, with her next sessions and groups", async ({ page }) => {
+    test("lands on their own home page, with their next sessions and groups", async ({ page }) => {
       await page.goto("/");
       await expect(page).toHaveURL(/\/facilitator$/, { timeout: 30_000 });
       await expect(page.getByRole("heading", { level: 1, name: /^Hi, / })).toBeVisible();
-      // Her next session (uniform home pages, Dec 8: the girl home's Next Session card)
+      // Their next session (uniform home pages, Dec 8: the student home's Next Session card)
       const next = page.getByRole("region", { name: /Next (Session|Bright Path)$/ });
       await expect(next.getByRole("link", { name: "See the full schedule" })).toHaveAttribute("href", "/schedule", { timeout: 30_000 });
       await expect(page.getByRole("region", { name: "My Groups" }).getByRole("link", { name: "Tech Explorers" })).toBeVisible();
     });
   });
 
-  test.describe("as a student, on her home page", () => {
+  test.describe("as a student, on their home page", () => {
     const reason = skipReason(student);
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    // Girl Home C: community first. Her next session with its date tile,
-    // her badges, and what's new in her group with an Open Group Chat button.
-    test("sees her next session, her badges and her group", async ({ page }) => {
+    // Student Home C: community first. Their next session with its date tile,
+    // their badges, and what's new in their group with an Open Group Chat button.
+    test("sees their next session, their badges and their group", async ({ page }) => {
       await scan(page, "/student");
       const next = page.getByRole("region", { name: /^Next (Session|Bright Path)$/ });
       await expect(next.getByRole("time")).toBeVisible({ timeout: 30_000 });
@@ -2444,7 +2444,7 @@ test.describe("Schedule", () => {
       await expect(page.getByRole("region", { name: "Messages From Staff" }).getByRole("link", { name: "Open Messages" })).toHaveAttribute("href", "/messages");
     });
 
-    test("sees her child's next session, without links to pages parents can't open", async ({ page }) => {
+    test("sees their child's next session, without links to pages parents can't open", async ({ page }) => {
       await page.goto("/parent");
       const next = page.getByRole("region", { name: /Next (Session|Bright Path)$/ });
       await expect(next).toBeVisible({ timeout: 30_000 });
@@ -2553,8 +2553,8 @@ test.describe("Managing sessions on the Schedule", () => {
 });
 
 /**
- * Profile tags: an admin ticks "Peer Leader" for a girl on the People page, and a
- * groupmate sees the tag, in words, on her profile and on their group page. Uses a groupmate of
+ * Profile tags: an admin ticks "Peer Leader" for a student on the People page, and a
+ * groupmate sees the tag, in words, on their profile and on their group page. Uses a groupmate of
  * the demo student (not the shared student login itself) and unticks it again at the end.
  */
 test.describe("Profile tags", () => {
@@ -2566,7 +2566,7 @@ test.describe("Profile tags", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("an admin makes a girl a peer leader; her groupmate sees the tag", async ({ browser }, testInfo) => {
+  test("an admin makes a student a peer leader; their groupmate sees the tag", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     for (const who of [admin, student]) {
@@ -2574,7 +2574,7 @@ test.describe("Profile tags", () => {
       test.skip(reason !== null, reason ?? "");
     }
 
-    // A girl in the same group as the demo student
+    // A student in the same group as the demo student
     const { data: me } = await db().from("profiles").select("id").ilike("email", student.email!).single();
     const { data: mine } = await db().from("enrollments").select("class_id").eq("student_id", me!.id).limit(1).single();
     const { data: mates } = await db()
@@ -2590,7 +2590,7 @@ test.describe("Profile tags", () => {
     const mateName = `${mate.first_name} ${mate.last_name}`.trim();
 
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     try {
       await adminPage.goto("/admin/people");
       const form = await personForm(adminPage, mateName);
@@ -2598,29 +2598,29 @@ test.describe("Profile tags", () => {
       await form.getByRole("button", { name: /^Save/ }).click();
       await expect(form.getByText("Saved.")).toBeVisible({ timeout: 30_000 });
 
-      // Her profile says "Peer Leader" in place of "Student" (scanned)
-      await scan(girlPage, `/people/${mate.id}`);
-      await expect(girlPage.getByText("Peer Leader", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+      // Their profile says "Peer Leader" in place of "Student" (scanned)
+      await scan(studentPage, `/people/${mate.id}`);
+      await expect(studentPage.getByText("Peer Leader", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
 
-      // And so does her card on their group page
-      // (her own card: the innermost box holding the link to her profile)
-      await girlPage.goto(`/my-programs/${mine!.class_id}?tab=people`);
-      const card = girlPage.locator("div", { has: girlPage.locator(`a[href="/people/${mate.id}"]`) }).last();
+      // And so does their card on their group page
+      // (their own card: the innermost box holding the link to their profile)
+      await studentPage.goto(`/my-programs/${mine!.class_id}?tab=people`);
+      const card = studentPage.locator("div", { has: studentPage.locator(`a[href="/people/${mate.id}"]`) }).last();
       await expect(card.getByText("Peer Leader", { exact: true })).toBeVisible({ timeout: 30_000 });
     } finally {
       await db().from("profiles").update({ is_peer_leader: mate.is_peer_leader }).eq("id", mate.id);
       await adminPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
     }
   });
 });
 
 /**
  * Mentor clearance (two steps): a mentor
- * has no contact with girls until an admin ticks both clearance steps on the admin People page.
- * Unticking only the training certificate is enough to hide the girls. Uses Casey Mentor (the college
+ * has no contact with students until an admin ticks both clearance steps on the admin People page.
+ * Unticking only the training certificate is enough to hide the students. Uses Casey Mentor (the college
  * mentor of Leadership Circle), so the shared Riley Mentor login other tests use is never
- * changed. If Casey has no login, the test gives her a demo login and removes it at the end.
+ * changed. If Casey has no login, the test gives them a demo login and removes it at the end.
  */
 test.describe("Mentor training", () => {
   const admin = ACCOUNTS.find((a) => a.role === "admin")!;
@@ -2630,7 +2630,7 @@ test.describe("Mentor training", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("an admin unticks one clearance step; the mentor then sees no girls anywhere", async ({ browser }, testInfo) => {
+  test("an admin unticks one clearance step; the mentor then sees no students anywhere", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(admin);
@@ -2655,7 +2655,7 @@ test.describe("Mentor training", () => {
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
     const mentorPage = await (await browser.newContext()).newPage();
     try {
-      // The admin unticks Casey's training certificate on the People page (scanned); her
+      // The admin unticks Casey's training certificate on the People page (scanned); their
       // affidavit stays ticked, so one missing step is enough
       await scan(adminPage, "/admin/people");
       await expect(adminPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
@@ -2664,10 +2664,10 @@ test.describe("Mentor training", () => {
       await expect(form.getByRole("checkbox", { name: "Affidavit signed" })).toBeChecked();
       await form.getByRole("checkbox", { name: "Training certificate received" }).uncheck();
       await form.getByRole("button", { name: /^Save/ }).click();
-      await expect(form.getByText(/Until both clearance steps are ticked, this mentor sees no girls/)).toBeVisible({ timeout: 30_000 });
+      await expect(form.getByText(/Until both clearance steps are ticked, this mentor sees no students/)).toBeVisible({ timeout: 30_000 });
 
-      // Casey logs in with a one-time link: her home page, groups, Community and schedule show
-      // the clearance notice instead of girls, and her home lists the step still missing
+      // Casey logs in with a one-time link: their home page, groups, Community and schedule show
+      // the clearance notice instead of students, and their home lists the step still missing
       await agreeToRulesFirst(email);
       await mentorPage.goto("/login");
       const { data: link } = await db().auth.admin.generateLink({ type: "magiclink", email });
@@ -2683,7 +2683,7 @@ test.describe("Mentor training", () => {
       await expect(steps.getByRole("listitem").filter({ hasText: "Training certificate received" })).toContainText("Not yet");
       await expect(steps.getByRole("listitem").filter({ hasText: "Affidavit signed" })).toContainText("Done");
 
-      // Ticked again: she sees her group
+      // Ticked again: they see their group
       await adminPage.reload();
       const again = await personForm(adminPage, caseyName);
       await again.getByRole("checkbox", { name: "Training certificate received" }).check();
@@ -2786,8 +2786,8 @@ test.describe("Message Log", () => {
 /**
  * Suspensions (part 2), with Test Student B, so the shared Test Student A login used
  * by other tests running at the same time is never suspended. If B has no login, the test
- * gives her a demo login (like Admin, Demo logins) and removes it again at the end.
- * A held comment by B shows her history on Review. The admin suspends B for 1 day; B sees the
+ * gives them a demo login (like Admin, Demo logins) and removes it again at the end.
+ * A held comment by B shows their history on Review. The admin suspends B for 1 day; B sees the
  * pause notice (scanned) and has no comment box. The admin lifts it; B can comment again. The
  * audit log shows the suspension. (There's no separate warning: decided Nov 19.)
  */
@@ -2811,7 +2811,7 @@ test.describe("Suspensions", () => {
     const started = new Date().toISOString();
     const text = `Standing test ${Math.random().toString(36).replace(/[^a-z]/g, "").slice(0, 8)}`;
 
-    // Give B a demo login if she has none (removed again at the end)
+    // Give B a demo login if they have none (removed again at the end)
     let createdUserId: string | null = null;
     if (!b!.user_id) {
       const { data: created, error } = await db().auth.admin.createUser({ email, email_confirm: true });
@@ -2838,7 +2838,7 @@ test.describe("Suspensions", () => {
       reason: "other",
       note: text,
     });
-    // A star B gave the Welcome post earlier: while suspended she can take it back (later list)
+    // A star B gave the Welcome post earlier: while suspended they can take it back (later list)
     const { data: hadStar } = await db().from("reactions").select("kind").eq("post_id", welcome!.id).eq("profile_id", bId).eq("kind", "star");
     await db().from("reactions").upsert({ post_id: welcome!.id, profile_id: bId, kind: "star" }, { onConflict: "post_id,profile_id,kind" });
 
@@ -2870,14 +2870,14 @@ test.describe("Suspensions", () => {
       await expect(bPage.getByText(/Welcome to Community!/).first()).toBeVisible();
       await expect(bPage.getByLabel("Write a comment")).toHaveCount(0);
 
-      // Her group's shared notes: she can read them but not edit them while suspended
+      // Their group's shared notes: they can read them but not edit them while suspended
       const { data: spot } = await db().from("projects").select("id").eq("title", "Homework Helper App").single();
       await bPage.goto(`/projects/${spot!.id}?tab=notes`);
       await expect(bPage.getByRole("region", { name: "Our Notes" })).toBeVisible({ timeout: 30_000 });
       await expect(bPage.getByText("Edit the notes")).toHaveCount(0);
       await bPage.goto("/community");
 
-      // She can take back the star she gave earlier, but not add a new reaction
+      // They can take back the star they gave earlier, but not add a new reaction
       const welcomePost = bPage.getByRole("article").filter({ hasText: /Welcome to Community!/ }).first();
       await expect(welcomePost.getByRole("button", { name: "Heart" })).toHaveCount(0);
       const star = welcomePost.getByRole("button", { name: "Star" });
@@ -2926,8 +2926,8 @@ test.describe("Suspensions", () => {
 
 /**
  * Block, as part of Report. Test Student A reports a post by Test
- * Student B (who has no login, so her post is added straight to the database) and also blocks
- * her: B's post disappears, the admin sees the block with the report on Review, and Unblock
+ * Student B (who has no login, so their post is added straight to the database) and also blocks
+ * them: B's post disappears, the admin sees the block with the report on Review, and Unblock
  * brings the post back. The block option is only offered for students' posts. A block works
  * both ways: when B blocks A, A no longer sees B's posts.
  */
@@ -2947,7 +2947,7 @@ test.describe("Block, as part of Report", () => {
     return { id: data!.id as string, name: `${first} ${data!.last_name as string}` };
   }
 
-  test("a student reports and blocks another student, then unblocks her", async ({ browser }, testInfo) => {
+  test("a student reports and blocks another student, then unblocks them", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     for (const a of [student, admin]) {
       const reason = skipReason(a);
@@ -2978,7 +2978,7 @@ test.describe("Block, as part of Report", () => {
       await expect(welcome.getByRole("checkbox")).toHaveCount(0);
       await welcome.getByRole("button", { name: "Cancel" }).click();
 
-      // Student B's post: report it and also block her
+      // Student B's post: report it and also block them
       const post = page.locator("article").filter({ hasText: text });
       await post.getByRole("button", { name: "Report this post" }).click();
       await post.getByRole("radio", { name: "Something else" }).check();
@@ -3000,7 +3000,7 @@ test.describe("Block, as part of Report", () => {
       await expect(card).toContainText("also blocked the writer");
       await expect(card).toContainText("no longer see each other");
 
-      // On her Blocked list (which passes the axe scan); unblock, and the post is back
+      // On their Blocked list (which passes the axe scan); unblock, and the post is back
       await scan(page, "/blocked");
       await page.getByRole("button", { name: `Unblock ${bName}` }).click();
       await expect(page.getByRole("status").filter({ hasText: "Unblocked." })).toBeVisible({ timeout: 30_000 });
@@ -3030,8 +3030,8 @@ test.describe("Block, as part of Report", () => {
 });
 
 /**
- * Profiles: a student opens her mentor's profile from her home page,
- * a mentor opens her student's profile, both pass the axe scan, the student's last name shows
+ * Profiles: a student opens their mentor's profile from their home page,
+ * a mentor opens their student's profile, both pass the axe scan, the student's last name shows
  * only as an initial to the mentor, and nobody can open a profile they aren't connected to.
  * The safety filter stops contact details in a bio.
  */
@@ -3040,11 +3040,11 @@ test.describe("Profiles", () => {
   const mentor = ACCOUNTS.find((a) => a.role === "mentor")!;
 
   /**
-   * LinkedIn links: Riley Mentor adds hers on My Profile (a page that isn't
-   * LinkedIn is refused), and Test Student A sees it on Riley's profile. A girl's own link needs
+   * LinkedIn links: Riley Mentor adds theirs on My Profile (a page that isn't
+   * LinkedIn is refused), and Test Student A sees it on Riley's profile. A student's own link needs
    * "I'm 16 or older" ticked (Dec 14). Both links are removed at the end. Computer size only.
    */
-  test("a mentor adds her LinkedIn link, and a girl sees it on her profile", async ({ browser }, testInfo) => {
+  test("a mentor adds their LinkedIn link, and a student sees it on their profile", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     const reason = skipReason(mentor) ?? skipReason(student);
@@ -3054,7 +3054,7 @@ test.describe("Profiles", () => {
     });
     const { data: riley } = await db.from("profiles").select("id").ilike("email", mentor.email!).single();
     const mentorPage = await (await browser.newContext({ storageState: authFile("mentor") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     try {
       await mentorPage.goto("/profile");
       const box = mentorPage.getByLabel("LinkedIn profile");
@@ -3067,26 +3067,26 @@ test.describe("Profiles", () => {
       await mentorPage.getByRole("button", { name: /^Save/ }).click();
       await expect(mentorPage.getByText("Saved! Your profile is up to date.")).toBeVisible({ timeout: 30_000 });
 
-      await girlPage.goto(`/people/${riley!.id}`);
-      await expect(girlPage.getByRole("link", { name: /LinkedIn profile/ })).toHaveAttribute(
+      await studentPage.goto(`/people/${riley!.id}`);
+      await expect(studentPage.getByRole("link", { name: /LinkedIn profile/ })).toHaveAttribute(
         "href",
         "https://www.linkedin.com/in/riley-mentor-demo",
         { timeout: 30_000 },
       );
-      await scan(girlPage, `/people/${riley!.id}`);
-      // Dec 14: a girl can add hers too, but only after ticking "I'm 16 or older"
-      await girlPage.goto("/profile");
-      const hers = girlPage.getByLabel("LinkedIn profile");
-      await expect(hers).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
-      await hers.fill("linkedin.com/in/ana-demo-test");
-      await girlPage.getByRole("button", { name: /^Save/ }).click();
-      await expect(girlPage.getByText(/Please tick .I.m 16 or older. to show your LinkedIn link/)).toBeVisible({ timeout: 30_000 });
-      // Ticked: saved, and her mentor sees it on her profile
-      await girlPage.getByLabel("LinkedIn profile").fill("linkedin.com/in/ana-demo-test");
-      await girlPage.getByLabel(/I.m 16 or older/).check();
-      await girlPage.getByRole("button", { name: /^Save/ }).click();
-      await expect(girlPage.getByText("Saved! Your profile is up to date.")).toBeVisible({ timeout: 30_000 });
+      await scan(studentPage, `/people/${riley!.id}`);
+      // Dec 14: a student can add theirs too, but only after ticking "I'm 16 or older"
+      await studentPage.goto("/profile");
+      const linkedInField = studentPage.getByLabel("LinkedIn profile");
+      await expect(linkedInField).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
+      await linkedInField.fill("linkedin.com/in/ana-demo-test");
+      await studentPage.getByRole("button", { name: /^Save/ }).click();
+      await expect(studentPage.getByText(/Please tick .I.m 16 or older. to show your LinkedIn link/)).toBeVisible({ timeout: 30_000 });
+      // Ticked: saved, and their mentor sees it on their profile
+      await studentPage.getByLabel("LinkedIn profile").fill("linkedin.com/in/ana-demo-test");
+      await studentPage.getByLabel(/I.m 16 or older/).check();
+      await studentPage.getByRole("button", { name: /^Save/ }).click();
+      await expect(studentPage.getByText("Saved! Your profile is up to date.")).toBeVisible({ timeout: 30_000 });
       const { data: ana } = await db.from("profiles").select("id").ilike("email", exactEmail(student.email!)).single();
       await mentorPage.goto(`/people/${ana!.id}`);
       await expect(mentorPage.getByRole("link", { name: /LinkedIn profile/ })).toHaveAttribute(
@@ -3103,7 +3103,7 @@ test.describe("Profiles", () => {
       await db.from("profiles").update({ linkedin_url: null }).eq("id", riley!.id);
       await db.from("profiles").update({ linkedin_url: null, linkedin_age_ok: false }).ilike("email", exactEmail(student.email!));
       await mentorPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
     }
   });
 
@@ -3112,19 +3112,19 @@ test.describe("Profiles", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("student") });
 
-    test("opens her mentor's profile from her home page", async ({ page }) => {
+    test("opens their mentor's profile from their home page", async ({ page }) => {
       await page.goto("/student");
       const link = page.locator('a[href^="/people/"]').first();
       await expect(link).toBeVisible({ timeout: 30_000 });
       const href = (await link.getAttribute("href"))!;
       await scan(page, href);
-      // The role label (CSS shows it in capitals): her kind of mentor if an admin set it
+      // The role label (CSS shows it in capitals): their kind of mentor if an admin set it
       await expect(page.getByText(/^(mentor|Industry Mentor|College Mentor)$/)).toBeVisible();
     });
 
     // The page streams (Cache Components), so the status is already 200 when the database
-    // says no. What matters is that she sees "not found" and no profile.
-    test("can't open a profile she isn't connected to", async ({ page }) => {
+    // says no. What matters is that they see "not found" and no profile.
+    test("can't open a profile they aren't connected to", async ({ page }) => {
       await page.goto("/people/00000000-0000-0000-0000-000000000000");
       await expect(page.getByText("This page could not be found.")).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("heading", { level: 1, name: /could not be found|404/ })).toHaveCount(1);
@@ -3152,8 +3152,8 @@ test.describe("Profiles", () => {
       await page.getByRole("button", { name: "Save my profile" }).click();
     }
 
-    // The avatar choices are on their own page, opened from the pen on her picture
-    test("opens her avatar builder on its own page, from the pen on her picture", async ({ page }) => {
+    // The avatar choices are on their own page, opened from the pen on their picture
+    test("opens their avatar builder on its own page, from the pen on their picture", async ({ page }) => {
       await page.goto("/profile");
       await expect(page.getByRole("heading", { level: 2, name: "About You" })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByText("Hair and Head Coverings")).toHaveCount(0);
@@ -3165,14 +3165,14 @@ test.describe("Profiles", () => {
     });
 
     // Each of these is refused, so the demo profile is never changed
-    test("the safety filter blocks a phone number in her bio", async ({ page }) => {
+    test("the safety filter blocks a phone number in their bio", async ({ page }) => {
       await saveProfileWith(page, { Bio: "Text me at 555 555 0123" });
       await expect(page.getByText(/Phone numbers can't be shared here/)).toBeVisible();
       await expect(page.getByText("Saved!")).toHaveCount(0);
     });
 
     // Automatic moderation: disguised spellings, and patterns across fields
-    test("automatic moderation catches a disguised swear word in her bio", async ({ page }) => {
+    test("automatic moderation catches a disguised swear word in their bio", async ({ page }) => {
       await saveProfileWith(page, { Bio: "my project is s.h.1.t" });
       await expect(page.getByText(/Bio: Please choose different words/)).toBeVisible();
       await expect(page.getByText("Saved!")).toHaveCount(0);
@@ -3190,7 +3190,7 @@ test.describe("Profiles", () => {
     test.skip(reason !== null, reason ?? "");
     if (reason === null) test.use({ storageState: authFile("mentor") });
 
-    test("sees her student's full name (Dec 11)", async ({ page }) => {
+    test("sees their student's full name (Dec 11)", async ({ page }) => {
       await page.goto("/mentor");
       const link = page.locator('a[href^="/people/"]').first();
       await expect(link).toBeVisible({ timeout: 30_000 });
@@ -3274,8 +3274,8 @@ test("the app can be installed: manifest and icons load", async ({ request }) =>
 
 /**
  * Community rules on first login. A temporary demo student (deleted at the end), so
- * no other test's account is touched: until she agrees, every page sends her to the rules; "I
- * agree" records it and takes her home; the rules stay in her account menu afterwards.
+ * no other test's account is touched: until they agree, every page sends them to the rules; "I
+ * agree" records it and takes their home; the rules stay in their account menu afterwards.
  */
 test.describe("Community rules", () => {
   test("a new login sees the rules first, agrees, and can read them again later", async ({ browser }, testInfo) => {
@@ -3297,8 +3297,8 @@ test.describe("Community rules", () => {
 
     const page = await (await browser.newContext()).newPage();
     try {
-      // She logs in with a one-time link and lands on the welcome (step 1: Our
-      // Promises), not her home page
+      // They log in with a one-time link and land on the welcome (step 1: Our
+      // Promises), not their home page
       await page.goto("/login");
       const { data: link } = await db.auth.admin.generateLink({ type: "magiclink", email });
       await page.goto(`/auth/confirm?token_hash=${encodeURIComponent(link.properties!.hashed_token)}&type=email&next=/account`);
@@ -3306,7 +3306,7 @@ test.describe("Community rules", () => {
       await expect(page.getByText("Step 1 of 2")).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: "Our Promises" })).toBeVisible();
 
-      // Any other page sends her back until she agrees, remembering where she was going
+      // Any other page sends them back until they agree, remembering where they were going
       for (const path of ["/student", "/messages", "/community"]) {
         await page.goto(path);
         await expect(page).toHaveURL(new RegExp(`/welcome\\?next=${encodeURIComponent(path)}$`), { timeout: 30_000 });
@@ -3325,7 +3325,7 @@ test.describe("Community rules", () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
 
       // "I agree" needs "I've read the community rules" ticked first. The browser won't send the
-      // form without it: she stays on the rules and nothing is saved.
+      // form without it: they stay on the rules and nothing is saved.
       const rulesUrl = page.url();
       await page.getByRole("button", { name: "I agree" }).click();
       await expect(page).toHaveURL(rulesUrl);
@@ -3342,7 +3342,7 @@ test.describe("Community rules", () => {
 
       await page.getByRole("checkbox", { name: /read the community rules/ }).check();
 
-      // "I agree": recorded with the current version, and she goes on to the page she was
+      // "I agree": recorded with the current version, and they go on to the page they were
       // opening (Community)
       await page.getByRole("button", { name: "I agree" }).click();
       await expect(page).toHaveURL(/\/community$/, { timeout: 30_000 });
@@ -3360,7 +3360,7 @@ test.describe("Community rules", () => {
       await expect(page.getByRole("button", { name: "I agree" })).toHaveCount(0);
     } finally {
       await page.context().close();
-      // Always remove the temporary login, even if making her profile failed
+      // Always remove the temporary login, even if making their profile failed
       if (profile) await db.from("profiles").delete().eq("id", profile.id);
       await db.auth.admin.deleteUser(userId);
     }
@@ -3368,9 +3368,9 @@ test.describe("Community rules", () => {
 });
 
 /**
- * Notification Settings: a girl's new-message alerts start off; she
+ * Notification Settings: a student's new-message alerts start off; they
  * turns them on and saves, and the page shows them on. Parents see no new-message alerts. The demo
- * girl's setting is put back to "not chosen" at the end.
+ * student's setting is put back to "not chosen" at the end.
  */
 test.describe("Notification settings", () => {
   const student = ACCOUNTS.find((a) => a.role === "student")!;
@@ -3380,28 +3380,28 @@ test.describe("Notification settings", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("a girl turns new-message alerts on; parents don't have them", async ({ browser }, testInfo) => {
+  test("a student turns new-message alerts on; parents don't have them", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     const reason = skipReason(student) ?? skipReason(parent);
     test.skip(reason !== null, reason ?? "");
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     const parentPage = await (await browser.newContext({ storageState: authFile("parent") })).newPage();
     try {
       await db().from("profiles").update({ message_alerts: null }).ilike("email", student.email!);
-      await girlPage.goto("/student");
-      await girlPage.getByRole("button", { name: "Account menu" }).click();
-      await girlPage.getByRole("link", { name: "Notification settings" }).click();
-      await expect(girlPage).toHaveURL(/\/settings$/, { timeout: 30_000 });
-      await expect(girlPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
-      const alerts = girlPage.getByLabel("New-message alerts");
-      await expect(alerts).not.toBeChecked(); // off until she turns them on
-      // Quiet hours for girls: nights, school hours and Bright Path Saturdays
-      await expect(girlPage.getByText(/No alerts at night \(7 pm to 7 am, or 9 pm to 7 am on Friday and Saturday nights\), from 7 am to 3 pm on weekdays/)).toBeVisible();
+      await studentPage.goto("/student");
+      await studentPage.getByRole("button", { name: "Account menu" }).click();
+      await studentPage.getByRole("link", { name: "Notification settings" }).click();
+      await expect(studentPage).toHaveURL(/\/settings$/, { timeout: 30_000 });
+      await expect(studentPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
+      const alerts = studentPage.getByLabel("New-message alerts");
+      await expect(alerts).not.toBeChecked(); // off until they turn them on
+      // Quiet hours for students: nights, school hours and Bright Path Saturdays
+      await expect(studentPage.getByText(/No alerts at night \(7 pm to 7 am, or 9 pm to 7 am on Friday and Saturday nights\), from 7 am to 3 pm on weekdays/)).toBeVisible();
       await alerts.check();
-      await girlPage.getByRole("button", { name: "Save my settings" }).click();
-      await expect(girlPage.getByText("Saved! Your notification settings are up to date.")).toBeVisible({ timeout: 30_000 });
-      await girlPage.reload();
-      await expect(girlPage.getByLabel("New-message alerts")).toBeChecked({ timeout: 30_000 });
+      await studentPage.getByRole("button", { name: "Save my settings" }).click();
+      await expect(studentPage.getByText("Saved! Your notification settings are up to date.")).toBeVisible({ timeout: 30_000 });
+      await studentPage.reload();
+      await expect(studentPage.getByLabel("New-message alerts")).toBeChecked({ timeout: 30_000 });
 
       await scan(parentPage, "/settings");
       await expect(parentPage.getByLabel("Emails from the Bright Path team")).toBeVisible();
@@ -3410,7 +3410,7 @@ test.describe("Notification settings", () => {
       await expect(parentPage.getByText("Parents don't get new-message alerts.", { exact: false })).toBeVisible();
     } finally {
       await db().from("profiles").update({ message_alerts: null }).ilike("email", student.email!);
-      await girlPage.context().close();
+      await studentPage.context().close();
       await parentPage.context().close();
     }
   });
@@ -3418,10 +3418,10 @@ test.describe("Notification settings", () => {
 
 /**
  * Morning peer groups (Dec 16): an admin's Peer Groups page lists a group with its peer leader and
- * girls; the peer leader (Test Student A, made one for this test) sees it as a "Peer Group" card on
- * My Groups (not a menu item, Dec 16), opens its page (its girls and her check-ins), ticks
- * one that stays ticked, has the group's chat in Messages and her huddles on the Schedule. The group
- * is deleted and her tag put back at the end. Computer size only.
+ * students; the peer leader (Test Student A, made one for this test) sees it as a "Peer Group" card on
+ * My Groups (not a menu item, Dec 16), opens its page (its students and their check-ins), ticks
+ * one that stays ticked, has the group's chat in Messages and their huddles on the Schedule. The group
+ * is deleted and their tag put back at the end. Computer size only.
  */
 test.describe("Peer groups", () => {
   const admin = ACCOUNTS.find((a) => a.role === "admin")!;
@@ -3431,7 +3431,7 @@ test.describe("Peer groups", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("a peer leader sees her group, ticks a check-in and has the group chat", async ({ browser }, testInfo) => {
+  test("a peer leader sees their group, ticks a check-in and has the group chat", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(150_000);
     for (const who of [admin, student]) {
@@ -3439,16 +3439,16 @@ test.describe("Peer groups", () => {
       test.skip(reason !== null, reason ?? "");
     }
     const { data: me } = await db().from("profiles").select("id, is_peer_leader").ilike("email", exactEmail(student.email!)).single();
-    // Her own peer group if an admin made one for the demo ("Morning Group A"): used
+    // Their own peer group if an admin made one for the demo ("Morning Group A"): used
     // as it is, with only the test's own tick taken back. Otherwise a test group, deleted at the end.
-    const { data: hers } = await db()
+    const { data: memberships } = await db()
       .from("enrollments")
       .select("class_id, classes!inner(kind, name, leader_id)")
       .eq("student_id", me!.id)
       .eq("classes.kind", "peer")
       .limit(1);
-    type Hers = { class_id: string; classes: { name: string; leader_id: string | null } };
-    const existing = (hers?.[0] as unknown as Hers | undefined) ?? null;
+    type Membership = { class_id: string; classes: { name: string; leader_id: string | null } };
+    const existing = (memberships?.[0] as unknown as Membership | undefined) ?? null;
     let groupId: string;
     let name: string;
     let leads: boolean;
@@ -3457,12 +3457,12 @@ test.describe("Peer groups", () => {
       name = existing.classes.name;
       leads = existing.classes.leader_id === me!.id && me!.is_peer_leader;
     } else {
-      // Another demo girl who isn't in a peer group yet
+      // Another demo student who isn't in a peer group yet
       const { data: others } = await db().from("profiles").select("id").eq("role", "student").eq("is_demo", true).neq("id", me!.id);
       const { data: inPeer } = await db().from("enrollments").select("student_id, classes!inner(kind)").eq("classes.kind", "peer");
       const taken = new Set((inPeer ?? []).map((r) => r.student_id as string));
       const mate = (others ?? []).find((o) => !taken.has(o.id as string));
-      test.skip(!mate, "No free demo girls for a peer group right now");
+      test.skip(!mate, "No free demo students for a peer group right now");
       name = `Peer test ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
       await db().from("profiles").update({ is_peer_leader: true }).eq("id", me!.id);
       const { data: group } = await db().from("classes").insert({ name, kind: "peer", leader_id: me!.id }).select("id").single();
@@ -3474,31 +3474,31 @@ test.describe("Peer groups", () => {
       leads = true;
     }
 
-    let tickGirl: string | null = null;
+    let tickStudent: string | null = null;
     let tickDay: string | null = null;
     let tickedBefore = false;
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     try {
-      // The admin's Peer Groups page lists it with its girls (scanned)
+      // The admin's Peer Groups page lists it with its students (scanned)
       await scan(adminPage, "/admin/peer-groups");
       const card = adminPage.getByRole("listitem").filter({ has: adminPage.getByRole("heading", { name }) });
-      await expect(card.getByRole("list", { name: `Girls in ${name}` }).getByRole("listitem").first()).toBeVisible({ timeout: 30_000 });
+      await expect(card.getByRole("list", { name: `Students in ${name}` }).getByRole("listitem").first()).toBeVisible({ timeout: 30_000 });
 
-      // A "Peer Group" card on her My Groups (scanned), no menu item of its own
-      await scan(girlPage, "/my-programs");
-      const peerCard = girlPage.getByRole("listitem").filter({ hasText: "Peer Group" }).filter({ has: girlPage.getByRole("link", { name }) });
+      // A "Peer Group" card on their My Groups (scanned), no menu item of its own
+      await scan(studentPage, "/my-programs");
+      const peerCard = studentPage.getByRole("listitem").filter({ hasText: "Peer Group" }).filter({ has: studentPage.getByRole("link", { name }) });
       await expect(peerCard).toBeVisible({ timeout: 30_000 });
-      await expect(girlPage.getByRole("link", { name: "My Peer Group" })).toHaveCount(0);
-      // Its page (scanned): its girls, and for its peer leader a check-in that stays ticked
-      await scan(girlPage, `/my-programs/${groupId}`);
-      await expect(girlPage.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 30_000 });
+      await expect(studentPage.getByRole("link", { name: "My Peer Group" })).toHaveCount(0);
+      // Its page (scanned): its students, and for its peer leader a check-in that stays ticked
+      await scan(studentPage, `/my-programs/${groupId}`);
+      await expect(studentPage.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 30_000 });
       if (leads) {
-        // One girl's tick for the next Saturday: saved (checked in the database), still there after
-        // a reload, and put back the way it was at the end (only her row, code review)
-        const row = girlPage.locator("[data-girl]").first();
+        // One student's tick for the next Saturday: saved (checked in the database), still there after
+        // a reload, and put back the way it was at the end (only their row, code review)
+        const row = studentPage.locator("[data-student]").first();
         await expect(row).toBeVisible({ timeout: 30_000 });
-        tickGirl = (await row.getAttribute("data-girl"))!;
+        tickStudent = (await row.getAttribute("data-student"))!;
         const box = row.getByRole("checkbox");
         const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
         const { data: days } = await db().from("program_days").select("day, theme, session_name, skill, spotlight, good_to_know").gte("day", today).order("day");
@@ -3507,7 +3507,7 @@ test.describe("Peer groups", () => {
         )?.day as string;
         expect(tickDay).toBeTruthy();
         const saved = async (): Promise<number> => {
-          const { data } = await db().from("peer_checkins").select("student_id").eq("class_id", groupId).eq("student_id", tickGirl!).eq("saturday", tickDay!);
+          const { data } = await db().from("peer_checkins").select("student_id").eq("class_id", groupId).eq("student_id", tickStudent!).eq("saturday", tickDay!);
           return (data ?? []).length;
         };
         tickedBefore = (await saved()) > 0;
@@ -3517,31 +3517,31 @@ test.describe("Peer groups", () => {
         }
         await box.check();
         await expect.poll(saved, { timeout: 30_000 }).toBe(1);
-        await girlPage.reload();
-        await expect(girlPage.locator(`[data-girl="${tickGirl}"]`).getByRole("checkbox")).toBeChecked({ timeout: 30_000 });
+        await studentPage.reload();
+        await expect(studentPage.locator(`[data-student="${tickStudent}"]`).getByRole("checkbox")).toBeChecked({ timeout: 30_000 });
       }
 
-      // The group's chat is in Messages (its page scanned, worded for a peer group); her huddles are on the Schedule
-      await girlPage.goto("/messages");
-      await expect(girlPage.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible({ timeout: 30_000 });
-      await scan(girlPage, `/messages/group/${groupId}`);
-      await expect(girlPage.getByText("Everyone in this group can read it, and so can Bright Path staff.")).toBeVisible({ timeout: 30_000 });
+      // The group's chat is in Messages (its page scanned, worded for a peer group); their huddles are on the Schedule
+      await studentPage.goto("/messages");
+      await expect(studentPage.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible({ timeout: 30_000 });
+      await scan(studentPage, `/messages/group/${groupId}`);
+      await expect(studentPage.getByText("Everyone in this group can read it, and so can Bright Path staff.")).toBeVisible({ timeout: 30_000 });
       if (leads) {
-        await girlPage.goto("/schedule");
-        await expect(girlPage.getByRole("heading", { name: "Huddles" })).toBeVisible({ timeout: 30_000 });
+        await studentPage.goto("/schedule");
+        await expect(studentPage.getByRole("heading", { name: "Huddles" })).toBeVisible({ timeout: 30_000 });
       }
     } finally {
       if (existing) {
-        // Only that girl's tick goes back the way it was; the demo group stays as it was set up
-        if (tickGirl && tickDay && !tickedBefore) {
-          await db().from("peer_checkins").delete().eq("class_id", groupId).eq("student_id", tickGirl).eq("saturday", tickDay);
+        // Only that student's tick goes back the way it was; the demo group stays as it was set up
+        if (tickStudent && tickDay && !tickedBefore) {
+          await db().from("peer_checkins").delete().eq("class_id", groupId).eq("student_id", tickStudent).eq("saturday", tickDay);
         }
       } else {
         await db().from("classes").delete().eq("id", groupId);
         await db().from("profiles").update({ is_peer_leader: me!.is_peer_leader }).eq("id", me!.id);
       }
       await adminPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
     }
   });
 });
@@ -3554,7 +3554,7 @@ test.describe("Career groups", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("an admin makes a career group, adds a girl, and taking her off asks first", async ({ browser }, testInfo) => {
+  test("an admin makes a career group, adds a student, and taking them off asks first", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(150_000);
     for (const who of [admin, student]) {
@@ -3582,16 +3582,16 @@ test.describe("Career groups", () => {
       const { data: made } = await db().from("classes").select("id, kind, tier, cluster").eq("name", name).single();
       expect(made).toMatchObject({ kind: "career", tier: "11-12", cluster: "healthcare" });
 
-      // Add the demo girl
+      // Add the demo student
       const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name }) });
       await expect(card).toBeVisible({ timeout: 30_000 });
-      await card.getByLabel(`Add a girl to ${name}`, { exact: true }).selectOption(me!.id as string);
-      await card.getByRole("button", { name: /^Add to the Group\s*:\s*Add a girl,/ }).click();
+      await card.getByLabel(`Add a student to ${name}`, { exact: true }).selectOption(me!.id as string);
+      await card.getByRole("button", { name: /^Add to the Group\s*:\s*Add a student,/ }).click();
       const people = card.getByRole("list", { name: `People in ${name}` });
       await expect(people.getByRole("listitem")).toHaveCount(1, { timeout: 30_000 });
       await scan(page, "/admin/groups");
 
-      // Take Off asks first: Cancel leaves her in the group, Yes takes her off
+      // Take Off asks first: Cancel leaves them in the group, Yes takes them off
       await people.getByRole("button", { name: /^Take Off/ }).click();
       const asking = people.getByRole("group", { name: /^Take .+ off this group\?$/ });
       await expect(asking).toBeVisible();
@@ -3618,9 +3618,9 @@ test.describe("Career groups", () => {
 /**
  * Project teams (the Capstone Challenge): the demo Team
  * Northside Library (Homework Helper App, client Northside Library, Build). Test Student A (Ana, the
- * Project Manager) sees it as a "Project Team" card on My Groups, its page shows the brief, her
+ * Project Manager) sees it as a "Project Team" card on My Groups, its page shows the brief, their
  * role and the Capstone Challenge milestones, and on the project's steps a step for another role
- * (the Builder's) has no checkbox for her. The admin's Project Teams page lists the team. Computer
+ * (the Builder's) has no checkbox for them. The admin's Project Teams page lists the team. Computer
  * size only.
  */
 test.describe("Project teams", () => {
@@ -3631,7 +3631,7 @@ test.describe("Project teams", () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-  test("a girl sees her team, her role and only her role's steps to tick", async ({ browser }, testInfo) => {
+  test("a student sees their team, their role and only their role's steps to tick", async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "Runs at computer size only");
     test.setTimeout(120_000);
     for (const who of [admin, student]) {
@@ -3650,44 +3650,44 @@ test.describe("Project teams", () => {
     await db().from("project_steps").update({ role: "builder" }).eq("id", builderStep!.id);
 
     const adminPage = await (await browser.newContext({ storageState: authFile("admin") })).newPage();
-    const girlPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
+    const studentPage = await (await browser.newContext({ storageState: authFile("student") })).newPage();
     try {
-      // The admin's Project Teams page lists it with its girls and their roles (scanned)
+      // The admin's Project Teams page lists it with its students and their roles (scanned)
       await scan(adminPage, "/admin/teams");
-      await expect(adminPage.getByRole("list", { name: "Girls on Team Lantern" })).toContainText("Project Manager", { timeout: 30_000 });
-      // "Take Off" asks first (Dec 18); Cancel leaves her on the team
-      const girls = adminPage.getByRole("list", { name: "Girls on Team Lantern" });
+      await expect(adminPage.getByRole("list", { name: "Students on Team Lantern" })).toContainText("Project Manager", { timeout: 30_000 });
+      // "Take Off" asks first (Dec 18); Cancel leaves them on the team
+      const students = adminPage.getByRole("list", { name: "Students on Team Lantern" });
       await expect(adminPage.locator('dialog[data-timer="on"]')).toBeAttached({ timeout: 30_000 });
-      await girls.getByRole("button", { name: /^Take Off/ }).first().click();
+      await students.getByRole("button", { name: /^Take Off/ }).first().click();
       const question = adminPage.getByRole("group", { name: /^Take .+ off this team\?$/ });
       await expect(question).toBeVisible();
       await question.getByRole("button", { name: "Cancel" }).click();
       await expect(question).toHaveCount(0);
-      await expect(girls.getByRole("listitem")).toHaveCount(4);
+      await expect(students.getByRole("listitem")).toHaveCount(4);
 
-      // A "Project Team" card on her My Groups
-      await girlPage.goto("/my-programs");
-      const card = girlPage
+      // A "Project Team" card on their My Groups
+      await studentPage.goto("/my-programs");
+      const card = studentPage
         .getByRole("listitem")
         .filter({ hasText: "Project Team" })
-        .filter({ has: girlPage.getByRole("link", { name: "Team Lantern" }) });
+        .filter({ has: studentPage.getByRole("link", { name: "Team Lantern" }) });
       await expect(card).toContainText("Homework Helper App", { timeout: 30_000 });
 
-      // The team's page (scanned): the brief, her role and the Capstone Challenge
-      await scan(girlPage, `/my-programs/${team!.id}`);
-      await expect(girlPage.getByText("Your role:")).toContainText("Project Manager");
-      await expect(girlPage.getByRole("region", { name: "Capstone Challenge" })).toContainText("Research check-in");
+      // The team's page (scanned): the brief, their role and the Capstone Challenge
+      await scan(studentPage, `/my-programs/${team!.id}`);
+      await expect(studentPage.getByText("Your role:")).toContainText("Project Manager");
+      await expect(studentPage.getByRole("region", { name: "Capstone Challenge" })).toContainText("Research check-in");
 
-      // The project's steps: the Builder's step is tagged and isn't hers to tick
-      await girlPage.goto(`/projects/${project!.id}`);
-      const steps = girlPage.getByRole("region", { name: "Steps" });
+      // The project's steps: the Builder's step is tagged and isn't theirs to tick
+      await studentPage.goto(`/projects/${project!.id}`);
+      const steps = studentPage.getByRole("region", { name: "Steps" });
       await expect(steps.getByText("For the Builder")).toBeVisible({ timeout: 30_000 });
       await expect(steps.getByRole("checkbox", { name: /Build the first page/ })).toHaveCount(0);
       await expect(steps.getByRole("checkbox", { name: /Choose the problem to solve/ })).toBeVisible();
     } finally {
       await db().from("project_steps").update({ role: builderStep!.role ?? "builder" }).eq("id", builderStep!.id);
       await adminPage.context().close();
-      await girlPage.context().close();
+      await studentPage.context().close();
     }
   });
 });

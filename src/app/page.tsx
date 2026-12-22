@@ -14,7 +14,7 @@ import { throwIfTimedOut } from "@/lib/time-limits";
  * role. No program statistics here (the cluster count is staff-only, Bright Path site).
  */
 const ROLES = [
-  { label: "Girls", title: "Your Bright Path Space", text: "Group chat, Community, your badges and My Path.", edge: "border-t-teal" },
+  { label: "Students", title: "Your Bright Path Space", text: "Group chat, Community, your badges and My Path.", edge: "border-t-teal" },
   { label: "Families", title: "Stay in the Loop", text: "News, your child's Saturdays and messages from staff.", edge: "border-t-saffron" },
   { label: "Mentors", title: "Your Group", text: "Your group's chat and plan, once your clearance is done.", edge: "border-t-brand" },
   // Black, not the deep red (Dec 12: the deep red is only for error messages)

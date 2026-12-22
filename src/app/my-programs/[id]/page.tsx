@@ -51,9 +51,9 @@ type Tab = (typeof TABS)[number]["id"];
 /**
  * A Bright Path group's page: the home for the group's year. Design (
  * option 3D): a summary card (name, grade and field, summary, avatars and the chat buttons), then
- * three tabs, so a girl never sees everything at once and nothing is repeated:
+ * three tabs, so a student never sees everything at once and nothing is repeated:
  *  - This Week: the next Saturday, and the rest folded
- *  - People: facilitators, mentors and the girls (full names, Dec 11)
+ *  - People: facilitators, mentors and the students (full names, Dec 11)
  *  - Plan: the group's plan
  * Projects belong to project teams (Dec 17), so a career group has none; a team's page
  * (team-view.tsx) shows its brief. Its facilitators, mentors and admins see "Edit". Anyone else,
@@ -88,7 +88,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
       );
     }
     if (!peer) notFound();
-    // A girl in a block with her isn't shown here either, the same as in the chat (code review)
+    // A student in a block with their isn't shown here either, the same as in the chat (code review)
     const hidden = profile.role === "student" ? await hiddenAuthors(profile).catch(() => null) : new Set<string>();
     if (hidden === null) {
       return (
@@ -97,7 +97,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
         </p>
       );
     }
-    peer.girls = peer.girls.filter((g) => !hidden.has(g.id));
+    peer.students = peer.students.filter((g) => !hidden.has(g.id));
     if (peer.leader && hidden.has(peer.leader.id)) peer.leader = null;
     const leads = leadsGroup(profile, peer);
     const saturday = await nextSaturday(localDay(new Date())).catch(() => null);
@@ -108,7 +108,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
   const [project, links, checklist] = await Promise.all([
     // A project team's brief (Dec 17); career groups have no project
     group.kind === "team" ? getGroupProjectSummary(group.id) : Promise.resolve(null),
-    // girls, facilitators and admins (not mentors until the program director decides)
+    // students, facilitators and admins (not mentors until the program director decides)
     seesChatLinks(profile) ? getGroupChatLinks(group.id) : Promise.resolve({ slack: null, whatsapp: null }),
     // The plan checklist (Dec 12), on the Plan tab only; null if it couldn't load
     tab === "plan" ? getChecklist(profile, group.id).catch(() => null) : Promise.resolve(null),
@@ -144,7 +144,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <AvatarStack people={group.students.slice(0, 6)} size="sm" />
             <p className="text-sm font-bold">
-              {group.students.length === 1 ? "1 girl" : `${group.students.length} girls`}
+              {group.students.length === 1 ? "1 student" : `${group.students.length} students`}
               {group.facilitators.length + group.mentors.length > 0 &&
                 ` with ${group.facilitators.length + group.mentors.length === 1 ? "1 adult" : `${group.facilitators.length + group.mentors.length} adults`}`}
             </p>
@@ -261,7 +261,7 @@ async function Group({ params, searchParams }: { params: Params; searchParams: S
             The Plan
           </h2>
           {group.plan && <PlanText text={group.plan} />}
-          {/* The checklist (Dec 12): each girl ticks her own items */}
+          {/* The checklist (Dec 12): each student ticks their own items */}
           {checklist === null ? (
             <p role="alert" className="mt-4 font-bold text-ink">
               The checklist couldn&rsquo;t load right now. Please refresh the page in a minute.

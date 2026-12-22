@@ -11,7 +11,7 @@ import { Search } from "lucide-react";
 export type PersonRow = {
   id: string;
   name: string;
-  kind: "girl" | "mentor";
+  kind: "student" | "mentor";
   /** Something needs an admin (a mentor waiting for clearance) */
   attention: boolean;
   picture: ReactNode;
@@ -21,7 +21,7 @@ export type PersonRow = {
   form: ReactNode;
 };
 
-type Filter = "all" | "attention" | "girl" | "mentor";
+type Filter = "all" | "attention" | "student" | "mentor";
 
 export function PeopleTable({ rows }: { rows: PersonRow[] }) {
   const [query, setQuery] = useState("");
@@ -42,14 +42,14 @@ export function PeopleTable({ rows }: { rows: PersonRow[] }) {
   const filters: { value: Filter; label: string }[] = [
     { value: "all", label: `All (${rows.length})` },
     { value: "attention", label: `Needs attention (${attention})` },
-    { value: "girl", label: `Girls (${rows.filter((r) => r.kind === "girl").length})` },
+    { value: "student", label: `Students (${rows.filter((r) => r.kind === "student").length})` },
     { value: "mentor", label: `Mentors (${rows.filter((r) => r.kind === "mentor").length})` },
   ];
 
   return (
     <section aria-labelledby="people-list-heading" className="mt-8">
       <h2 id="people-list-heading" className="sr-only">
-        Girls and mentors
+        Students and mentors
       </h2>
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-60 flex-1">
@@ -95,7 +95,7 @@ export function PeopleTable({ rows }: { rows: PersonRow[] }) {
           <span className="w-16" />
         </div>
         {rows.length === 0 ? (
-          <p className="p-4 text-ink">No girls or mentors yet.</p>
+          <p className="p-4 text-ink">No students or mentors yet.</p>
         ) : shown.length === 0 ? (
           <p className="p-4 text-ink">No one matches. Try another name or filter.</p>
         ) : (

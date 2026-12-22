@@ -39,7 +39,7 @@ function Result({ state }: { state: ProjectFormState }) {
  * is refused, what was typed stays in the boxes (state.values). `version` is when the project
  * was last saved, so a save can tell if someone else saved in the meantime.
  * Design (Dec 10): the form in a card with a red edge, the career field as chips, and
- * beside it a live "Preview: What the Girls See" that updates as you type. `doneSteps`: the steps
+ * beside it a live "Preview: What the Students See" that updates as you type. `doneSteps`: the steps
  * already ticked, so the preview shows them done (a step keeps its tick if its wording stays).
  */
 export function ProjectForm({
@@ -71,7 +71,7 @@ export function ProjectForm({
   /** One step per line */
   steps: string;
   doneSteps?: string[];
-  /** Shown under the preview (Feedback for the Girls) */
+  /** Shown under the preview (Feedback for the Students) */
   side?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(saveProject, fresh);
@@ -87,7 +87,7 @@ export function ProjectForm({
   });
   const set = (key: keyof typeof draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [key]: e.target.value }));
   // Cleaned the same way the server saves them (src/app/projects/actions.ts), so the preview is
-  // exactly what the girls see; a done step keeps its tick on its first matching line only
+  // exactly what the students see; a done step keeps its tick on its first matching line only
   const lines = draft.steps
     .split("\n")
     .map((l) => l.replace(/^\s*[-*]\s*/, "").replace(/\s+/g, " ").trim())
@@ -193,10 +193,10 @@ export function ProjectForm({
       </form>
 
       <div className="grid gap-6">
-        {/* What the girls will see, as you type. Open by default; Hide closes it. */}
+        {/* What the students will see, as you type. Open by default; Hide closes it. */}
         <details open className="group rounded-lg border-2 border-dashed border-grey bg-cream p-5">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold text-ink [&::-webkit-details-marker]:hidden">
-            Preview: What the Girls See
+            Preview: What the Students See
             <span aria-hidden="true" className="rounded border border-ink bg-white px-3 py-1 text-sm">
               <span className="group-open:hidden">Show</span>
               <span className="hidden group-open:inline">Hide</span>
@@ -264,7 +264,7 @@ export function FeedbackForm({ projectId }: { projectId: string }) {
 
 /**
  * Where a draft of the notes is kept in this browser: per person and per project, so on a shared
- * laptop one girl never sees (or saves) another's draft (code review)
+ * laptop one student never sees (or saves) another's draft (code review)
  */
 const draftKey = (personId: string, projectId: string) => `project-notes-draft:${personId}:${projectId}`;
 
@@ -295,11 +295,11 @@ const tidy = (text: string) => text.replace(/\r\n?/g, "\n").trim();
 const same = (a: string, b: string) => tidy(a) === tidy(b);
 
 /**
- * The group's shared notes: everyone in the group edits them. As she types, a draft
+ * The group's shared notes: everyone in the group edits them. As they type, a draft
  * is kept in this browser (NN/g teen guideline #21), so nothing is lost if the page closes; it
- * comes back when she returns. If someone saved the notes since her draft started, it still
- * comes back, with a note to check it against the saved notes above before saving. Once her
- * text is saved, the draft is removed (unless she kept typing during the save).
+ * comes back when they return. If someone saved the notes since their draft started, it still
+ * comes back, with a note to check it against the saved notes above before saving. Once their
+ * text is saved, the draft is removed (unless they kept typing during the save).
  * `version` is when the notes were last saved ("" if never).
  */
 export function NotesForm({
@@ -324,10 +324,10 @@ export function NotesForm({
     if (restoredText.current && text) restoredText.current.textContent = text;
     if (restoredNote.current) restoredNote.current.hidden = !text;
   };
-  // The version her typing is based on: the page's, or the one her own save just made
+  // The version their typing is based on: the page's, or the one their own save just made
   const base = useRef(version);
 
-  // After the page loads: bring back her draft, if it differs from the saved notes
+  // After the page loads: bring back their draft, if it differs from the saved notes
   useEffect(() => {
     base.current = version;
     const draft = readDraft(key);
@@ -344,7 +344,7 @@ export function NotesForm({
     );
   }, [key, version, notes]);
 
-  // Saved: remove the draft, unless she kept typing during the save (then it moves to the new version)
+  // Saved: remove the draft, unless they kept typing during the save (then it moves to the new version)
   useEffect(() => {
     if (!state.message || state.version === undefined) return;
     base.current = state.version;

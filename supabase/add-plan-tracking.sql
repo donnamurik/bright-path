@@ -2,13 +2,13 @@
 -- Plan and Steps tracking (Dec 12)
 --
 --  - plan_items: a group's plan as a checklist, in phases ("Getting Started"...). Each item is
---    either 'each' (every girl does it and ticks it herself) or 'event' (a whole-group event,
+--    either 'each' (every student does it and ticks it themselves) or 'event' (a whole-group event,
 --    such as a workshop: completed automatically once its Saturday has passed). due_on is the
 --    Saturday it's due or happens. done_at: a facilitator or admin marked it completed for the
 --    whole group.
---  - plan_item_ticks and project_step_ticks: each girl's own ticks. An 'each' item or a project
---    step is completed once every girl in the group has ticked it (or done_at is set). Until then
---    a girl sees only her own tick, never a count or names (so nobody feels singled out);
+--  - plan_item_ticks and project_step_ticks: each student's own ticks. An 'each' item or a project
+--    step is completed once every student in the group has ticked it (or done_at is set). Until then
+--    a student sees only their own tick, never a count or names (so nobody feels singled out);
 --    facilitators, the group's cleared mentors and admins see who is still working on it.
 --  - project_steps.done_at keeps its column, now meaning "marked completed for the whole group".
 --
@@ -33,19 +33,19 @@ create index if not exists plan_items_class_idx on public.plan_items (class_id, 
 
 create table if not exists public.plan_item_ticks (
   item_id  uuid not null references public.plan_items(id) on delete cascade,
-  girl_id  uuid not null references public.profiles(id) on delete cascade,
+  student_id  uuid not null references public.profiles(id) on delete cascade,
   done_at  timestamptz not null default now(),
-  primary key (item_id, girl_id)
+  primary key (item_id, student_id)
 );
-create index if not exists plan_item_ticks_girl_idx on public.plan_item_ticks (girl_id);
+create index if not exists plan_item_ticks_student_idx on public.plan_item_ticks (student_id);
 
 create table if not exists public.project_step_ticks (
   step_id  uuid not null references public.project_steps(id) on delete cascade,
-  girl_id  uuid not null references public.profiles(id) on delete cascade,
+  student_id  uuid not null references public.profiles(id) on delete cascade,
   done_at  timestamptz not null default now(),
-  primary key (step_id, girl_id)
+  primary key (step_id, student_id)
 );
-create index if not exists project_step_ticks_girl_idx on public.project_step_ticks (girl_id);
+create index if not exists project_step_ticks_student_idx on public.project_step_ticks (student_id);
 
 alter table public.plan_items enable row level security;
 alter table public.plan_item_ticks enable row level security;
@@ -56,13 +56,13 @@ drop policy if exists "read: people who can see the group" on public.plan_items;
 create policy "read: people who can see the group" on public.plan_items
   for select to authenticated using (private.can_see_class(class_id));
 
--- Ticks: her own, and the group's facilitators, its cleared mentors and admins (never other girls
--- or parents, so a girl never sees who hasn't finished)
+-- Ticks: their own, and the group's facilitators, its cleared mentors and admins (never other students
+-- or parents, so a student never sees who hasn't finished)
 drop policy if exists "read: mine, the group's staff and mentors" on public.plan_item_ticks;
 create policy "read: mine, the group's staff and mentors" on public.plan_item_ticks
   for select to authenticated
   using (
-    girl_id = private.my_profile_id()
+    student_id = private.my_profile_id()
     or exists (
       select 1 from public.plan_items i
       where i.id = item_id
@@ -74,7 +74,7 @@ drop policy if exists "read: mine, the group's staff and mentors" on public.proj
 create policy "read: mine, the group's staff and mentors" on public.project_step_ticks
   for select to authenticated
   using (
-    girl_id = private.my_profile_id()
+    student_id = private.my_profile_id()
     or exists (
       select 1 from public.project_steps s join public.projects p on p.id = s.project_id
       where s.id = step_id

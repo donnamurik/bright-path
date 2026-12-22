@@ -60,7 +60,7 @@ export async function sendParentNotice(previous: NoticeState, formData: FormData
 
   const parents = await parentsFor(profile, audience);
   if (parents === null) return fail("You can’t send to that group or family.");
-  if (parents.length === 0) return fail("There are no parents linked to that group or girl yet, so nothing was sent.");
+  if (parents.length === 0) return fail("There are no parents linked to that group or student yet, so nothing was sent.");
 
   const check = await moderate({ text: `${title}\n${body}`, kind: "message", authorId: profile.id, where: "parent message" });
   if (check.outcome !== "sent") {
@@ -109,7 +109,7 @@ export async function sendParentNotice(previous: NoticeState, formData: FormData
 
 /**
  * An email copy to each parent who allows email, through Bird, logged in the messages table
- * (the admin Message Log) and linked to her row for the delivery status. Never logs the address
+ * (the admin Message Log) and linked to their row for the delivery status. Never logs the address
  * in the server log. Returns how many were handed to Bird, or null if the parents' email
  * addresses couldn't be loaded (then the message is marked as not emailed, so nobody is misled).
  * A few at a time, so a message to all parents doesn't run past the server's time limit.

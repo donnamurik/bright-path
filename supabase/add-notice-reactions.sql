@@ -1,11 +1,11 @@
 -- =====================================================================
 -- Reactions on staff messages to families (Dec 10, approved the database change Dec 10).
---  - A parent can react to a message she received with one emoji (👍 ❤️ 👏 🙏), or take it back.
---  - Kept on her own row in parent_notice_recipients, so the existing read rules already fit:
---    she sees only her own reaction; the sender, the group's facilitators and admins see everyone's
+--  - A parent can react to a message they received with one emoji (👍 ❤️ 👏 🙏), or take it back.
+--  - Kept on their own row in parent_notice_recipients, so the existing read rules already fit:
+--    they see only their own reaction; the sender, the group's facilitators and admins see everyone's
 --    ("Who reacted"). Other families never see who reacted or how many (no public counts).
---  - Only our server changes it (secret key), after checking she received the message.
---  - Deleted with her row when the message or her account is deleted (on delete cascade).
+--  - Only our server changes it (secret key), after checking they received the message.
+--  - Deleted with their row when the message or their account is deleted (on delete cascade).
 --
 -- Run once in the Supabase SQL Editor. Safe to run again.
 -- =====================================================================

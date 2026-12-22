@@ -83,7 +83,7 @@ $$;
 
 -- Is this student my mentee? (I'm their mentor)
 -- Mentor clearance (two steps): a mentor
--- has no contact with girls until an admin ticks both steps on the People page. training_complete
+-- has no contact with students until an admin ticks both steps on the People page. training_complete
 -- is worked out by the database (screening_complete and certificate_received). True for everyone
 -- who isn't an uncleared mentor.
 -- Needs add-tiers-and-mentor-kinds.sql and add-mentor-clearance.sql first.
@@ -96,7 +96,7 @@ as $$
     true)
 $$;
 
--- Is this person a mentor who has finished training? (Girls don't see untrained mentors either)
+-- Is this person a mentor who has finished training? (Students don't see untrained mentors either)
 create or replace function private.is_trained(person uuid)
 returns boolean
 language sql stable security definer set search_path = ''
@@ -233,7 +233,7 @@ grant execute on function private.can_see_profile(uuid) to authenticated;
 -- Also the mentor kind and the Peer Leader tag, so profiles can say
 -- "Industry Mentor", "College Mentor" or "Peer Leader". Needs add-peer-leader.sql first.
 -- Students' last names show as an initial ("R.") to everyone except the student,
--- her parent and admins (Settled Plan, Nov 10). Needs add-profile-fields.sql first.
+-- their parent and admins (Settled Plan, Nov 10). Needs add-profile-fields.sql first.
 -- (The view reads the locked table on its own, and its WHERE line decides who
 --  shows up. That's why Supabase's Security Advisor may flag it: it's intended.)
 -- =====================================================================
@@ -242,14 +242,14 @@ with (security_invoker = false)
 as
   select p.id,
          p.first_name,
-         -- Full names for everyone (until then girls showed
+         -- Full names for everyone (until then students showed
          -- as first name and last initial to other people)
          p.last_name,
          p.role, p.avatar, p.bio, p.interests,
          p.nickname, p.pronouns, p.career_fields, p.ask_me_about,
          p.mentor_kind, p.is_peer_leader,
-         -- LinkedIn links: adults' (Dec 12), and girls' only once she ticked "I'm 16 or
-         -- older" (Dec 14). Needs add-linkedin-links.sql and add-girls-linkedin.sql
+         -- LinkedIn links: adults' (Dec 12), and students' only once they ticked "I'm 16 or
+         -- older" (Dec 14). Needs add-linkedin-links.sql and add-students-linkedin.sql
          case
            when p.role in ('mentor', 'instructor', 'admin') and not p.is_participant then p.linkedin_url
            when p.role = 'student' and p.linkedin_age_ok then p.linkedin_url
@@ -301,7 +301,7 @@ drop policy if exists "read: people in the class" on public.class_mentors;
 create policy "read: people in the class" on public.class_mentors
   for select to authenticated using (private.can_see_class(class_id));
 
--- Projects: the group's girls, facilitators and mentors, and admins, with its
+-- Projects: the group's students, facilitators and mentors, and admins, with its
 -- steps and feedback. Not parents (they get My Child), so this isn't can_see_class.
 -- Nobody adds or changes them from the browser, not even admins: only our server, after the
 -- automatic check (so projects aren't in the "admins: full access" list below).
@@ -333,23 +333,23 @@ create policy "read: people in the group" on public.project_feedback
   for select to authenticated
   using (exists (select 1 from public.projects p where p.id = project_id and private.in_group(p.class_id)));
 
--- Group chat links: the group's Slack and WhatsApp links, for the group's girls and
+-- Group chat links: the group's Slack and WhatsApp links, for the group's students and
 -- facilitators, and admins. Not parents or other groups (a WhatsApp invite lets anyone with it
 -- join), and not mentors until the program director decides (WhatsApp shows phone numbers and allows
--- private adult-to-girl messages). Only our server saves them, for admins.
+-- private adult-to-student messages). Only our server saves them, for admins.
 -- Needs add-group-links.sql first.
 drop policy if exists "read: people in the group" on public.group_chat_links;
-drop policy if exists "read: the group's girls and facilitators, and admins" on public.group_chat_links;
-create policy "read: the group's girls and facilitators, and admins" on public.group_chat_links
+drop policy if exists "read: the group's students and facilitators, and admins" on public.group_chat_links;
+create policy "read: the group's students and facilitators, and admins" on public.group_chat_links
   for select to authenticated
   using (private.is_admin() or private.teaches(class_id) or private.is_enrolled(class_id));
 
--- Program-wide chat links: girls, facilitators and admins; not parents, and not
+-- Program-wide chat links: students, facilitators and admins; not parents, and not
 -- mentors until the program director decides. Only our server saves them, for admins.
 -- Needs add-group-links.sql first.
-drop policy if exists "read: girls, staff and cleared mentors" on public.program_chat_links;
-drop policy if exists "read: girls, facilitators and admins" on public.program_chat_links;
-create policy "read: girls, facilitators and admins" on public.program_chat_links
+drop policy if exists "read: students, staff and cleared mentors" on public.program_chat_links;
+drop policy if exists "read: students, facilitators and admins" on public.program_chat_links;
+create policy "read: students, facilitators and admins" on public.program_chat_links
   for select to authenticated
   using (private.is_admin() or private.my_role() in ('student', 'instructor'));
 
@@ -360,25 +360,25 @@ drop policy if exists "read: anyone logged in" on public.program_links;
 create policy "read: anyone logged in" on public.program_links
   for select to authenticated using (true);
 
--- My Path and My Portfolio: the my_path row is readable only by the girl herself.
+-- My Path and My Portfolio: the my_path row is readable only by the student themselves.
 -- (Until Dec 10 nobody else saw any of it; below for what staff now see.) Only our server adds or changes them, and they aren't
 -- in the "admins: full access" list. Needs add-my-path.sql and add-my-path-sharing.sql first.
-drop policy if exists "read: only the girl herself" on public.my_path;
-create policy "read: only the girl herself" on public.my_path
+drop policy if exists "read: only the student themselves" on public.my_path;
+create policy "read: only the student themselves" on public.my_path
   for select to authenticated using (student_id = private.my_profile_id());
--- Since Dec 10: the my_path row stays hers alone; others read what they may see
--- through the my_path_cards view, and her portfolio if she shares it (add-my-path-sharing.sql,
+-- Since Dec 10: the my_path row stays theirs alone; others read what they may see
+-- through the my_path_cards view, and their portfolio if they share it (add-my-path-sharing.sql,
 -- which also has the view and its helpers private.is_her_staff, is_her_staff_or_mentor and
--- shares_portfolio). Never parents for her roadmap, values, mission or portfolio.
-drop policy if exists "read: only the girl herself" on public.portfolio_items;
-drop policy if exists "read: the girl, and who she shares with" on public.portfolio_items;
-create policy "read: the girl, and who she shares with" on public.portfolio_items
+-- shares_portfolio). Never parents for their roadmap, values, mission or portfolio.
+drop policy if exists "read: only the student themselves" on public.portfolio_items;
+drop policy if exists "read: the student, and who they share with" on public.portfolio_items;
+create policy "read: the student, and who they share with" on public.portfolio_items
   for select to authenticated
   using (student_id = private.my_profile_id()
          or (private.shares_portfolio(student_id) and private.is_her_staff_or_mentor(student_id)));
 
--- Badges: a badge means she attended that Saturday, so: the girl herself and
--- admins always; people who can see her profile card only if she turned on "Show my badges on
+-- Badges: a badge means they attended that Saturday, so: the student themselves and
+-- admins always; people who can see their profile card only if they turned on "Show my badges on
 -- my profile". Only our server adds them (the sign-up system awards them). Needs add-badges.sql first.
 create or replace function private.shows_badges(person uuid)
 returns boolean
@@ -389,8 +389,8 @@ $$;
 revoke all on function private.shows_badges(uuid) from public;
 grant execute on function private.shows_badges(uuid) to authenticated;
 
-drop policy if exists "read: herself, admins, or her profile's viewers if she shows them" on public.earned_badges;
-create policy "read: herself, admins, or her profile's viewers if she shows them" on public.earned_badges
+drop policy if exists "read: themselves, admins, or their profile's viewers if they show them" on public.earned_badges;
+create policy "read: themselves, admins, or their profile's viewers if they show them" on public.earned_badges
   for select to authenticated
   using (student_id = private.my_profile_id()
          or private.is_admin()
@@ -404,12 +404,12 @@ create policy "read: anyone logged in" on public.program_days
   for select to authenticated using (true);
 -- Group chats and one-on-one messages: a group's chat for people in the
 -- group (a mentor only once cleared), and a one-on-one conversation for its two
--- girls; admins read everything. Not messages by an uncleared mentor, or by someone in a block
+-- students; admins read everything. Not messages by an uncleared mentor, or by someone in a block
 -- with me (private.chat_author_visible, in add-group-chat.sql). Only our server adds or removes
 -- messages. Needs add-group-chat.sql and add-direct-messages.sql first.
 drop policy if exists "read: people in the group" on public.chat_messages;
-drop policy if exists "read: the group or the two girls" on public.chat_messages;
-create policy "read: the group or the two girls" on public.chat_messages
+drop policy if exists "read: the group or the two students" on public.chat_messages;
+create policy "read: the group or the two students" on public.chat_messages
   for select to authenticated
   using (
     (
@@ -428,9 +428,9 @@ create policy "read: people who can see the message" on public.chat_reactions
     exists (select 1 from public.chat_messages m where m.id = message_id)
     and private.chat_author_visible(person_id)
   );
--- Plan and Steps tracking (Dec 12): the checklist for anyone who can see the group; each girl's
--- ticks only for herself and the group's facilitators, cleared mentors and admins (never other
--- girls or parents). Only our server writes them. Needs add-plan-tracking.sql first.
+-- Plan and Steps tracking (Dec 12): the checklist for anyone who can see the group; each student's
+-- ticks only for themselves and the group's facilitators, cleared mentors and admins (never other
+-- students or parents). Only our server writes them. Needs add-plan-tracking.sql first.
 drop policy if exists "read: people who can see the group" on public.plan_items;
 create policy "read: people who can see the group" on public.plan_items
   for select to authenticated using (private.can_see_class(class_id));
@@ -438,7 +438,7 @@ drop policy if exists "read: mine, the group's staff and mentors" on public.plan
 create policy "read: mine, the group's staff and mentors" on public.plan_item_ticks
   for select to authenticated
   using (
-    girl_id = private.my_profile_id()
+    student_id = private.my_profile_id()
     or exists (
       select 1 from public.plan_items i
       where i.id = item_id
@@ -449,15 +449,15 @@ drop policy if exists "read: mine, the group's staff and mentors" on public.proj
 create policy "read: mine, the group's staff and mentors" on public.project_step_ticks
   for select to authenticated
   using (
-    girl_id = private.my_profile_id()
+    student_id = private.my_profile_id()
     or exists (
       select 1 from public.project_steps s join public.projects p on p.id = s.project_id
       where s.id = step_id
         and (private.is_admin() or private.teaches(p.class_id) or (private.mentors_group(p.class_id) and private.mentor_cleared()))
     )
   );
-drop policy if exists "read: the two girls, admins" on public.direct_conversations;
-create policy "read: the two girls, admins" on public.direct_conversations
+drop policy if exists "read: the two students, admins" on public.direct_conversations;
+create policy "read: the two students, admins" on public.direct_conversations
   for select to authenticated
   using (private.in_direct(id) or private.is_admin());
 
@@ -539,7 +539,7 @@ create policy "read: my own list, admins" on public.blocks
   for select to authenticated
   using (blocker_id = private.my_profile_id() or private.is_admin());
 
--- Warnings and suspensions: the student herself, and admins. Nobody adds or
+-- Warnings and suspensions: the student themselves, and admins. Nobody adds or
 -- changes them from the browser: only our server does. Needs add-warnings.sql first.
 drop policy if exists "read: my own, admins" on public.account_actions;
 create policy "read: my own, admins" on public.account_actions
@@ -591,7 +591,7 @@ create policy "admins: remove" on public.comments
 -- Reactions: add your own, on a post you can see. Parents can't add them from the browser.
 -- Parent reactions (Nov 28) go ONLY through our server (toggleReaction in
 -- src/app/community/comment-actions.ts, secret key), which checks PARENT_REACTIONS in
--- src/lib/community-rules.ts ("off", "daughter-and-staff" or "all"). Kept strict here on
+-- src/lib/community-rules.ts ("off", "child-and-staff" or "all"). Kept strict here on
 -- purpose, so the setting can change without new SQL.
 drop policy if exists "add: my own reaction, not parents" on public.reactions;
 create policy "add: my own reaction, not parents" on public.reactions
@@ -688,7 +688,7 @@ create policy "read: admins, sender, group facilitators, recipients" on public.p
   using (private.is_admin() or private.notice_is_mine(id) or private.notice_sent_to_me(id));
 
 -- Who it went to and who has seen it: admins, the sender and the group's facilitators (for
--- "Seen by"), and each parent her own row only (parents never see each other's)
+-- "Seen by"), and each parent their own row only (parents never see each other's)
 drop policy if exists "read: admins, sender, group facilitators, my own row" on public.parent_notice_recipients;
 create policy "read: admins, sender, group facilitators, my own row" on public.parent_notice_recipients
   for select to authenticated
@@ -697,8 +697,8 @@ create policy "read: admins, sender, group facilitators, my own row" on public.p
 
 -- =====================================================================
 -- Part 6: new-message alerts. Needs add-message-alerts.sql first.
--- Each person may read her own alert history; only our server adds or changes it (secret key).
--- profiles.message_alerts isn't in guard_profile_changes, so each person can change her own
+-- Each person may read their own alert history; only our server adds or changes it (secret key).
+-- profiles.message_alerts isn't in guard_profile_changes, so each person can change their own
 -- setting (like email_opt_in) through "update: my own profile".
 -- =====================================================================
 drop policy if exists "read: my own" on public.message_alert_state;

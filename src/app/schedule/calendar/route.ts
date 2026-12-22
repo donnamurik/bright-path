@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const me = await getCurrentProfile();
   if (!me?.profile) return Response.redirect(new URL("/login", request.url), 303);
   if (!["student", "instructor", "mentor", "admin"].includes(me.profile.role)) {
-    return message("Calendar files are for Bright Path girls, facilitators, mentors and admins.", 403);
+    return message("Calendar files are for Bright Path students, facilitators, mentors and admins.", 403);
   }
   const params = new URL(request.url).searchParams;
   const session = params.get("session");

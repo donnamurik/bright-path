@@ -5,13 +5,13 @@ import type { ScheduleItem } from "@/lib/schedule";
 import type { Role } from "@/lib/roles";
 import { formatTime } from "@/lib/local-time";
 import { careerFieldLabel } from "@/lib/profile-fields";
-import { afterLongBreak } from "@/lib/girl-home";
+import { afterLongBreak } from "@/lib/student-home";
 import { DateTile } from "@/app/date-tile";
 import { PersonPicture } from "@/app/person-picture";
 
 /*
  * The pieces every home page shares (uniform home pages):
- * the girl home's layout for every role.
+ * the student home's layout for every role.
  *  - HomeGreeting: a small label with a red dot, then "Hi, [name]!" with the name in red
  *  - NextSessionCard: white with a red top edge, a date tile, time and place
  *  - BlackCard: the role's highlight (lemon heading; links white with a lemon underline)

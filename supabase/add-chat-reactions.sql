@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Reactions on chat messages: the same four as on staff notices to
--- parents (👍 ❤️ 👏 🙏), in group chats and girls' one-on-one conversations. One reaction per
+-- parents (👍 ❤️ 👏 🙏), in group chats and students' one-on-one conversations. One reaction per
 -- person per message; pressing it again takes it back.
 --
 -- Who can see a reaction: anyone who can see the message (the chat_messages rule decides), and

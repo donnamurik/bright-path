@@ -19,7 +19,7 @@ type SearchParams = Promise<{ done?: string }>;
 const smallButton = linkButton;
 
 /**
- * Blocked, from a student's account menu: the students she blocked when she
+ * Blocked, from a student's account menu: the students they blocked when they
  * reported them, with Unblock. Names follow the profile_cards rule (first name and last
  * initial), read like the Community feed (getAuthors). Students only: nobody else can block.
  */

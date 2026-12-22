@@ -1,6 +1,6 @@
 import { supabase as adminDb } from "@/lib/clients";
 import { PROFILE_FIELDS, type Profile } from "@/lib/roles";
-import { getNextSession } from "@/lib/girl-home";
+import { getNextSession } from "@/lib/student-home";
 import { getMyGroups, type MyGroup } from "@/lib/groups";
 import { getProfileBadges } from "@/lib/badges";
 import type { Badge } from "@/lib/badge-art";
@@ -8,8 +8,8 @@ import type { ScheduleItem } from "@/lib/schedule";
 
 /**
  * My Children (option B): a parent's linked children, and for the one
- * chosen, her next session, her badges (only what she shows on her profile, the same rule as
- * elsewhere) and her groups with their facilitators and cleared mentors. Never her projects, group
+ * chosen, their next session, their badges (only what they show on their profile, the same rule as
+ * elsewhere) and their groups with their facilitators and cleared mentors. Never their projects, group
  * chats, My Path or anyone's contact details. Only ever loads a child linked to this parent.
  */
 export type ChildTab = { id: string; name: string };

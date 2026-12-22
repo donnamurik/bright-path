@@ -47,7 +47,7 @@ export const ICONS: Record<NavIcon, LucideIcon> = {
  */
 /**
  * The menu without the badges that hide on this page (the Community number on Community),
- * or once she has opened Community since the page loaded (communitySeen)
+ * or once they have opened Community since the page loaded (communitySeen)
  */
 export function withVisibleBadges(items: NavItem[], pathname: string, communitySeen = false): NavItem[] {
   return items.map((i) =>

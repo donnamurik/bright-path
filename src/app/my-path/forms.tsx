@@ -39,7 +39,7 @@ function Save({ pending, label = "Save" }: { pending: boolean; label?: string })
   );
 }
 
-/** My Direction: first and second cluster choice, and her stage (Discovering, Focusing or Going Deeper) */
+/** My Direction: first and second cluster choice, and their stage (Discovering, Focusing or Going Deeper) */
 export function DirectionForm({
   fields,
   first,
@@ -52,7 +52,7 @@ export function DirectionForm({
   stage: string | null;
 }) {
   const [state, action, pending] = useActionState(saveDirection, fresh);
-  // After a refused save, her picks stay (React resets a form after each save)
+  // After a refused save, their picks stay (React resets a form after each save)
   const v = state.values;
   const firstValue = v?.first ?? first ?? "";
   const secondValue = v?.second ?? second ?? "";
@@ -100,11 +100,11 @@ export function DirectionForm({
   );
 }
 
-/** The career wheel, as a list: she ticks the areas that interest her */
+/** The career wheel, as a list: they tick the areas that interest them */
 export function WheelForm({ chosen }: { chosen: string[] }) {
   const [state, action, pending] = useActionState(saveInterests, fresh);
   const saved = state.values?.areas !== undefined ? state.values.areas.split("|").filter(Boolean) : chosen;
-  // Explore All Careers option C (Dec 14): her picks at the top, the groups as colored
+  // Explore All Careers option C (Dec 14): their picks at the top, the groups as colored
   // tiles, and the open group's careers below as checkbox chips. The picks are kept here and sent
   // as hidden fields, so a closed group's picks are saved too. (Picking needs JavaScript, like the
   // rest of the app's forms; the code review noted the old list also worked without it.)
@@ -124,7 +124,7 @@ export function WheelForm({ chosen }: { chosen: string[] }) {
     });
   const all = CAREER_WHEEL.flatMap((g) => g.clusters.flatMap((c) => c.areas));
   const mine = all.filter((a) => picked.has(a));
-  // Not saved yet: her picks differ from what was last saved (code review: don't let "Saved." mislead)
+  // Not saved yet: their picks differ from what was last saved (code review: don't let "Saved." mislead)
   const savedSet = new Set(saved);
   const unsaved = mine.length !== savedSet.size || mine.some((a) => !savedSet.has(a));
   const picksRef = useRef<HTMLElement>(null);
@@ -196,7 +196,7 @@ export function WheelForm({ chosen }: { chosen: string[] }) {
                   <Icon className="size-5" />
                 </span>
                 <span className="font-display text-lg font-black">{g.grouping}</span>
-                {/* Once she picks some, the count stands out (Dec 19): a red outline, black text */}
+                {/* Once they pick some, the count stands out (Dec 19): a red outline, black text */}
                 <span className={count > 0 ? "rounded border-2 border-brand px-2 py-0.5 font-bold" : "font-bold"}>
                   {count} of {total} picked
                 </span>
@@ -295,7 +295,7 @@ export function RoadmapForm({ now, near, later }: { now: string; near: string; l
   );
 }
 
-/** Values and Mission: her top 3 values and a mission statement */
+/** Values and Mission: their top 3 values and a mission statement */
 export function ValuesForm({ values, mission }: { values: string[]; mission: string }) {
   const [state, action, pending] = useActionState(saveValues, fresh);
   const chosen = new Set(state.values?.chosen !== undefined ? state.values.chosen.split("|").filter(Boolean) : values);
@@ -356,7 +356,7 @@ export function ItemForm({ itemKey, label, when, done, note }: { itemKey: string
   );
 }
 
-/** Badges: show them on her profile too, or only here. Off unless she turns it on. */
+/** Badges: show them on their profile too, or only here. Off unless they turn it on. */
 export function ShowBadgesForm({ show }: { show: boolean }) {
   const [state, action, pending] = useActionState(saveShowBadges, fresh);
   const checked = state.values ? state.values.show === "on" : show;

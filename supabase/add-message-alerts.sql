@@ -1,14 +1,14 @@
 -- =====================================================================
 -- Notification Settings and new-message alerts.
 --  - profiles.message_alerts: does this person get an email when there's a new message in one of
---    her chats? null means "the default for her role": OFF for girls, mentors and parents (she
---    turns it on herself: no pull-back, teen guidelines), ON for facilitators and admins.
---    Each person can change her own (the profile guard in policies.sql doesn't lock it), like
+--    their chats? null means "the default for their role": OFF for students, mentors and parents (they
+--    turns it on themselves: no pull-back, teen guidelines), ON for facilitators and admins.
+--    Each person can change their own (the profile guard in policies.sql doesn't lock it), like
 --    email_opt_in.
---  - message_alert_state: when each person was last alerted about each conversation, and when she
---    last opened it, so she gets at most one alert per conversation until she opens it.
+--  - message_alert_state: when each person was last alerted about each conversation, and when they
+--    last opened it, so they get at most one alert per conversation until they open it.
 --    place is 'group:<group id>' or 'direct:<conversation id>'. Only our server reads and writes
---    it (secret key); each person may read her own rows.
+--    it (secret key); each person may read their own rows.
 --  - Alerts never include the message, and none are sent during quiet hours (src/lib/quiet-hours.ts).
 --
 -- Run once in the Supabase SQL Editor, then the message alerts section of policies.sql

@@ -57,14 +57,14 @@ export function heldNotice(check: { category: string; reason: string | null }): 
 /**
  * What the writer sees.
  * SAFETY is a PLACEHOLDER: the program director approves the final wording (Nov 15). A safety
- * message never gets the rules reminder: sharing that she's struggling isn't breaking a rule.
+ * message never gets the rules reminder: sharing that they're struggling isn't breaking a rule.
  */
 export const REASONS = {
   safety:
     `Thank you for sharing this. A staff member will reach out to you soon. If you're in danger right now, call 911. To talk to someone any time, call or text 988, or find more people to talk to on ${RESOURCES_PHRASE}.`,
   language: "Please choose different words. That language isn't allowed in Bright Path.",
   held: "This is being checked by a staff member before anyone else sees it.",
-  // Girls' photos (Dec 9): every one is checked by a person
+  // Students' photos (Dec 9): every one is checked by a person
   photo: "Thanks for sharing! A staff member checks every photo before anyone else sees it.",
 } as const;
 

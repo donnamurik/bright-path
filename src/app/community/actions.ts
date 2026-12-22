@@ -16,7 +16,7 @@ import { cleanText } from "@/lib/text";
 export type NewPostState = {
   message: string | null;
   error: string | null;
-  /** Kept when the post isn't saved, so the writer doesn't lose what she wrote */
+  /** Kept when the post isn't saved, so the writer doesn't lose what they wrote */
   body: string;
   groupId: string;
   alt: string;
@@ -28,7 +28,7 @@ export type NewPostState = {
  * Someone adds a Community post.
  *  - Parents never post (they can react as PARENT_REACTIONS allows), and "View as" is read-only
  *  - The group must be one of the poster's own groups (or everyone in Bright Path)
- *  - Photos: mentors, facilitators and admins, and girls an admin gave photo permission (Dec 9),
+ *  - Photos: mentors, facilitators and admins, and students an admin gave photo permission (Dec 9),
  *    whose photos always wait for a staff member on Review. A photo needs a description (alt text)
  *    and the photo-permission checkbox. Its hidden data is removed before it's stored
  *    (src/lib/photo-processing.ts). The photo itself is never sent to Claude.
@@ -80,7 +80,7 @@ export async function createPost(previous: NewPostState, formData: FormData): Pr
   if (hasPhoto) {
     const mode = photoMode(profile);
     if (mode === "ask") return fail("To share photos, ask the Bright Path team about photo permission. Please post text only for now.");
-    if (mode !== "adult" && mode !== "girl") return fail("Photos can't be added here. Please post text only.");
+    if (mode !== "adult" && mode !== "student") return fail("Photos can't be added here. Please post text only.");
     if (!alt) return failWithPhoto("Please describe the photo for people who can't see it.");
     if (alt.length > ALT_LIMIT) return failWithPhoto(`The photo description needs to be ${ALT_LIMIT} characters or fewer.`);
     if (formData.get("photoPermission") !== "yes") {
@@ -118,18 +118,18 @@ export async function createPost(previous: NewPostState, formData: FormData): Pr
     if (!imagePath) return fail("Something went wrong with the photo, and your post wasn't saved. Please try again.");
   }
 
-  // A girl's photo always waits for a staff member (Dec 9), with its own reason on Review. Written
+  // A student's photo always waits for a staff member (Dec 9), with its own reason on Review. Written
   // only once the photo is saved. Moderation records can't be deleted (they're the audit trail), so
   // if the post then can't be saved, its check is marked reviewed: nothing is left waiting
   let photoCheckId: string | null = null;
-  if (!held && imagePath && photoMode(profile) === "girl") {
+  if (!held && imagePath && photoMode(profile) === "student") {
     const { data: check, error: checkError } = await adminDb
       .from("moderation_checks")
       .insert({ author_id: profile.id, kind: "post", location: `${where} (photo)`, outcome: "held", category: "photo", reason: REASONS.photo, text: body })
       .select("id")
       .single();
     if (checkError || !check) {
-      console.error("Holding a girl's photo for review failed:", checkError?.message);
+      console.error("Holding a student's photo for review failed:", checkError?.message);
       await removePhoto(imagePath);
       return failWithPhoto("Something went wrong, and your post wasn't saved. Please try again.");
     }
@@ -157,7 +157,7 @@ export async function createPost(previous: NewPostState, formData: FormData): Pr
   revalidatePath("/community");
   const fresh = { body: "", groupId: "", alt: "", savedAt: Date.now() };
   if (held) {
-    // A safety signal shows its own message (who to call); a girl's photo says it's being checked;
+    // A safety signal shows its own message (who to call); a student's photo says it's being checked;
     // anything else says it's being checked, with the community rules reminder
     return { ...fresh, message: held.category === "photo" ? REASONS.photo : heldNotice(held), error: null };
   }

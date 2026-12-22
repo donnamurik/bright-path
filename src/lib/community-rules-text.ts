@@ -8,7 +8,7 @@
  *  - Small fixes (a typo) can keep the same version.
  *
  * The rules match what the app really does: who can post, no contact details, the automatic
- * check, Report and Block, suspensions and messages. Written for girls 13 to 18: short
+ * check, Report and Block, suspensions and messages. Written for students 13 to 18: short
  * sentences, plain words (NN/g teen guidelines).
  */
 
@@ -16,7 +16,7 @@
 export const RULES_VERSION = 2;
 
 /**
- * Our Promises: what every girl can count on from the program. It has its own page in
+ * Our Promises: what every student can count on from the program. It has its own page in
  * everyone's account menu (/promises) and is step 1 of the first-login welcome (/welcome).
  * Each promise is PROMISE_LEAD followed by its words, so the pages can show the shared opening
  * as a small label above the promise in large type.
@@ -32,7 +32,7 @@ export const PROMISES: string[] = [
   "celebrate your growth, at your own pace.",
 ];
 
-export const PROMISES_INTRO = "Seven promises we make to every girl in Bright Path.";
+export const PROMISES_INTRO = "Seven promises we make to every student in Bright Path.";
 export const WELCOME_INTRO = "We're so glad you're here! Before you start, here's what you can always count on from us.";
 
 export type RulesStep = {
@@ -78,7 +78,7 @@ export const RULES_STEPS: RulesStep[] = [
     heading: "If Something Feels Wrong",
     points: [
       "Press Report on any post, comment or message. Only staff see reports.",
-      "When you report another girl, you can also block her. You stop seeing each other's posts, comments and messages, and she isn't told.",
+      "When you report another student, you can also block them. You stop seeing each other's posts, comments and messages, and they aren't told.",
       "You can always talk to your facilitator, or email the Program Office at programs@example.org.",
       "If you or someone else is in danger right now, call 911. To talk with someone any time, call or text 988.",
     ],
@@ -100,7 +100,7 @@ export const ADULTS_NOTE: RulesStep = {
   points: [
     "These rules apply to everyone in Bright Path, adults included.",
     "Parents can read posts in their child's groups.",
-    "Mentors join their group's chat once both clearance steps are complete, and never message a girl privately.",
+    "Mentors join their group's chat once both clearance steps are complete, and never message a student privately.",
   ],
 };
 

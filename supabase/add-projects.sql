@@ -1,13 +1,13 @@
 -- =====================================================================
 -- Bright Path projects (decided Nov 23). Each group (a career field project group)
--- has its project, shown on the group's page and on the Projects tab. Girls don't
+-- has its project, shown on the group's page and on the Projects tab. Students don't
 -- choose separately: they pick their field when they register in the sign-up system, and work on
 -- their group's project. The app shows one project per group; the database allows more later
 -- (decided Nov 7).
 --  - projects: a name, a field tag (the sign-up system career fields) and a short description.
 --  - project_steps: a short checklist, so progress shows positively ("3 of 5 steps done").
 --  - project_feedback: notes from the group's mentors, facilitators and admins.
---  - Who sees: anyone who can see the group (its girls, facilitators and mentors, and admins).
+--  - Who sees: anyone who can see the group (its students, facilitators and mentors, and admins).
 --  - Who changes: nobody from the browser. Our server saves changes only for the group's
 --    facilitators, its mentors and admins, after the automatic check (every text, by anyone).
 --    Held texts are recorded as kind 'group', so they show on Review as group plan alerts.
@@ -76,7 +76,7 @@ from (values
   ('Tech Explorers', 'Homework Helper App', 'tech',
    'Capstone Challenge brief for our client, Northside Library. Design a homework help app that shows students the library's tutoring hours and quiet study spaces. Research check-in on Jan 9.'),
   ('Leadership Circle', 'Community Voices Day', 'creative',
-   'A short event, planned and run by the group, where younger girls practice speaking up with confidence.')
+   'A short event, planned and run by the group, where younger students practice speaking up with confidence.')
 ) as v(class_name, title, field, description)
 join public.classes c on c.name = v.class_name
 where not exists (select 1 from public.projects p where p.class_id = c.id);

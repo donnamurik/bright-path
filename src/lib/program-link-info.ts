@@ -1,14 +1,14 @@
 import type { Role } from "@/lib/roles";
 
 /**
- * Bright Path Links: the app is the girls' community space, and
+ * Bright Path Links: the app is the students' community space, and
  * logistics stay in the sign-up system and on the Bright Path site, so the app links to them instead of
- * rebuilding them. Admins set the links on the admin home page; nothing is set for a single girl.
+ * rebuilding them. Admins set the links on the admin home page; nothing is set for a single student.
  * Shown on Resources, under Bright Path Links (Dec 6: not on home pages, so home stays calm).
  *
- * Each site shows the right view for whoever logs in (Dec 6): girls and parents get a login
+ * Each site shows the right view for whoever logs in (Dec 6): students and parents get a login
  * link by email, and staff, facilitators and mentors log in with Google. So the app links to each
- * site's login, not to pages inside it: a girl's badges are in the sign-up system once she logs in, and the
+ * site's login, not to pages inside it: a student's badges are in the sign-up system once they log in, and the
  * mentor portal is on the Bright Path site once a mentor logs in.
  *
  * Only https:// addresses on example.org or one of its subdomains (the database checks the
@@ -72,7 +72,7 @@ export const PROGRAM_LINK_INFO: Record<ProgramLinkKey, LinkInfo> = {
     adminHint: "Shown to everyone. Mentors reach their portal here.",
   },
   mentor_apply: {
-    // Girls, parents and facilitators may know people who'd make great mentors (Dec 6), so
+    // Students, parents and facilitators may know people who'd make great mentors (Dec 6), so
     // it's in their list on Resources. Mentors see it as their own "Share the
     // application" line on their home page instead, so it isn't in theirs.
     label: "The mentor application",
@@ -83,7 +83,7 @@ export const PROGRAM_LINK_INFO: Record<ProgramLinkKey, LinkInfo> = {
       admin: "For professionals and college students who'd like to mentor.",
     },
     adminLabel: "Mentor application",
-    adminHint: "Shown to girls, parents and facilitators. Mentors see it as \"Share the application\" on their home page.",
+    adminHint: "Shown to students, parents and facilitators. Mentors see it as \"Share the application\" on their home page.",
   },
 };
 

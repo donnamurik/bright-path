@@ -11,8 +11,8 @@ import { cleanText, isUuid } from "@/lib/text";
 
 /**
  * Career groups, admins only ("View as" is read-only): make a group
- * with its grade and career field, change them, and add or take off its girls, facilitators and
- * mentors (cleared mentors only). A girl can be in more than one career group. A group's Saturdays,
+ * with its grade and career field, change them, and add or take off its students, facilitators and
+ * mentors (cleared mentors only). A student can be in more than one career group. A group's Saturdays,
  * summary and plan are set where they always were: the Schedule and the group's Edit page.
  */
 
@@ -64,7 +64,7 @@ export async function createGroup(previous: GroupFormState, formData: FormData):
   refresh();
   return {
     error: null,
-    message: `Made “${read.row.name}.” Now add its girls and adults, and its Saturdays on the Schedule.`,
+    message: `Made “${read.row.name}.” Now add its students and adults, and its Saturdays on the Schedule.`,
     savedAt: Date.now(),
   };
 }
@@ -86,7 +86,7 @@ export async function saveGroupDetails(previous: GroupFormState, formData: FormD
   return { error: null, message: "Saved.", savedAt: Date.now() };
 }
 
-/** Add a girl, facilitator or cleared mentor */
+/** Add a student, facilitator or cleared mentor */
 export async function addToGroup(previous: GroupFormState, formData: FormData): Promise<GroupFormState> {
   const group = String(formData.get("group") ?? "");
   const person = String(formData.get("person") ?? "");
@@ -95,7 +95,7 @@ export async function addToGroup(previous: GroupFormState, formData: FormData): 
   if (!(await isCareerGroup(group))) return fail(TRY_AGAIN);
   if (!isUuid(person)) return fail("Please choose someone to add.");
   const { data: who } = await adminDb.from("profiles").select("role, training_complete").eq("id", person).maybeSingle();
-  if (!who || !["student", "instructor", "mentor"].includes(who.role as string)) return fail("Please choose a girl, facilitator or mentor.");
+  if (!who || !["student", "instructor", "mentor"].includes(who.role as string)) return fail("Please choose a student, facilitator or mentor.");
   if (who.role === "mentor" && !who.training_complete) return fail("This mentor isn't cleared yet, so the mentor can't be in a group.");
   const { error } =
     who.role === "student"

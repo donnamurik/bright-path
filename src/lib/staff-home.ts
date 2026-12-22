@@ -54,7 +54,7 @@ export async function getNewestSentNotice(profile: Profile): Promise<SentNotice 
 
 /** One line for each admin tool tile. Any part that can't load is null (the tile shows no line). */
 export type AdminToolStats = {
-  girls: number | null;
+  students: number | null;
   mentors: number | null;
   /** Mentors waiting for clearance (not both steps ticked): a red-dot flag on People */
   mentorsWaiting: number | null;
@@ -79,8 +79,8 @@ async function count(query: PromiseLike<{ count: number | null; error: { message
 export async function getAdminToolStats(): Promise<AdminToolStats> {
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const head = { count: "exact" as const, head: true };
-  const [girls, mentors, mentorsWaiting, news, sent, programLinks, chatLinks, demo] = await Promise.all([
-    count(adminDb.from("profiles").select("id", head).eq("role", "student"), "girls"),
+  const [students, mentors, mentorsWaiting, news, sent, programLinks, chatLinks, demo] = await Promise.all([
+    count(adminDb.from("profiles").select("id", head).eq("role", "student"), "students"),
     count(adminDb.from("profiles").select("id", head).eq("role", "mentor"), "mentors"),
     count(adminDb.from("profiles").select("id", head).eq("role", "mentor").eq("training_complete", false), "mentors waiting"),
     adminDb.from("news").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -103,7 +103,7 @@ export async function getAdminToolStats(): Promise<AdminToolStats> {
           chatLinks.data?.whatsapp_url,
         ].filter(Boolean).length;
   return {
-    girls,
+    students,
     mentors,
     mentorsWaiting,
     lastNewsAt: (news.data?.created_at as string | undefined) ?? null,
@@ -127,14 +127,14 @@ export async function getSeasonProgress(): Promise<{ done: number; total: number
 }
 
 /**
- * A few girls from each group, for the pictures on the facilitator's My Groups card. Names follow
+ * A few students from each group, for the pictures on the facilitator's My Groups card. Names follow
  * the profile_cards rule (cards in groups.ts). An empty map if it fails (the pictures are left out).
  */
-export async function getGroupGirls(viewer: Profile, classIds: string[], perGroup = 3): Promise<Map<string, Person[]>> {
+export async function getGroupStudents(viewer: Profile, classIds: string[], perGroup = 3): Promise<Map<string, Person[]>> {
   if (classIds.length === 0) return new Map();
   const { data, error } = await adminDb.from("enrollments").select("class_id, student_id").in("class_id", classIds);
   if (error) {
-    console.error("Loading the groups' girls failed:", error.message);
+    console.error("Loading the groups' students failed:", error.message);
     return new Map();
   }
   const byGroup = new Map<string, string[]>();
@@ -173,8 +173,8 @@ export async function getGroupsMeeting(startsAt: string): Promise<{ id: string; 
 
 /** The admin's extra to-dos (beyond Review) and This Week's numbers. Any part that can't load is null. */
 export type AdminWeek = {
-  /** Girls who aren't in any group yet */
-  girlsWithoutGroup: number | null;
+  /** Students who aren't in any group yet */
+  studentsWithoutGroup: number | null;
   /** In the last 7 days */
   posts: number | null;
   chatMessages: number | null;
@@ -184,20 +184,20 @@ export type AdminWeek = {
 export async function getAdminWeek(): Promise<AdminWeek> {
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const head = { count: "exact" as const, head: true };
-  const [girls, enrolled, posts, chat, badges] = await Promise.all([
+  const [students, enrolled, posts, chat, badges] = await Promise.all([
     adminDb.from("profiles").select("id").eq("role", "student"),
-    // Career groups only (Dec 16): a girl only in a morning peer group still needs a group
+    // Career groups only (Dec 16): a student only in a morning peer group still needs a group
     adminDb.from("enrollments").select("student_id, classes!inner(kind)").eq("classes.kind", "career"),
     count(adminDb.from("posts").select("id", head).eq("status", "visible").gte("created_at", since), "posts this week"),
     count(adminDb.from("chat_messages").select("id", head).not("class_id", "is", null).gte("created_at", since), "group chat messages this week"),
     count(adminDb.from("earned_badges").select("student_id", head).gte("earned_at", since), "badges this week"),
   ]);
-  let girlsWithoutGroup: number | null = null;
-  if (girls.error || enrolled.error) {
-    console.error("Counting girls without a group failed:", (girls.error ?? enrolled.error)!.message);
+  let studentsWithoutGroup: number | null = null;
+  if (students.error || enrolled.error) {
+    console.error("Counting students without a group failed:", (students.error ?? enrolled.error)!.message);
   } else {
     const inGroup = new Set((enrolled.data ?? []).map((e) => e.student_id as string));
-    girlsWithoutGroup = (girls.data ?? []).filter((g) => !inGroup.has(g.id as string)).length;
+    studentsWithoutGroup = (students.data ?? []).filter((g) => !inGroup.has(g.id as string)).length;
   }
-  return { girlsWithoutGroup, posts, chatMessages: chat, badges };
+  return { studentsWithoutGroup, posts, chatMessages: chat, badges };
 }

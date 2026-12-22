@@ -62,7 +62,7 @@ export function GroupPlanForm({
       <label className="font-bold text-ink">
         The plan
         <span className="block font-normal">
-          The project, helpful links and notes. The items the girls tick off go in the Plan Checklist below. Start a line
+          The project, helpful links and notes. The items the students tick off go in the Plan Checklist below. Start a line
           with # for a heading, ## for a smaller heading, or - for a bullet point. Web addresses become links.
         </span>
         <textarea

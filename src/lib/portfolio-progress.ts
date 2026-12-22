@@ -2,8 +2,8 @@ import { PORTFOLIO, type PortfolioItem } from "@/lib/my-path-data";
 import type { Tier } from "@/lib/roles";
 
 /**
- * A girl's portfolio checklist for her tier (both tiers' pieces if an admin hasn't set her tier
- * yet), and how many are done. Shared by My Path and her home page, so both always
+ * A student's portfolio checklist for their tier (both tiers' pieces if an admin hasn't set their tier
+ * yet), and how many are done. Shared by My Path and their home page, so both always
  * show the same count. No server-only code here.
  */
 export function portfolioProgress(

@@ -4,8 +4,8 @@ import { REACTIONS } from "@/lib/community-rules";
 import { toggleReaction } from "./comment-actions";
 
 /**
- * Reactions. Each person sees which reactions she gave. Only the poster sees how
- * many her post got: nobody else sees a count to compare (Settled Plan, Nov 10).
+ * Reactions. Each person sees which reactions they gave. Only the poster sees how
+ * many their post got: nobody else sees a count to compare (Settled Plan, Nov 10).
  * Plain forms, so they work without JavaScript. Also on a project's Notes and Discussion tab
  *, for the group's posts shown there.
  */
@@ -13,7 +13,7 @@ export function PostReactions({ post }: { post: CommunityPost }) {
   const counts = post.reactionCounts;
   const total = counts ? REACTIONS.reduce((n, r) => n + counts[r.kind], 0) : 0;
   // A suspended student, or a parent whose reaction setting changed (Nov 28), sees only
-  // the reactions she already gave, so she can take them back
+  // the reactions they already gave, so they can take them back
   const buttons = post.canReact
     ? REACTIONS
     : (post.paused || post.viewerRole === "parent") && post.status === "visible"
@@ -37,7 +37,7 @@ export function PostReactions({ post }: { post: CommunityPost }) {
                 }
               >
                 <ReactionIcon kind={r.kind} given={given} />
-                {/* The button's name is the word ("Heart"); "pressed" tells screen readers it's hers */}
+                {/* The button's name is the word ("Heart"); "pressed" tells screen readers it's theirs */}
                 {r.label}
                 {given && <span aria-hidden="true"> · You</span>}
               </button>
@@ -61,9 +61,9 @@ export function PostReactions({ post }: { post: CommunityPost }) {
 
 /**
  * Each reaction's look (color pass 2): a rounded button with a colored outline, an
- * icon and its word (no emoji in the designed screens, brand rule). Hers is filled cream, its
+ * icon and its word (no emoji in the designed screens, brand rule). Theirs is filled cream, its
  * icon filled in, and marked "You". Clap's black icon is never filled saffron (brand rule:
- * saffron never next to black); the cream button and "You" show it's hers.
+ * saffron never next to black); the cream button and "You" show it's theirs.
  */
 const REACTION_STYLE = {
   heart: { border: "border-brand", icon: "text-brand", fill: "fill-brand" },

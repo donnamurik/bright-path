@@ -10,8 +10,8 @@ import { liftSuspension, suspendStudent } from "./standing-actions";
 /**
  * Admin, on Review: Suspend the student who wrote a held item or a reported one (
  * part 2), at the admins' discretion: repeated problems or something especially harmful. Asks
- * first, on the page (no pop-up window), saying what she'll see. (There's no separate warning:
- * a rules reminder is shown to her automatically when something is held.)
+ * first, on the page (no pop-up window), saying what they'll see. (There's no separate warning:
+ * a rules reminder is shown to them automatically when something is held.)
  */
 export function StandingControls({
   personId,
@@ -65,7 +65,7 @@ export function StandingControls({
             Suspend {name}?
           </p>
           <p className="text-sm text-ink">
-            She can still read everything and use Report, but can&rsquo;t post, comment or react until it ends. She sees
+            They can still read everything and use Report, but can&rsquo;t post, comment or react until it ends. They see
             a notice saying until when. It&rsquo;s recorded in the audit log.
           </p>
           <div className="flex flex-wrap gap-2">

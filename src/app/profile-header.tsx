@@ -7,12 +7,12 @@ import { PersonPicture } from "@/app/person-picture";
 
 /**
  * The top of a profile (color pass 2): one black card, the page's one bold block.
- * Her picture large, with a ring in her first career field's color; her name and pronouns; a
- * small lemon label (lemon only on black); and white chips with black text for her grade and
+ * Their picture large, with a ring in their first career field's color; their name and pronouns; a
+ * small lemon label (lemon only on black); and white chips with black text for their grade and
  * career field. The field's dot is extra: its name always shows.
  * The ring has a thin white gap on both sides, so it never touches the black card or a staff
  * member's black initials circle (brand rule: saffron never next to black).
- * On her own profile, a student's picture has a red pen in its corner that opens her avatar
+ * On their own profile, a student's picture has a red pen in its corner that opens their avatar
  * builder (editAvatarHref, Nov 28).
  */
 export function ProfileHeader({
@@ -31,9 +31,9 @@ export function ProfileHeader({
   pronouns?: string | null;
   /** Small facts, such as "11th–12th Grade" */
   chips?: string[];
-  /** Her first career field (a value like "tech"), for the ring and a chip */
+  /** Their first career field (a value like "tech"), for the ring and a chip */
   field?: string | null;
-  /** Her own profile only: where the pen on her picture goes (the avatar builder) */
+  /** Their own profile only: where the pen on their picture goes (the avatar builder) */
   editAvatarHref?: string;
 }) {
   const color = fieldColor(field);

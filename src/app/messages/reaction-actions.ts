@@ -11,9 +11,9 @@ import { isNoticeReaction, type NoticeReaction } from "@/lib/parent-notice-limit
 export type NoticeReactionState = { error: string | null; reaction: NoticeReaction | null };
 
 /**
- * A parent reacts to a staff message she received (Dec 10), or takes her reaction back
+ * A parent reacts to a staff message they received (Dec 10), or takes their reaction back
  * by pressing the same one again. Only parents, never while an admin uses "View as", and only on
- * her own row (a message that wasn't sent to her changes nothing).
+ * their own row (a message that wasn't sent to their changes nothing).
  */
 export async function reactToNotice(previous: NoticeReactionState, formData: FormData): Promise<NoticeReactionState> {
   const me = await getCurrentProfile();
@@ -53,8 +53,8 @@ export async function reactToNotice(previous: NoticeReactionState, formData: For
       console.error("Saving a parent's reaction failed:", set.error.message);
       return failed;
     }
-    if (set.data.length === 0) return failed; // not a message sent to her
-    // Reacting means she saw it (from the home page, she sees its title): count it in "Seen by"
+    if (set.data.length === 0) return failed; // not a message sent to them
+    // Reacting means they saw it (from the home page, they see its title): count it in "Seen by"
     if (!set.data[0].seen_at) {
       const seen = await adminDb
         .from("parent_notice_recipients")

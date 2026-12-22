@@ -12,7 +12,7 @@ import { CheckinList } from "@/app/peer-group/checkin-list";
 
 /**
  * A morning peer group's page (Dec 16): opened from its card on My Groups, like a career
- * group. Its girls, its group chat, and for its peer leader (and admins, read-only) the check-ins
+ * group. Its students, its group chat, and for its peer leader (and admins, read-only) the check-ins
  * for the next Saturday. No role notes (Dec 16: peer leaders are trained, the program director may add one).
  */
 export function PeerGroupView({
@@ -25,25 +25,25 @@ export function PeerGroupView({
 }: {
   profile: Profile;
   group: PeerGroup;
-  /** She's this group's peer leader */
+  /** They're this group's peer leader */
   leads: boolean;
   saturday: { day: string; title: string | null } | null;
   /** Who's checked in for that Saturday; null if it couldn't load; undefined if not shown */
   checked?: Set<string> | null;
   readOnly: boolean;
 }) {
-  const girls = group.girls;
-  const others = girls.filter((g) => g.id !== group.leaderId);
+  const students = group.students;
+  const others = students.filter((g) => g.id !== group.leaderId);
   const showCheckins = leads || profile.role === "admin";
   return (
     <>
       <div className="rounded-lg border border-grey/40 border-t-[6px] border-t-teal bg-white p-5 text-ink">
         <PageHeading eyebrow="Peer Group" title={group.name} />
-        {girls.length > 0 && (
+        {students.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <AvatarStack people={girls.slice(0, 6)} size="sm" />
+            <AvatarStack people={students.slice(0, 6)} size="sm" />
             <p className="text-sm font-bold">
-              {girls.length === 1 ? "1 girl" : `${girls.length} girls`}
+              {students.length === 1 ? "1 student" : `${students.length} students`}
               {group.leader ? ` · Peer leader: ${group.leader.name}` : ""}
             </p>
           </div>
@@ -77,13 +77,13 @@ export function PeerGroupView({
                 {!saturday
                   ? "No Saturday is planned right now. Check-ins will show here before the next one."
                   : leads
-                    ? "Tick each girl you've checked in with before Saturday. Staff see the count."
-                    : "The peer leader ticks each girl she's checked in with before Saturday."}
+                    ? "Tick each student you've checked in with before Saturday. Staff see the count."
+                    : "The peer leader ticks each student they've checked in with before Saturday."}
               </HelpNote>
               <CheckinList
                 groupId={group.id}
                 saturday={saturday?.day ?? null}
-                girls={others}
+                students={others}
                 checked={[...(checked ?? [])]}
                 readOnly={readOnly || !leads}
               />
@@ -96,11 +96,11 @@ export function PeerGroupView({
         <h2 id="people-heading" className="font-display text-2xl font-black text-ink">
           In This Group
         </h2>
-        {girls.length === 0 ? (
+        {students.length === 0 ? (
           <p className="mt-3 text-ink">Nobody is in this group yet.</p>
         ) : (
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-            {[...girls]
+            {[...students]
               .sort((a, b) => Number(b.id === group.leaderId) - Number(a.id === group.leaderId))
               .map((g) => (
                 <li key={g.id}>

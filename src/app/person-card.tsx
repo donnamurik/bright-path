@@ -7,7 +7,7 @@ import { PersonPicture } from "./person-picture";
 /**
  * A small card for a person: picture, name (linking to their profile), role and
  * pronouns, plus an optional line such as interests. Adults always show their role, so a
- * girl can tell at a glance who's an adult (Settled Plan, Nov 10).
+ * student can tell at a glance who's an adult (Settled Plan, Nov 10).
  */
 export function PersonCard({
   person,
@@ -23,7 +23,7 @@ export function PersonCard({
     pronouns?: string | null;
     /** Mentors: shown as "Industry Mentor" or "College Mentor" (Nov 24) */
     mentor_kind?: MentorKind | null;
-    /** Girls: shown as "Peer Leader" */
+    /** Students: shown as "Peer Leader" */
     is_peer_leader?: boolean | null;
   };
   detail?: string | null;

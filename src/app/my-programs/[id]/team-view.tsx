@@ -17,7 +17,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * A project team's page (the Capstone Challenge): its
- * brief (the project, with its client and what the team delivers), each girl's role, the team's
+ * brief (the project, with its client and what the team delivers), each student's role, the team's
  * industry mentor (who plays the client), the Capstone Challenge milestones, and the buttons to
  * the project space and the group chat. A team has no Saturdays or plan of its own.
  */
@@ -33,7 +33,7 @@ export function TeamView({
   group: GroupPage;
   project: ProjectSummary | null;
   milestones: { day: string; challenge: string }[] | null;
-  /** Each girl's role on the team */
+  /** Each student's role on the team */
   roleOf: Map<string, string>;
   today: string;
 }) {
@@ -64,7 +64,7 @@ export function TeamView({
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <AvatarStack people={group.students.slice(0, 6)} size="sm" />
             <p className="text-sm font-bold">
-              {group.students.length === 1 ? "1 girl" : `${group.students.length} girls`}
+              {group.students.length === 1 ? "1 student" : `${group.students.length} students`}
               {adults > 0 && ` with ${adults === 1 ? "1 adult" : `${adults} adults`}`}
             </p>
           </div>

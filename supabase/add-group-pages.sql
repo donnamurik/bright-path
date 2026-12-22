@@ -1,9 +1,9 @@
 -- =====================================================================
 -- Bright Path groups (decided Nov 22). The groups are the career field project
--- groups: each girl spends the Saturdays on her group's project with the field's mentor and
--- the other girls. Some Saturdays are workshops (a partner company hosts them) or site visits.
+-- groups: each student spends the Saturdays on their group's project with the field's mentor and
+-- the other students. Some Saturdays are workshops (a partner company hosts them) or site visits.
 --  - class_mentors: the mentors assigned to a group (like class_instructors for facilitators).
---    Group mentors can see the group's page, Saturdays and girls (first name and last
+--    Group mentors can see the group's page, Saturdays and students (first name and last
 --    initial), and edit its summary, plan and Saturday details, like its facilitators.
 --    (Mentors are still linked to individual students too, in mentor_links.)
 --  - classes.curriculum: the group's plan for the season (simple text: headings, bullets,
@@ -74,7 +74,7 @@ Helpful link: https://developer.mozilla.org/en-US/docs/Learn$plan$
 where name = 'Tech Explorers' and curriculum is null;
 
 update public.classes set curriculum = $plan$# Our Project
-Plan and run a short event that helps younger girls feel confident speaking up.$plan$
+Plan and run a short event that helps younger students feel confident speaking up.$plan$
 where name = 'Leadership Circle' and curriculum is null;
 
 -- Two of Tech Explorers' sessions are a workshop and a site visit, with "This week" notes

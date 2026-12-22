@@ -3,8 +3,8 @@ import type { Profile } from "@/lib/roles";
 import { getPausedUntil } from "@/lib/standing";
 
 /**
- * On the Community page, for a suspended student (part 2): that her posting is
- * paused, and until when. She can still read everything and use Report. Shown on the page,
+ * On the Community page, for a suspended student (part 2): that their posting is
+ * paused, and until when. They can still read everything and use Report. Shown on the page,
  * not in the layout, because pages refresh on every visit, so a lifted pause never lingers.
  * The wording is a placeholder for the program director (src/lib/consequences.ts).
  */

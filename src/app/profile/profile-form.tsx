@@ -17,7 +17,7 @@ export type ProfileValues = {
   careerFields: string[];
   /** undefined: no LinkedIn field for this person (parents) */
   linkedin?: string;
-  /** Girls: whether she ticked "I'm 16 or older"; undefined for adults (no tick needed) */
+  /** Students: whether they ticked "I'm 16 or older"; undefined for adults (no tick needed) */
   linkedinAgeOk?: boolean;
 };
 
@@ -112,7 +112,7 @@ export function ProfileForm({
                 ))}
               </datalist>
               <span id="pronouns-hint" className="mt-1 block font-normal text-ink/80">
-                For example she/her or they/them.
+                For example she/her, he/him or they/them.
               </span>
               <FieldError id="pronouns" message={err.pronouns} />
             </label>
@@ -192,7 +192,7 @@ export function ProfileForm({
           </Card>
 
           {initial.linkedin !== undefined && (
-            // Adults (Dec 12), and girls 16 or older once they tick it (Dec 14)
+            // Adults (Dec 12), and students 16 or older once they tick it (Dec 14)
             <Card title="Professional Link" icon={Link2} edge="border-t-teal" iconColor="text-teal">
               <label className="font-bold text-ink">
                 LinkedIn profile
@@ -212,7 +212,7 @@ export function ProfileForm({
                 <FieldError id="linkedin" message={err.linkedin} />
               </label>
               {initial.linkedinAgeOk !== undefined && (
-                // Girls (Dec 8 and 14): LinkedIn's own minimum age is 16; the app never asks for a birth date
+                // Students (Dec 8 and 14): LinkedIn's own minimum age is 16; the app never asks for a birth date
                 <label className="mt-3 flex min-h-11 items-start gap-3 font-bold text-ink">
                   <input
                     type="checkbox"
@@ -300,7 +300,7 @@ const LEAVE_MESSAGE = "You have changes you haven't saved. Leave this page witho
 
 /**
  * While there are unsaved changes, ask before leaving My profile (from the code review, Nov 28):
- * the pen on her picture now opens the avatar page, which used to be part of this form. Covers
+ * the pen on their picture now opens the avatar page, which used to be part of this form. Covers
  * links in the app (checked before Next.js moves to the next page) and closing or reloading the tab.
  */
 function useLeaveWarning(unsaved: boolean) {

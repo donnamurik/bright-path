@@ -33,9 +33,9 @@ export type OpenReport = {
   /** A post's photo, so admins can check it (photos are never sent to Claude) */
   photo: ReviewPhoto;
   /** The student who reported it also blocked the writer, so staff can follow up.
-   *  Kept on the report, so it stays even if she unblocks later. */
+   *  Kept on the report, so it stays even if they unblock later. */
   alsoBlocked: boolean;
-  /** ...and the block is still in place (she hasn't unblocked) */
+  /** ...and the block is still in place (they haven't unblocked) */
   stillBlocked: boolean;
   /** visible, held or hidden; null when the item was removed */
   itemStatus: "visible" | "held" | "hidden" | null;
@@ -44,7 +44,7 @@ export type OpenReport = {
   postLink: string | null;
   /** The group chat or one-on-one conversation to open, for a message that's still there */
   chatLink: string | null;
-  /** A one-on-one message between two girls, not a group chat message */
+  /** A one-on-one message between two students, not a group chat message */
   direct: boolean;
   reporter: Person;
   author: Person;
@@ -468,7 +468,7 @@ export type ReviewCounts = {
  */
 /**
  * The kinds of automatic-check records shown as "Plan, Private Text and Chat Alerts" on Review:
- * held group plan edits, safety signals in a girl's private My Path and
+ * held group plan edits, safety signals in a student's private My Path and
  * group chat messages the check stopped. One list, so the alert list, the
  * counts and "Mark as reviewed" always agree.
  */
@@ -487,7 +487,7 @@ export type GroupAlert = {
   private: boolean;
   /** A group chat message the check stopped: it wasn't sent */
   chat: boolean;
-  /** ...in a one-on-one conversation between two girls, not a group chat */
+  /** ...in a one-on-one conversation between two students, not a group chat */
   direct: boolean;
 };
 

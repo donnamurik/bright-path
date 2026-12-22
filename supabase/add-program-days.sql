@@ -5,7 +5,7 @@
 --   session_name  the session's own name ("Find Your Voice"), added by add-session-names.sql
 --   skill      the skill of the day (the day's skill badge)
 --   spotlight  the career field in the spotlight (null: every field, or each team's own)
---   good_to_know  a short note for girls and families (arrival, what to bring or wear)
+--   good_to_know  a short note for students and families (arrival, what to bring or wear)
 -- Each group's session on that local day shows these. Program information, not personal
 -- information: anyone logged in can read it. Only our server changes it (admins, on the
 -- Schedule page).

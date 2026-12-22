@@ -20,7 +20,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Adding or editing a group's project: its name, career field, description and
- * steps, with a live preview of what the girls see and Feedback for the Girls beside it (
+ * steps, with a live preview of what the students see and Feedback for the Students beside it (
  * Dec 10). For the group's facilitators, its mentors and admins only (anyone else gets "not
  * found"); "View as" is read-only. Every save goes through the automatic check
  * (src/app/projects/actions.ts).
@@ -84,7 +84,7 @@ async function Edit({ params }: { params: Params }) {
                   <MessageSquareText className="size-5 text-white" />
                 </span>
                 <h2 id="feedback-heading" className="font-display text-xl font-black text-ink">
-                  Feedback for the Girls
+                  Feedback for the Students
                 </h2>
               </div>
               <div className="px-5 pb-5">

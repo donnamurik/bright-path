@@ -12,7 +12,7 @@ const button = mainButton;
 
 /**
  * The message box at the bottom of a group chat or a one-on-one conversation. Text
- * only. A message the automatic check stops keeps its text in the box, with the reason, so she
+ * only. A message the automatic check stops keeps its text in the box, with the reason, so they
  * can change it.
  *  - place: the group's id (groupId) or the conversation's id (conversationId)
  *  - label: who it goes to, for the form's name ("Coding Club", "Ava R.")
@@ -25,7 +25,7 @@ export function ChatForm({ place, label }: { place: { groupId: string } | { conv
   });
   const box = useRef<HTMLTextAreaElement>(null);
   const [emojis, setEmojis] = useState(false);
-  /** Puts the emoji where she's typing (or at the end), and goes back to the box */
+  /** Puts the emoji where they're typing (or at the end), and goes back to the box */
   const addEmoji = (emoji: string) => {
     const el = box.current;
     if (!el) return;
@@ -135,7 +135,7 @@ export function RemoveMessageButton({ messageId, label }: { messageId: string; l
 }
 
 /**
- * A girl turns one-on-one messages on or off. Says plainly what that means first
+ * A student turns one-on-one messages on or off. Says plainly what that means first
  * (NN/g teen guideline #106).
  */
 export function DirectMessagesSwitch({ on }: { on: boolean }) {
@@ -145,8 +145,8 @@ export function DirectMessagesSwitch({ on }: { on: boolean }) {
     <div className="mt-3 grid gap-2">
       <p className="text-ink">
         {on
-          ? "One-on-one messages are on. Girls in Bright Path who also have them on can message you, and you can message them."
-          : "One-on-one messages are off. Turn them on to message other girls in Bright Path who have them on too. Staff can read these messages, and every message is checked to keep everyone safe."}
+          ? "One-on-one messages are on. Students in Bright Path who also have them on can message you, and you can message them."
+          : "One-on-one messages are off. Turn them on to message other students in Bright Path who have them on too. Staff can read these messages, and every message is checked to keep everyone safe."}
       </p>
       <div>
         <button

@@ -76,7 +76,7 @@ export async function saveProfile(_previous: ProfileState, formData: FormData): 
     linkedin = typed ? cleanLinkedIn(typed) : null;
     ageOk = formData.get("linkedinAgeOk") === "on";
     if (typed && !linkedin) errors.linkedin = "LinkedIn: please paste your profile's address, like https://www.linkedin.com/in/your-name.";
-    // Girls: only with "I'm 16 or older" ticked (LinkedIn's own minimum age; no birth dates, Nov 6)
+    // Students: only with "I'm 16 or older" ticked (LinkedIn's own minimum age; no birth dates, Nov 6)
     else if (linkedin && needsAgeTick(me.profile.role) && !ageOk) {
       errors.linkedinAgeOk =
         "Please tick \u201cI\u2019m 16 or older\u201d to show your LinkedIn link, or empty the LinkedIn box to remove it. LinkedIn is only for people 16 and older.";
@@ -117,7 +117,7 @@ export type AvatarState = { message: string | null; error: string | null };
 /**
  * Saves a student's avatar, from its own page (/profile/avatar, Nov 28). The choices are
  * checked against the curated lists (readAvatar); only students have avatars. Saves through
- * her own login, like saveProfile, and is blocked while an admin is using "View as".
+ * their own login, like saveProfile, and is blocked while an admin is using "View as".
  */
 export async function saveAvatar(_previous: AvatarState, formData: FormData): Promise<AvatarState> {
   const me = await getCurrentProfile();

@@ -9,7 +9,7 @@ import { useCommunitySeen } from "./community-seen";
 
 /**
  * Phones only: the tab bar fixed to the bottom of the screen, like the apps
- * the girls already use. The tabs come from TABS in src/lib/nav.ts; the ☰ menu keeps
+ * the students already use. The tabs come from TABS in src/lib/nav.ts; the ☰ menu keeps
  * everything else.
  *  - Each tab has an icon AND a word, and is at least 56px tall (easy to tap)
  *  - The tab you're on has a red bar and red icon, and is announced to screen readers

@@ -11,14 +11,14 @@ import { ChatReactions } from "./chat-reactions";
 
 /**
  * The messages of a group chat or a one-on-one conversation, oldest at the
- * top. Everyone can report a message (not their own); a girl reporting another girl can also
- * block her; admins can remove a message. "View as" is read-only. Nobody's contact details are
+ * top. Everyone can report a message (not their own); a student reporting another student can also
+ * block them; admins can remove a message. "View as" is read-only. Nobody's contact details are
  * ever shown.
  * Design (Dec 10, option 5B): one thread, grouped by day, each message with its avatar;
- * her own rows are tinted cream with a red edge, adults have a small role tag, and "You" always
+ * their own rows are tinted cream with a red edge, adults have a small role tag, and "You" always
  * says whose it is.
  *  - back: this page, to come back to after a report with a block
- *  - canReact: she may react to messages: the same people who may send one here now
+ *  - canReact: they may react to messages: the same people who may send one here now
  */
 export function ChatThread({
   messages,
@@ -71,7 +71,7 @@ export function ChatThread({
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap items-center gap-x-2 text-sm">
                           <span className="font-bold">{mine ? "You" : who}</span>
-                          {/* Adults always show their role; a peer leader shows her tag */}
+                          {/* Adults always show their role; a peer leader shows their tag */}
                           {m.author && (m.author.role !== "student" || personTag(m.author)) && (
                             <span className="inline-block rounded border border-ink px-1.5 text-xs font-bold uppercase tracking-[0.14em]">
                               {personTag(m.author) ?? ROLE_LABEL[m.author.role]}

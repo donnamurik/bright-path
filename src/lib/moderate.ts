@@ -98,7 +98,7 @@ async function saveResult(input: Input, result: CheckResult): Promise<string | n
  * a post or comment with "I'm worried someone isn't safe" ("reported").
  *
  * Who gets it (decided Nov 15): everyone with the admin role. The program director will be an admin,
- * along with anyone she adds to the review team later. While the prototype has only demo
+ * along with anyone they add to the review team later. While the prototype has only demo
  * data, that means the demo admin accounts (@messagebird.dev). Later, possibly a separate
  * "review team" list, if not every admin should get alerts (an open question).
  *
@@ -146,8 +146,8 @@ async function alertByEmail(reference: string | null, why: "held" | "reported" |
           ? "<p>Something written in Bright Path may mean a student needs help or is in danger. " +
             "It has been held, and nobody else can see it.</p>"
           : why === "private"
-            ? "<p>Something a student wrote in her private My Path may mean she needs help or is in danger. " +
-              "Only she can see it there; it's on the Review tab for a staff member to follow up.</p>"
+            ? "<p>Something a student wrote in their private My Path may mean they need help or are in danger. " +
+              "Only they can see it there; it's on the Review tab for a staff member to follow up.</p>"
             : "<p>Someone in Bright Path reported a post or comment because they're worried " +
               "a person isn't safe.</p>") +
         "<p>Please open <strong>Review</strong> in the Bright Path app as soon as you can.</p>" +

@@ -6,8 +6,8 @@ import { saveSettings, type SettingsState } from "./actions";
 const initialState: SettingsState = { message: null, error: null };
 
 /**
- * Notification Settings. Each choice says what she'll get and how often before
- * she turns it on (teen guidelines, NN/g #106). readOnly: an admin using "View as".
+ * Notification Settings. Each choice says what they'll get and how often before
+ * they turn it on (teen guidelines, NN/g #106). readOnly: an admin using "View as".
  */
 export function SettingsForm({
   emailOn,

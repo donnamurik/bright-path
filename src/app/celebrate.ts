@@ -1,8 +1,8 @@
 /**
- * Confetti when a girl ticks something off (Dec 12), in the browser only. Brand colors (no
+ * Confetti when a student ticks something off (Dec 12), in the browser only. Brand colors (no
  * deep red), about two seconds, never blocks a click (canvas-confetti's layer ignores the mouse).
  * Nothing moves for anyone whose device asks for less motion: the page shows its "Nice work!"
- * message instead. A bigger burst when she finishes a whole phase.
+ * message instead. A bigger burst when they finish a whole phase.
  * Returns true if confetti fell.
  */
 export async function celebrate(big = false): Promise<boolean> {

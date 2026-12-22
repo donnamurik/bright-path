@@ -9,7 +9,7 @@ import { throwIfTimedOut } from "@/lib/time-limits";
 import type { AudienceOptions } from "@/lib/parent-notice-limits";
 
 
-/** How long a parent message stays marked "New" after she first sees it */
+/** How long a parent message stays marked "New" after they first see it */
 const NEW_FOR_MS = 15 * 60 * 1000;
 export { NOTICE_BODY_LIMIT, NOTICE_TITLE_LIMIT, type AudienceOptions } from "@/lib/parent-notice-limits";
 import { isNoticeReaction, NOTICE_REACTIONS, type NoticeReaction } from "@/lib/parent-notice-limits";
@@ -18,7 +18,7 @@ import { isNoticeReaction, NOTICE_REACTIONS, type NoticeReaction } from "@/lib/p
  * Staff-to-parent messages, "From the Bright Path Team".
  *  - One-way: facilitators and admins send (never mentors); parents read. No replies in the app.
  *  - To one group's parents (facilitators: only their own groups), all Bright Path parents
- *    (admins only), or one girl's family.
+ *    (admins only), or one student's family.
  *  - The parents it went to are saved when it's sent, so "Seen by 12 of 15" stays right.
  *  - Read and written with the secret key, after checking who is asking (tables in
  *    supabase/add-parent-notices.sql; the browser can only read, by the rules in policies.sql).
@@ -61,9 +61,9 @@ async function sendableGroups(profile: Profile): Promise<{ id: string; name: str
   return (data ?? []) as { id: string; name: string }[];
 }
 
-/** Girls this person may message the family of: in their groups (admins: any girl), with a parent linked */
-async function sendableGirls(profile: Profile, groupIds: string[]): Promise<string[]> {
-  const girls =
+/** Students this person may message the family of: in their groups (admins: any student), with a parent linked */
+async function sendableStudents(profile: Profile, groupIds: string[]): Promise<string[]> {
+  const students =
     profile.role === "admin"
       ? await adminDb
           .from("profiles")
@@ -72,24 +72,24 @@ async function sendableGirls(profile: Profile, groupIds: string[]): Promise<stri
           .then(({ data, error }) => {
             if (error) {
               throwIfTimedOut();
-              throw new Error(`Loading girls failed: ${error.message}`);
+              throw new Error(`Loading students failed: ${error.message}`);
             }
             return (data ?? []).map((r) => r.id as string);
           })
       : await pick("enrollments", "student_id", "class_id", groupIds);
-  const withParents = new Set(await pick("guardian_links", "student_id", "student_id", girls));
-  return girls.filter((id) => withParents.has(id));
+  const withParents = new Set(await pick("guardian_links", "student_id", "student_id", students));
+  return students.filter((id) => withParents.has(id));
 }
 
 /** What the "To" list offers this person (only facilitators and admins call it) */
 export async function audienceOptions(profile: Profile): Promise<AudienceOptions> {
   const groups = await sendableGroups(profile);
-  const girlIds = await sendableGirls(
+  const studentIds = await sendableStudents(
     profile,
     groups.map((g) => g.id),
   );
-  const names = await getAuthors(profile, girlIds);
-  const families = girlIds
+  const names = await getAuthors(profile, studentIds);
+  const families = studentIds
     .flatMap((id) => {
       const g = names.get(id);
       return g ? [{ studentId: id, label: `${g.first_name} ${g.last_name}’s family` }] : [];
@@ -116,20 +116,20 @@ export async function parentsFor(profile: Profile, audience: Audience): Promise<
   const groups = await sendableGroups(profile);
   if (audience.kind === "group") {
     if (!groups.some((g) => g.id === audience.classId)) return null;
-    const girls = await pick("enrollments", "student_id", "class_id", [audience.classId]);
-    return pick("guardian_links", "parent_id", "student_id", girls);
+    const students = await pick("enrollments", "student_id", "class_id", [audience.classId]);
+    return pick("guardian_links", "parent_id", "student_id", students);
   }
-  const girls = await sendableGirls(
+  const students = await sendableStudents(
     profile,
     groups.map((g) => g.id),
   );
-  if (!girls.includes(audience.studentId)) return null;
+  if (!students.includes(audience.studentId)) return null;
   return pick("guardian_links", "parent_id", "student_id", [audience.studentId]);
 }
 
 /**
  * How many messages a parent hasn't seen yet, for the black number on Messages and the notice on
- * her home page (Nov 28). Looked up once per page visit. 0 if the lookup fails: a missing
+ * their home page (Nov 28). Looked up once per page visit. 0 if the lookup fails: a missing
  * number is better than a broken menu.
  */
 export const unseenNoticeCount = cache(async (parentId: string): Promise<number> => {
@@ -153,13 +153,13 @@ export type ParentNotice = {
   senderName: string;
   /** Not seen before, or first seen in the last 15 minutes: shown as "New" */
   isNew: boolean;
-  /** Her own reaction (Dec 10), or null */
+  /** Their own reaction (Dec 10), or null */
   reaction: NoticeReaction | null;
 };
 
 /**
- * A parent's messages, newest first. The ones she hadn't seen are marked seen now (she's
- * opening her Messages page with them on screen), but still show "New" this time.
+ * A parent's messages, newest first. The ones they hadn't seen are marked seen now (they're
+ * opening their Messages page with them on screen), but still show "New" this time.
  * Skipped while an admin uses "View as" (markSeen false), so viewing never changes "Seen by".
  */
 export async function noticesForParent(parentId: string, { markSeen }: { markSeen: boolean }): Promise<ParentNotice[]> {
@@ -213,7 +213,7 @@ export async function noticesForParent(parentId: string, { markSeen }: { markSee
         body: n.body,
         created_at: n.created_at,
         senderName: (n.author_id && senderName.get(n.author_id)) || "The Bright Path Team",
-        // Still "New" for 15 minutes after she first sees it, so a live update while she's reading
+        // Still "New" for 15 minutes after they first see it, so a live update while they're reading
         // doesn't take the label away
         isNew: !r.seen_at || Date.now() - Date.parse(r.seen_at) < NEW_FOR_MS,
         reaction: isNoticeReaction(r.reaction) ? r.reaction : null,
@@ -231,7 +231,7 @@ export type SentNotice = {
   senderName: string;
   total: number;
   seen: number;
-  /** The parents who haven't seen it yet, with full names (parents are adults, not girls) */
+  /** The parents who haven't seen it yet, with full names (parents are adults, not students) */
   notSeen: { id: string; name: string }[];
   /** Email copies by delivery status, or null if it wasn't emailed */
   email: Record<DeliveryGroup, number> | null;
@@ -242,7 +242,7 @@ export type SentNotice = {
 
 /**
  * Messages sent to parents, newest first, with "Seen by": admins see all; a facilitator sees
- * the ones she sent and the ones to her groups' parents (the same as the database rule).
+ * the ones they sent and the ones to their groups' parents (the same as the database rule).
  */
 export async function sentNotices(profile: Profile, limit = 30): Promise<SentNotice[]> {
   let query = adminDb
@@ -313,7 +313,7 @@ export async function sentNotices(profile: Profile, limit = 30): Promise<SentNot
         ? "All Bright Path parents"
         : n.audience === "group"
           ? `${group?.name ?? "A group"} parents`
-          : `${name(n.student_id) ?? "A girl"}’s family`;
+          : `${name(n.student_id) ?? "A student"}’s family`;
     let email: SentNotice["email"] = null;
     if (n.emailed) {
       email = { delivered: 0, on_the_way: 0, failed: 0 };

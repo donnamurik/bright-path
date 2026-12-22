@@ -13,12 +13,12 @@ import type { Role } from "@/lib/roles";
 /**
  * Which posts parents can react to (❤️ 👏 ⭐), never comment on (Nov 28):
  *  - "off": none. Parents read only (the Nov 10 rule).
- *  - "daughter-and-staff": their own daughter's posts and posts by staff (facilitators and
- * admins, such as group photos and shout-outs), not other girls' or mentors' posts. The
+ *  - "child-and-staff": their own child's posts and posts by staff (facilitators and
+ * admins, such as group photos and shout-outs), not other students' or mentors' posts. The
  *    middle ground, on for the demo until the program director decides.
  * - "all": every post they can see. Chosen on Dec 11.
  */
-export type ParentReactions = "off" | "daughter-and-staff" | "all";
+export type ParentReactions = "off" | "child-and-staff" | "all";
 export const PARENT_REACTIONS: ParentReactions = "all";
 
 /**
@@ -41,18 +41,18 @@ export function canPost(role: Role): boolean {
 
 /**
  * Who can add a photo to a Community post. Mentors, facilitators and admins always.
- * Girls (Dec 9) only once an admin has ticked her photo permission (from the organization's media
- * release), and each girl's photo waits for a staff member before anyone else sees it.
+ * Students (Dec 9) only once an admin has ticked their photo permission (from the organization's media
+ * release), and each student's photo waits for a staff member before anyone else sees it.
  *  - "adult": add a photo, shown right away (after the text check)
- *  - "girl": add a photo, held for a staff member
- *  - "ask": a girl without photo permission: the form says who to ask
+ *  - "student": add a photo, held for a staff member
+ *  - "ask": a student without photo permission: the form says who to ask
  *  - null: no photos (parents can't post)
  */
-export type PhotoMode = "adult" | "girl" | "ask" | null;
+export type PhotoMode = "adult" | "student" | "ask" | null;
 
 export function photoMode(profile: { role: Role; photo_permission?: boolean | null }): PhotoMode {
   if (profile.role === "mentor" || profile.role === "instructor" || profile.role === "admin") return "adult";
-  if (profile.role === "student") return profile.photo_permission ? "girl" : "ask";
+  if (profile.role === "student") return profile.photo_permission ? "student" : "ask";
   return null;
 }
 
@@ -72,18 +72,18 @@ export type ReactTarget = { authorRole: Role; byMyChild: boolean };
 export function canReact(role: Role, post: ReactTarget, setting: ParentReactions = PARENT_REACTIONS): boolean {
   if (role !== "parent") return true;
   if (setting === "all") return true;
-  if (setting === "daughter-and-staff") return post.byMyChild || isStaff(post.authorRole);
+  if (setting === "child-and-staff") return post.byMyChild || isStaff(post.authorRole);
   return false;
 }
 
 /**
  * The line parents see under the Community heading, worded positively (Nov 28): it's the
- * girls' space, and what they can do there depends on PARENT_REACTIONS.
+ * students' space, and what they can do there depends on PARENT_REACTIONS.
  */
 export function parentCommunityNote(setting: ParentReactions = PARENT_REACTIONS): string {
-  const start = "Community is the girls’ space to share and cheer each other on. You can read every post.";
-  if (setting === "daughter-and-staff")
-    return `${start} Show your support with a reaction on your daughter’s posts and on posts from the Bright Path team.`;
+  const start = "Community is the students’ space to share and cheer each other on. You can read every post.";
+  if (setting === "child-and-staff")
+    return `${start} Show your support with a reaction on your child’s posts and on posts from the Bright Path team.`;
   if (setting === "all") return `${start} Show your support with a reaction on any post.`;
   return start;
 }
@@ -133,10 +133,10 @@ export function canReport(viewerId: string, authorId: string): boolean {
 /**
  * Block, as part of Report. There's no Mute: Bright Path is a small
  * community, so we don't add quiet ways to tune people out. When a student reports another
- * student's post or comment, she can also block that student while staff look into it.
+ * student's post or comment, they can also block that student while staff look into it.
  * A block works both ways (they no longer see each other's posts and comments, so neither can
  * reply), nobody is told, and staff see it with the report on the Review tab.
- * Nobody can block staff or mentors: adults' posts always reach every girl, and a concern
+ * Nobody can block staff or mentors: adults' posts always reach every student, and a concern
  * about an adult goes through Report.
  */
 export function canBlock(role: Role, otherRole: Role): boolean {

@@ -13,8 +13,8 @@ import {
  * If a parent setting changes, update these tests too.
  */
 test.describe("Community rules", () => {
-  const girlsPost = { authorRole: "student" as const, byMyChild: false };
-  const daughtersPost = { authorRole: "student" as const, byMyChild: true };
+  const studentsPost = { authorRole: "student" as const, byMyChild: false };
+  const childsPost = { authorRole: "student" as const, byMyChild: true };
   const staffPost = { authorRole: "instructor" as const, byMyChild: false };
   const adminPost = { authorRole: "admin" as const, byMyChild: false };
   const mentorPost = { authorRole: "mentor" as const, byMyChild: false };
@@ -27,7 +27,7 @@ test.describe("Community rules", () => {
   test("students, facilitators, mentors and admins can comment and react", () => {
     for (const role of ["student", "instructor", "mentor", "admin"] as const) {
       expect(canComment(role, "student")).toBe(true);
-      expect(canReact(role, girlsPost, "off")).toBe(true);
+      expect(canReact(role, studentsPost, "off")).toBe(true);
     }
   });
 
@@ -38,28 +38,28 @@ test.describe("Community rules", () => {
   });
 
   test("parent reactions: off", () => {
-    for (const post of [girlsPost, daughtersPost, staffPost, adminPost, mentorPost]) {
+    for (const post of [studentsPost, childsPost, staffPost, adminPost, mentorPost]) {
       expect(canReact("parent", post, "off")).toBe(false);
     }
   });
 
-  test("parent reactions: middle ground = her daughter's posts and staff posts only", () => {
-    expect(canReact("parent", daughtersPost, "daughter-and-staff")).toBe(true);
-    expect(canReact("parent", staffPost, "daughter-and-staff")).toBe(true);
-    expect(canReact("parent", adminPost, "daughter-and-staff")).toBe(true);
-    expect(canReact("parent", girlsPost, "daughter-and-staff")).toBe(false);
-    expect(canReact("parent", mentorPost, "daughter-and-staff")).toBe(false);
+  test("parent reactions: middle ground = their child's posts and staff posts only", () => {
+    expect(canReact("parent", childsPost, "child-and-staff")).toBe(true);
+    expect(canReact("parent", staffPost, "child-and-staff")).toBe(true);
+    expect(canReact("parent", adminPost, "child-and-staff")).toBe(true);
+    expect(canReact("parent", studentsPost, "child-and-staff")).toBe(false);
+    expect(canReact("parent", mentorPost, "child-and-staff")).toBe(false);
   });
 
   test("parent reactions: all posts", () => {
-    for (const post of [girlsPost, daughtersPost, staffPost, adminPost, mentorPost]) {
+    for (const post of [studentsPost, childsPost, staffPost, adminPost, mentorPost]) {
       expect(canReact("parent", post, "all")).toBe(true);
     }
   });
 
   test("the parents' note matches the setting", () => {
     expect(parentCommunityNote("off")).not.toContain("reaction");
-    expect(parentCommunityNote("daughter-and-staff")).toContain("your daughter’s posts");
+    expect(parentCommunityNote("child-and-staff")).toContain("your child’s posts");
     expect(parentCommunityNote("all")).toContain("any post");
   });
 });

@@ -1,8 +1,8 @@
 -- =====================================================================
 -- Block, as part of Report (decided Nov 19).
 --  - There's no Mute, and nobody can block staff or mentors: adults' posts always reach
---    every girl, and a concern about an adult goes through Report.
---  - When a student reports another student's post or comment, she can also block that
+--    every student, and a concern about an adult goes through Report.
+--  - When a student reports another student's post or comment, they can also block that
 --    student while staff look into it. The block is saved with the report (report_id), so
 --    staff see it on the Review tab and can follow up in person.
 --  - A block works both ways: the two students no longer see each other's posts and
@@ -10,7 +10,7 @@
 --    Admins and the Review tab always see everything. News is never affected.
 --  - Only our server (secret key) adds or removes rows, after checking who's asking
 --    (src/app/community/moderation-actions.ts, src/app/blocked/actions.ts). Each student
---    can read her own list; admins can read every list, for safety reviews.
+--    can read their own list; admins can read every list, for safety reviews.
 --
 -- Run once in the Supabase SQL Editor, after add-reports.sql and BEFORE policies.sql
 -- (policies.sql adds the rules that let people read their own list). Safe to run again.

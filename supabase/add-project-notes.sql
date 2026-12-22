@@ -3,8 +3,8 @@
 -- project and its steps, shared notes the whole group edits, and the group's discussion (its
 -- Community posts, so reporting, blocking, suspensions and the automatic check all apply).
 --  - projects.notes: the shared notes (simple text: headings, bullets, links), with who last
---    updated them and when. The group's girls, mentors, facilitators and admins edit them;
---    suspended girls can read but not edit. Every save goes through the automatic check.
+--    updated them and when. The group's students, mentors, facilitators and admins edit them;
+--    suspended students can read but not edit. Every save goes through the automatic check.
 --  - Who reads: the same as the project (policies.sql, "read: people in the group"), so the
 --    read rules don't change. Only our server saves, after its checks.
 --

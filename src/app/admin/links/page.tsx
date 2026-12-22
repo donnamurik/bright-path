@@ -52,7 +52,7 @@ async function AdminLinks() {
               Program Chat Links
             </h2>
             <p className="mt-2 text-ink">
-              Girls see these on their home page and in Messages. Each group&rsquo;s own Slack channel is set on that
+              Students see these on their home page and in Messages. Each group&rsquo;s own Slack channel is set on that
               group&rsquo;s Edit page. Only organization-run channels that Bright Path staff can see.
             </p>
             <ProgramChatLinksForm slack={chat.slack ?? ""} whatsapp={chat.whatsapp ?? ""} />

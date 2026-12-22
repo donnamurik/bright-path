@@ -6,8 +6,8 @@ import { isSessionKind, type SessionKind } from "@/lib/group-limits";
 import { isUuid } from "@/lib/text";
 
 /**
- * Bright Path groups: the career field project groups. Each girl
- * spends the Saturdays on her group's project with the field's mentor and the other girls;
+ * Bright Path groups: the career field project groups. Each student
+ * spends the Saturdays on their group's project with the field's mentor and the other students;
  * some Saturdays are workshops or site visits.
  *  - Who sees a group: its students, facilitators and assigned mentors, and admins (the same
  * as the database's can_see_class, without parents: parents get My Child).
@@ -30,7 +30,7 @@ export type Person = {
   nickname: string | null;
   /** Mentors: industry or college mentor (Nov 24) */
   mentor_kind?: MentorKind | null;
-  /** Girls: a peer leader */
+  /** Students: a peer leader */
   is_peer_leader?: boolean;
 };
 
@@ -74,7 +74,7 @@ export type GroupPage = GroupSummary & {
   canEdit: boolean;
 };
 
-/** The groups this person can open: hers (students), the ones they facilitate or mentor, or all (admins). */
+/** The groups this person can open: theirs (students), the ones they facilitate or mentor, or all (admins). */
 export async function myGroupIds(profile: Profile): Promise<string[] | null> {
   // Mentors: only the groups they're assigned to, not every group their mentees are in.
   // Parents: their child's groups. Parents don't open the group pages (they get My Child),
@@ -113,7 +113,7 @@ export async function groupAdults(classIds: string[]) {
   if (classIds.length === 0) return { facilitators: new Map<string, string[]>(), mentors: new Map<string, string[]>() };
   const [instructors, mentors] = await Promise.all([
     adminDb.from("class_instructors").select("class_id, instructor_id").in("class_id", classIds),
-    // Only mentors whose training is complete: girls don't see a mentor before then (Nov 24)
+    // Only mentors whose training is complete: students don't see a mentor before then (Nov 24)
     adminDb
       .from("class_mentors")
       .select("class_id, mentor_id, profiles!inner(training_complete)")

@@ -3,8 +3,8 @@ import { canBeSuspended } from "@/lib/consequences";
 import type { Profile } from "@/lib/roles";
 
 /**
- * A student's standing (part 2): whether her posting is paused (account_actions),
- * and, for admins, her history of flagged and reported posts and comments, so they can see a
+ * A student's standing (part 2): whether their posting is paused (account_actions),
+ * and, for admins, their history of flagged and reported posts and comments, so they can see a
  * pattern before deciding on a suspension. Read with the secret key on the server, after the
  * caller has checked who's asking. Only students can be suspended, so callers look up students
  * only.
@@ -22,7 +22,7 @@ function activeSuspensions() {
 
 /**
  * May this person post, comment or react right now? "paused" while suspended; "error" if it
- * couldn't be checked (then nothing is saved, and she's asked to try again).
+ * couldn't be checked (then nothing is saved, and they're asked to try again).
  */
 export async function postingState(profile: Profile): Promise<"ok" | "paused" | "error"> {
   if (!canBeSuspended(profile.role)) return "ok";
@@ -34,7 +34,7 @@ export async function postingState(profile: Profile): Promise<"ok" | "paused" | 
   return data.length > 0 ? "paused" : "ok";
 }
 
-/** For the student herself: when her posting pause ends, or null. */
+/** For the student themselves: when their posting pause ends, or null. */
 export async function getPausedUntil(profile: Profile): Promise<string | null> {
   if (!canBeSuspended(profile.role)) return null;
   const { data, error } = await activeSuspensions().eq("person_id", profile.id).order("ends_at", { ascending: false }).limit(1);
@@ -44,14 +44,14 @@ export async function getPausedUntil(profile: Profile): Promise<string | null> {
 
 export type Standing = {
   /**
-   * Her Community posts and comments that automatic checks held or blocked, ever. Not counted:
-   * safety holds (sharing that she's struggling isn't breaking a rule), items staff allowed as
+   * Their Community posts and comments that automatic checks held or blocked, ever. Not counted:
+   * safety holds (sharing that they're struggling isn't breaking a rule), items staff allowed as
    * fine, and a photo's description (so one post counts once).
    */
   flagged: number;
-  /** Her posts and comments that were reported, ever: each item once, not counting dismissed reports */
+  /** Their posts and comments that were reported, ever: each item once, not counting dismissed reports */
   reported: number;
-  /** When her current posting pause ends, or null */
+  /** When their current posting pause ends, or null */
   pausedUntil: string | null;
 };
 
@@ -63,7 +63,7 @@ async function countFlagged(personId: string): Promise<number> {
     .eq("author_id", personId)
     .in("kind", ["post", "comment", "message"])
     .in("outcome", ["held", "blocked"])
-    // Not safety signals, and not girls' photos waiting for a staff member (Dec 9): those aren't flags
+    // Not safety signals, and not students' photos waiting for a staff member (Dec 9): those aren't flags
     .not("category", "in", "(safety,photo)")
     .or("review_action.is.null,review_action.neq.allow")
     .not("location", "like", "%(photo description)");

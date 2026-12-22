@@ -7,7 +7,7 @@ import { getProgramDays, type ProgramDay } from "@/lib/program-days";
 /**
  * The Schedule: the Bright Path sessions of this person's groups,
  * the same page for every role.
- *  - Who sees which groups is the same rule as the group pages (myGroupIds in groups.ts): girls
+ *  - Who sees which groups is the same rule as the group pages (myGroupIds in groups.ts): students
  *    their group, facilitators the groups they run, mentors the groups they're assigned to,
  *    admins every group (with a filter by group).
  *  - Parents see their child's next sessions in "Coming Up" on their home page (getNextSessions);

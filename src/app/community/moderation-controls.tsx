@@ -13,7 +13,7 @@ const noReport: ReportState = { message: null, error: null, done: false };
 /**
  * Report a post or comment. Opens a short form on the page: what's wrong, and an
  * optional note. Nobody else sees who reported what.
- * offerBlock: a student reporting another student can also block her. Then the
+ * offerBlock: a student reporting another student can also block them. Then the
  * page comes back to `back` without that student's posts and comments.
  */
 export function ReportButton({

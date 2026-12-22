@@ -43,7 +43,7 @@ async function MyProfile() {
     .eq("id", profile.id)
     .maybeSingle();
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
-  // Never an empty form she could save over her profile with (from the code review)
+  // Never an empty form they could save over their profile with (from the code review)
   if (error || !data) {
     if (error) console.error("Loading a profile failed:", error.message);
     return (
@@ -55,7 +55,7 @@ async function MyProfile() {
 
   return (
     <>
-      {/* The black header card (color pass 2): how she shows up, at a glance */}
+      {/* The black header card (color pass 2): how they show up, at a glance */}
       <ProfileHeader
         person={{ ...profile, nickname: data?.nickname ?? profile.nickname, avatar: data?.avatar ?? profile.avatar }}
         name={displayName({ ...profile, nickname: data?.nickname ?? profile.nickname })}

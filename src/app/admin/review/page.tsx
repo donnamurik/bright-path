@@ -191,7 +191,7 @@ async function Review() {
           <>
             <p className="mt-2 text-ink">
               Group plans and notes: a facilitator or mentor wrote it, and the automatic check held it, so it wasn&rsquo;t
-              saved. Private text: a girl wrote it in her own My Path, where only she can see it, and it had a safety signal.
+              saved. Private text: a student wrote it in their own My Path, where only they can see it, and it had a safety signal.
               Chats: someone wrote it in a group chat or a one-on-one conversation, and the automatic check stopped it, so
               it wasn&rsquo;t sent. Please follow up, then mark it as reviewed.
             </p>
@@ -209,7 +209,7 @@ async function Review() {
                     <p className="mt-1 text-sm text-ink">
                       Written by {personLabel(a.author)}
                       {a.private ? (
-                        <> in her private My Path</>
+                        <> in their private My Path</>
                       ) : a.direct ? (
                         <> in a one-on-one conversation</>
                       ) : a.chat ? (
@@ -325,7 +325,7 @@ const HELD_WHY: Record<HeldCategory, { title: string; detail?: string }> = {
   contact: { title: "Might Share Contact Details" },
   language: { title: "Might Have Inappropriate Language" },
   ok: { title: "Held for a Check" },
-  // Girls' photos (Dec 9): a person checks every one, because photos are never sent to Claude
+  // Students' photos (Dec 9): a person checks every one, because photos are never sent to Claude
   photo: { title: "Photo Waiting for Approval", detail: "Check that the photo follows the photo rules before others see it." },
 };
 
@@ -445,9 +445,9 @@ function HeldCard({ item: h, standing }: { item: HeldItem; standing: Standing | 
       <p className="mt-3 text-sm font-bold text-ink">The {h.kind} being checked:</p>
       <blockquote className="mt-1 whitespace-pre-line border-l-4 border-grey/60 pl-3 text-ink">{h.body}</blockquote>
       <Photo photo={h.photo} />
-      {/* A girl's photo held for its words (Dec 9): the photo still needs its own check before Allow */}
+      {/* A student's photo held for its words (Dec 9): the photo still needs its own check before Allow */}
       {h.photo && h.author?.role === "student" && h.category !== "photo" && (
-        <p className="mt-2 text-sm font-bold text-ink">This girl&rsquo;s photo needs checking too: does it follow the photo rules?</p>
+        <p className="mt-2 text-sm font-bold text-ink">This student&rsquo;s photo needs checking too: does it follow the photo rules?</p>
       )}
       <Blocks who={h.author} blocks={h.authorBlocks} />
       <StandingLine standing={standing} />

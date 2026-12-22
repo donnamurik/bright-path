@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ArrowRight, CalendarDays, CircleCheck, Flag, GraduationCap, KeyRound, Link2, Newspaper, Lightbulb, Send, ShieldAlert, Users, UsersRound, type LucideIcon } from "lucide-react";
 import { getReviewCounts, type ReviewCounts } from "@/lib/review";
 import { requireRole } from "@/lib/roles";
-import { getNextSession } from "@/lib/girl-home";
+import { getNextSession } from "@/lib/student-home";
 import { getAdminToolStats, getAdminWeek, getGroupsMeeting, getSeasonProgress, type AdminToolStats, type AdminWeek } from "@/lib/staff-home";
 import { fieldColor } from "@/lib/field-colors";
 import { formatDay } from "@/lib/local-time";
@@ -17,9 +17,9 @@ import { throwIfTimedOut } from "@/lib/time-limits";
 export const metadata: Metadata = { title: "Admin · Bright Path" };
 
 /**
- * Admins' home page (uniform home pages): the girl home's
+ * Admins' home page (uniform home pages): the student home's
  * layout. "Hi, [name]!", then Your Next Steps (what's waiting on Review, safety first; mentors
- * waiting for clearance and girls not in a group; This Week's numbers, Dec 9) beside a white Next
+ * waiting for clearance and students not in a group; This Week's numbers, Dec 9) beside a white Next
  * Session card (its place, the groups meeting and This Season, Dec 9), then the tools as tiles
  * (option A3, Dec 8: cream squares with each
  * tool's icon in its own color and a matching thin top edge, one live line each, and a red-dot
@@ -128,17 +128,17 @@ function Tools({ stats }: { stats: AdminToolStats }) {
     {
       href: "/admin/people",
       name: "People",
-      about: "Girls' tiers and Peer Leader tags, mentors' kind and clearance",
+      about: "Students' tiers and Peer Leader tags, mentors' kind and clearance",
       icon: Users,
       text: "text-teal",
       edge: "border-t-teal",
-      stat: stats.girls !== null && stats.mentors !== null ? `${plural(stats.girls, "girl", "girls")} · ${plural(stats.mentors, "mentor", "mentors")}` : null,
+      stat: stats.students !== null && stats.mentors !== null ? `${plural(stats.students, "student", "students")} · ${plural(stats.mentors, "mentor", "mentors")}` : null,
       flag: stats.mentorsWaiting ? `${plural(stats.mentorsWaiting, "mentor", "mentors")} waiting for clearance` : null,
     },
     {
       href: "/admin/groups",
       name: "Career Groups",
-      about: "The afternoon groups by grade and career field: each one's girls, facilitators and mentors",
+      about: "The afternoon groups by grade and career field: each one's students, facilitators and mentors",
       icon: GraduationCap,
       text: "text-brand",
       edge: "border-t-brand",
@@ -147,7 +147,7 @@ function Tools({ stats }: { stats: AdminToolStats }) {
     {
       href: "/admin/peer-groups",
       name: "Peer Groups",
-      about: "The morning peer groups: each one's peer leader and girls",
+      about: "The morning peer groups: each one's peer leader and students",
       icon: UsersRound,
       text: "text-teal",
       edge: "border-t-teal",
@@ -156,7 +156,7 @@ function Tools({ stats }: { stats: AdminToolStats }) {
     {
       href: "/admin/teams",
       name: "Project Teams",
-      about: "The Capstone Challenge teams: each one's girls, industry mentor and brief",
+      about: "The Capstone Challenge teams: each one's students, industry mentor and brief",
       icon: Lightbulb,
       text: "text-brand",
       edge: "border-t-brand",
@@ -306,7 +306,7 @@ function NextSteps({ counts, stats, week }: { counts: ReviewCounts; stats: Admin
         </p>
       )}
       {/* Other things waiting (Dec 9): only when there are some */}
-      {(!!stats.mentorsWaiting || !!week.girlsWithoutGroup) && (
+      {(!!stats.mentorsWaiting || !!week.studentsWithoutGroup) && (
         <ul className="grid gap-3">
           {!!stats.mentorsWaiting && (
             <li>
@@ -316,11 +316,11 @@ function NextSteps({ counts, stats, week }: { counts: ReviewCounts; stats: Admin
               />
             </li>
           )}
-          {!!week.girlsWithoutGroup && (
+          {!!week.studentsWithoutGroup && (
             <li>
               <StepLink
                 href="/admin/people"
-                text={`${week.girlsWithoutGroup} ${week.girlsWithoutGroup === 1 ? "girl" : "girls"} not in a group yet`}
+                text={`${week.studentsWithoutGroup} ${week.studentsWithoutGroup === 1 ? "student" : "students"} not in a group yet`}
               />
             </li>
           )}

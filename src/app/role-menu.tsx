@@ -44,7 +44,7 @@ async function worded(profile: Profile, items: NavItem[]): Promise<NavItem[]> {
 }
 
 /**
- * A quiet number on Community for posts that arrived since she last
+ * A quiet number on Community for posts that arrived since they last
  * opened it. Never on the Community page itself (opening it resets the number), never an alert.
  */
 async function withCommunityCount(profile: Profile, items: NavItem[]): Promise<NavItem[]> {

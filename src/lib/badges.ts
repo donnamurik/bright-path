@@ -27,9 +27,9 @@ async function seasonDays(): Promise<{ day: string; skill: string }[]> {
 type EarnedRow = { day: string; verify_url: string | null; earned_at: string };
 
 /**
- * The season's badges, with what she has earned. An earned badge whose Saturday has no skill any
+ * The season's badges, with what they have earned. An earned badge whose Saturday has no skill any
  * more (or if the season couldn't load) still shows, as "Bright Path badge" in a plain circle:
- * a badge she earned never quietly disappears (from the code review).
+ * a badge they earned never quietly disappears (from the code review).
  */
 function toBadges(days: { day: string; skill: string }[], earned: EarnedRow[]): Badge[] {
   const byDay = new Map(earned.map((e) => [e.day, e]));
@@ -52,8 +52,8 @@ function toBadges(days: { day: string; skill: string }[], earned: EarnedRow[]): 
 }
 
 /**
- * Her season of badges for My Path: every Saturday's badge, earned or not yet. Only ever called
- * for the girl herself (or the demo girl, for an admin using "View as"), so it reads with the
+ * Their season of badges for My Path: every Saturday's badge, earned or not yet. Only ever called
+ * for the student themselves (or the demo student, for an admin using "View as"), so it reads with the
  * secret key. Throws if the database fails.
  */
 export async function getMyBadges(studentId: string): Promise<{ badges: Badge[]; showOnProfile: boolean }> {
@@ -64,8 +64,8 @@ export async function getMyBadges(studentId: string): Promise<{ badges: Badge[];
   ]);
   const error = earned.error ?? profile.error;
   if (error) {
-    console.error("Loading her badges failed:", error.message);
-    throw new Error("Loading her badges failed");
+    console.error("Loading their badges failed:", error.message);
+    throw new Error("Loading their badges failed");
   }
   return {
     badges: toBadges(days, (earned.data ?? []) as EarnedRow[]),
@@ -74,11 +74,11 @@ export async function getMyBadges(studentId: string): Promise<{ badges: Badge[];
 }
 
 /**
- * The badges someone may see on a girl's profile: read with the viewer's own login, so the
- * database decides (she and admins always; people who can see her profile only if she turned on
+ * The badges someone may see on a student's profile: read with the viewer's own login, so the
+ * database decides (they and admins always; people who can see their profile only if they turned on
  * "Show my badges on my profile"). Only earned badges. [] if there are none to show or it fails.
  * viewingAs: an admin using "View as" another role. The admin's own login would show every badge,
- * so this follows the rule for the viewed role instead: only if she shows them (the profile page
+ * so this follows the rule for the viewed role instead: only if they show them (the profile page
  * itself already decided who can be seen).
  */
 export async function getProfileBadges(studentId: string, viewingAs: boolean): Promise<Badge[]> {

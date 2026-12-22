@@ -40,7 +40,7 @@ type SearchParams = Promise<{ group?: string; done?: string }>;
  * Mentors, facilitators and admins can add a photo (src/lib/photos.ts).
  * Comments and reactions: see comment-actions.ts; who can do what is in src/lib/community-rules.ts.
  * Report, and admins hiding and removing: see moderation-actions.ts.
- * Block: a student reporting another student can also block her, in the Report form.
+ * Block: a student reporting another student can also block them, in the Report form.
  */
 export default function CommunityPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -55,7 +55,7 @@ export default function CommunityPage({ searchParams }: { searchParams: SearchPa
 async function Community({ searchParams }: { searchParams: SearchParams }) {
   const { profile } = await requireAnyRole(["student", "parent", "instructor", "mentor", "admin"]);
   const viewingAs = (await getCurrentProfile())?.viewingAs ?? null;
-  // A mentor sees Community once her training is complete
+  // A mentor sees Community once their training is complete
   if (!mentorCleared(profile)) {
     return (
       <TrainingNotice />
@@ -74,7 +74,7 @@ async function Community({ searchParams }: { searchParams: SearchParams }) {
     getFeedFor(profile, classIds, chosen, { readOnly: !!viewingAs, paused }),
   ]);
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
-  // She has seen everything here: the Community tab's "new" number starts again. Not
+  // They have seen everything here: the Community tab's "new" number starts again. Not
   // for a single group's posts, or if the feed couldn't load (from the code review)
   const sawAll = !viewingAs && !chosen && Array.isArray(posts);
   if (sawAll) await markCommunitySeen(profile.id, loadedAt);

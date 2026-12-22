@@ -5,10 +5,10 @@ import type { Profile } from "@/lib/roles";
 
 /**
  * The automatic check for PRIVATE text (decided Nov 23 for private reminders, and Nov 24 for My
- * Path): only the girl sees it, so it's never held or refused for unkind words or contact
- * details, and it isn't recorded. But a safety signal (for example signs she may hurt herself)
+ * Path): only the student sees it, so it's never held or refused for unkind words or contact
+ * details, and it isn't recorded. But a safety signal (for example signs they may hurt themselves)
  * is recorded for Review (kind 'private') and emails the admins right away, as everywhere else in
- * the app. The page tells her this plainly. (An open question.)
+ * the app. The page tells them this plainly. (An open question.)
  * Returns true if the text had a safety signal, so the page can show the support message.
  */
 export async function checkPrivateText(profile: Profile, text: string, where: string): Promise<boolean> {

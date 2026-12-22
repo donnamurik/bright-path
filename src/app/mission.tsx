@@ -1,7 +1,7 @@
 /**
  * The program's mission line, shown as a quote (bold italic), not a heading.
  */
-export const MISSION = "Every girl, on her own path.";
+export const MISSION = "Every student, on their own path.";
 
 /** hideCaption: no visible "Our mission" (the login page); screen readers still hear it */
 export function Mission({ className = "", hideCaption = false }: { className?: string; hideCaption?: boolean }) {

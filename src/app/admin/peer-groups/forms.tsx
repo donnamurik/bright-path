@@ -37,7 +37,7 @@ export function NewPeerGroupForm() {
     <form action={action} className="mt-4 grid gap-3 rounded-lg border border-grey/40 bg-white p-4">
       <label className="font-bold text-ink">
         Group name
-        <span className="block font-normal">For example, &ldquo;Morning Group A.&rdquo; The girls see it on My Groups and their chat.</span>
+        <span className="block font-normal">For example, &ldquo;Morning Group A.&rdquo; The students see it on My Groups and their chat.</span>
         <input name="name" required maxLength={PEER_NAME_LIMIT} className={field} />
       </label>
       <div className="flex flex-wrap items-center gap-4">
@@ -50,7 +50,7 @@ export function NewPeerGroupForm() {
   );
 }
 
-/** Pick the group's peer leader (girls with the Peer Leader tag) */
+/** Pick the group's peer leader (students with the Peer Leader tag) */
 export function LeaderForm({ group, groupName, current, leaders }: { group: string; groupName: string; current: string | null; leaders: Option[] }) {
   const [state, action, pending] = useActionState(setPeerLeader, fresh);
   return (
@@ -78,17 +78,17 @@ export function LeaderForm({ group, groupName, current, leaders }: { group: stri
   );
 }
 
-/** Add a girl who isn't in a peer group yet */
-export function AddGirlForm({ group, groupName, girls }: { group: string; groupName: string; girls: Option[] }) {
+/** Add a student who isn't in a peer group yet */
+export function AddStudentForm({ group, groupName, students }: { group: string; groupName: string; students: Option[] }) {
   const [state, action, pending] = useActionState(addToPeerGroup, fresh);
   return (
     <form action={action} className="grid gap-2">
       <input type="hidden" name="group" value={group} />
       <label className="font-bold text-ink">
-        Add a girl
-        <select name="girl" defaultValue="" className={field}>
-          <option value="">Choose a girl not in a peer group yet</option>
-          {girls.map((g) => (
+        Add a student
+        <select name="student" defaultValue="" className={field}>
+          <option value="">Choose a student not in a peer group yet</option>
+          {students.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
@@ -106,13 +106,13 @@ export function AddGirlForm({ group, groupName, girls }: { group: string; groupN
   );
 }
 
-/** Take a girl out of the group */
-export function RemoveGirlButton({ group, girl, name }: { group: string; girl: string; name: string }) {
+/** Take a student out of the group */
+export function RemoveStudentButton({ group, student, name }: { group: string; student: string; name: string }) {
   const [state, action, pending] = useActionState(removeFromPeerGroup, fresh);
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="group" value={group} />
-      <input type="hidden" name="girl" value={girl} />
+      <input type="hidden" name="student" value={student} />
       <ConfirmTakeOff label="Take Out" question={`Take ${name} out of this group?`} name={name} pending={pending}>
         <button type="submit" disabled={pending} className={removeButton}>
           {pending ? "Taking out…" : "Yes, Take Out"}

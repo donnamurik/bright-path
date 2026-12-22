@@ -60,7 +60,7 @@ export function NewTeamForm() {
     <form action={action} className="mt-4 grid gap-3 rounded-lg border border-grey/40 bg-white p-4">
       <label className="font-bold text-ink">
         Team name
-        <span className="block font-normal">For example, &ldquo;Team Lantern.&rdquo; The girls see it on My Groups and their chat.</span>
+        <span className="block font-normal">For example, &ldquo;Team Lantern.&rdquo; The students see it on My Groups and their chat.</span>
         <input name="name" required maxLength={PEER_NAME_LIMIT} defaultValue={state.values?.name ?? ""} className={field} />
       </label>
       <div className="flex flex-wrap items-center gap-4">
@@ -94,17 +94,17 @@ export function RenameTeamForm({ team, name }: { team: string; name: string }) {
   );
 }
 
-/** Add a girl who isn't on a team yet, with her role */
-export function AddTeamGirlForm({ team, teamName, girls }: { team: string; teamName: string; girls: Option[] }) {
+/** Add a student who isn't on a team yet, with their role */
+export function AddTeamStudentForm({ team, teamName, students }: { team: string; teamName: string; students: Option[] }) {
   const [state, action, pending] = useActionState(addToTeam, fresh);
   return (
     <form action={action} className="grid gap-2">
       <input type="hidden" name="team" value={team} />
       <label className="font-bold text-ink">
-        Add a girl<span className="sr-only"> to {teamName}</span>
-        <select name="girl" defaultValue="" className={field}>
-          <option value="">Choose a girl not on a team yet</option>
-          {girls.map((g) => (
+        Add a student<span className="sr-only"> to {teamName}</span>
+        <select name="student" defaultValue="" className={field}>
+          <option value="">Choose a student not on a team yet</option>
+          {students.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
@@ -112,7 +112,7 @@ export function AddTeamGirlForm({ team, teamName, girls }: { team: string; teamN
         </select>
       </label>
       <label className="font-bold text-ink">
-        Her role<span className="sr-only"> on {teamName}</span>
+        Their role<span className="sr-only"> on {teamName}</span>
         <select name="role" defaultValue="" className={field}>
           <RoleOptions />
         </select>
@@ -128,15 +128,15 @@ export function AddTeamGirlForm({ team, teamName, girls }: { team: string; teamN
   );
 }
 
-/** A girl on the team: her role, and taking her off */
-export function TeamGirlRow({ team, girl, name, role }: { team: string; girl: string; name: string; role: string | null }) {
+/** A student on the team: their role, and taking them off */
+export function TeamStudentRow({ team, student, name, role }: { team: string; student: string; name: string; role: string | null }) {
   const [state, action, pending] = useActionState(setTeamRole, fresh);
   const [offState, offAction, offPending] = useActionState(removeFromTeam, fresh);
   return (
     <div className="flex flex-wrap items-end gap-3">
       <form action={action} className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="team" value={team} />
-        <input type="hidden" name="girl" value={girl} />
+        <input type="hidden" name="student" value={student} />
         <label className="text-sm font-bold text-ink">
           Role<span className="sr-only"> for {name}</span>
           <select name="role" defaultValue={role ?? ""} className={field}>
@@ -151,7 +151,7 @@ export function TeamGirlRow({ team, girl, name, role }: { team: string; girl: st
       </form>
       <form action={offAction} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="team" value={team} />
-        <input type="hidden" name="girl" value={girl} />
+        <input type="hidden" name="student" value={student} />
         <ConfirmTakeOff question={`Take ${name} off this team?`} name={name} pending={offPending}>
           <button type="submit" disabled={offPending} className={removeButton}>
             {offPending ? "Taking off…" : "Yes, Take Off"}

@@ -7,14 +7,14 @@ export const NOTICE_BODY_LIMIT = 2000;
 
 export type AudienceOptions = {
   groups: { id: string; name: string }[];
-  /** Girls with at least one parent linked; label follows the profile_cards name rule */
+  /** Students with at least one parent linked; label follows the profile_cards name rule */
   families: { studentId: string; label: string }[];
   canSendAll: boolean;
 };
 
 /**
  * Reactions on staff messages (Dec 10), in the order they're shown. Saved by name in
- * parent_notice_recipients.reaction (supabase/add-notice-reactions.sql). Only the parent herself
+ * parent_notice_recipients.reaction (supabase/add-notice-reactions.sql). Only the parent themselves
  * and staff see a parent's reaction; other families never do.
  */
 export const NOTICE_REACTIONS = [

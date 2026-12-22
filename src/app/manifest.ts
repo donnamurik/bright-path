@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 /**
  * Makes the app installable: "Add to Home Screen" or "Install app" puts a
  * Bright Path icon on the phone, and the app then opens full screen like the apps the
- * girls already use. Next.js serves this at /manifest.webmanifest.
+ * students already use. Next.js serves this at /manifest.webmanifest.
  *
  * Icons are simple generated marks (an indigo square with a white "BP"):
  *  - icon-192.png and icon-512.png

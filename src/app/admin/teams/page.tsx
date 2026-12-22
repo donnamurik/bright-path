@@ -11,17 +11,17 @@ import { HelpNote } from "@/app/help-note";
 import { LoadingStatus } from "@/app/loading-status";
 import { PageHeading } from "@/app/page-heading";
 import { PersonPicture } from "@/app/person-picture";
-import { AddTeamAdultForm, AddTeamGirlForm, NewTeamForm, RemoveTeamAdultButton, RenameTeamForm, TeamGirlRow } from "./forms";
+import { AddTeamAdultForm, AddTeamStudentForm, NewTeamForm, RemoveTeamAdultButton, RenameTeamForm, TeamStudentRow } from "./forms";
 
 export const metadata: Metadata = { title: "Project Teams · Admin · Bright Path" };
 
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * Project Teams (admins only, the Capstone Challenge): girls
- * rank the briefs from any career field and staff form teams around them, usually 3 to 4 girls
+ * Project Teams (admins only, the Capstone Challenge): students
+ * rank the briefs from any career field and staff form teams around them, usually 3 to 4 students
  * with mixed grades, but any size. Each team has its industry mentor (who plays the client), its
- * girls with their roles (Project Manager, Researcher, Builder, Client Lead) and its brief (the
+ * students with their roles (Project Manager, Researcher, Builder, Client Lead) and its brief (the
  * team's project). Each team gets a group chat and a project space.
  */
 export default function TeamsPage() {
@@ -30,7 +30,7 @@ export default function TeamsPage() {
       <PageHeading
         eyebrow="Admin"
         title="Project Teams"
-        description="The Capstone Challenge teams: each one's girls and their roles, its industry mentor and its brief."
+        description="The Capstone Challenge teams: each one's students and their roles, its industry mentor and its brief."
       />
       <Suspense fallback={<LoadingStatus />}>
         <Teams />
@@ -41,13 +41,13 @@ export default function TeamsPage() {
 
 async function Teams() {
   const { profile } = await requireRole("admin");
-  const [teamsRes, girlsRes, adultsRes] = await Promise.all([
+  const [teamsRes, studentsRes, adultsRes] = await Promise.all([
     adminDb.from("classes").select("id, name").eq("kind", "team").order("name"),
     adminDb.from("profiles").select("id").eq("role", "student"),
     adminDb.from("profiles").select("id, role, training_complete").in("role", ["mentor", "instructor"]),
   ]);
   throwIfTimedOut();
-  if (teamsRes.error || girlsRes.error || adultsRes.error) {
+  if (teamsRes.error || studentsRes.error || adultsRes.error) {
     return (
       <p role="alert" className="mt-8 font-bold text-ink">
         The project teams couldn&rsquo;t load right now. Please refresh the page in a minute.
@@ -68,20 +68,20 @@ async function Teams() {
       </p>
     );
   }
-  const girlIds = (girlsRes.data ?? []).map((g) => g.id as string);
-  // Mentors only once cleared (they see no girls before that); facilitators always
+  const studentIds = (studentsRes.data ?? []).map((g) => g.id as string);
+  // Mentors only once cleared (they see no students before that); facilitators always
   const adultIds = (adultsRes.data ?? []).filter((a) => a.role === "instructor" || a.training_complete).map((a) => a.id as string);
-  const names = await cards(profile, [...girlIds, ...adultIds]);
+  const names = await cards(profile, [...studentIds, ...adultIds]);
   const nameOf = (id: string) => names.get(id)?.name ?? "Someone";
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
   const onATeam = new Set((members.data ?? []).map((m) => m.student_id as string));
-  const free = girlIds.filter((id) => !onATeam.has(id) && names.has(id)).map((id) => ({ id, name: nameOf(id) })).sort(byName);
+  const free = studentIds.filter((id) => !onATeam.has(id) && names.has(id)).map((id) => ({ id, name: nameOf(id) })).sort(byName);
 
   return (
     <>
       <HelpNote className="mt-6">
-        Teams are usually 3 to 4 girls from any career field and grade, but they can be any size. Each team gets its own group chat
-        (staff can always read it) and project space, and shows on its girls&rsquo; and mentor&rsquo;s My Groups page. Add the brief
+        Teams are usually 3 to 4 students from any career field and grade, but they can be any size. Each team gets its own group chat
+        (staff can always read it) and project space, and shows on its students&rsquo; and mentor&rsquo;s My Groups page. Add the brief
         (client, career field, what the team delivers and its steps) from the team&rsquo;s page. A step that starts with a role, like
         &ldquo;Builder: Make the first version,&rdquo; is for that role.
       </HelpNote>
@@ -102,7 +102,7 @@ async function Teams() {
         ) : (
           <ul className="mt-4 grid gap-5">
             {teams.map((t) => {
-              const girls = (members.data ?? [])
+              const students = (members.data ?? [])
                 .filter((m) => m.class_id === t.id)
                 .map((m) => ({ id: m.student_id as string, role: (m.team_role as string | null) ?? null }))
                 .sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
@@ -123,7 +123,7 @@ async function Teams() {
                     </Link>
                   </h3>
                   <p className="mt-1">
-                    {girls.length} {girls.length === 1 ? "girl" : "girls"} ·{" "}
+                    {students.length} {students.length === 1 ? "student" : "students"} ·{" "}
                     {brief ? (
                       <>
                         Brief: {brief.title}
@@ -142,7 +142,7 @@ async function Teams() {
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <RenameTeamForm team={t.id} name={t.name} />
                     <AddTeamAdultForm team={t.id} teamName={t.name} people={addable} />
-                    <AddTeamGirlForm team={t.id} teamName={t.name} girls={free} />
+                    <AddTeamStudentForm team={t.id} teamName={t.name} students={free} />
                   </div>
                   {teamAdults.length > 0 && (
                     <ul aria-label={`Adults on ${t.name}`} className="mt-4 grid gap-2">
@@ -159,9 +159,9 @@ async function Teams() {
                       ))}
                     </ul>
                   )}
-                  {girls.length > 0 && (
-                    <ul aria-label={`Girls on ${t.name}`} className="mt-4 grid gap-2">
-                      {girls.map((g) => (
+                  {students.length > 0 && (
+                    <ul aria-label={`Students on ${t.name}`} className="mt-4 grid gap-2">
+                      {students.map((g) => (
                         <li key={g.id} className="grid gap-2 rounded border border-grey/30 p-2">
                           <span className="flex items-center gap-3">
                             {names.get(g.id) && <PersonPicture person={names.get(g.id)!} size="sm" />}
@@ -170,7 +170,7 @@ async function Teams() {
                               {g.role && isTeamRole(g.role) && <span className="ml-2 rounded border border-ink px-2 py-0.5 text-sm">{teamRoleLabel(g.role)}</span>}
                             </span>
                           </span>
-                          <TeamGirlRow team={t.id} girl={g.id} name={nameOf(g.id)} role={g.role} />
+                          <TeamStudentRow team={t.id} student={g.id} name={nameOf(g.id)} role={g.role} />
                         </li>
                       ))}
                     </ul>

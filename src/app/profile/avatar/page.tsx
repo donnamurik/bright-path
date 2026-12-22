@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Edit My Avatar · Bright Path" };
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * A student's avatar builder, on its own page (Nov 28). Opened from the pen on her
+ * A student's avatar builder, on its own page (Nov 28). Opened from the pen on their
  * picture at the top of My profile, so the profile page isn't taken up by every choice
  * (hair and head coverings, skin tone, face, clothes, background). Only students have avatars;
  * anyone else is sent back to My profile.
@@ -37,7 +37,7 @@ async function EditAvatar() {
   if (!me.profile) redirect("/account");
   if (!usesAvatar(me.profile.role)) redirect("/profile");
 
-  // Her own avatar (read with the secret key, only for the person logged in, or the demo
+  // Their own avatar (read with the secret key, only for the person logged in, or the demo
   // person while an admin uses "View as")
   const { data } = await adminDb.from("profiles").select("avatar").eq("id", me.profile.id).maybeSingle();
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not the default avatar

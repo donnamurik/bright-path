@@ -12,7 +12,7 @@ import { HelpNote } from "@/app/help-note";
 import { LoadingStatus } from "@/app/loading-status";
 import { PageHeading } from "@/app/page-heading";
 import { PersonPicture } from "@/app/person-picture";
-import { AddGirlForm, LeaderForm, NewPeerGroupForm, RemoveGirlButton, RenameForm } from "./forms";
+import { AddStudentForm, LeaderForm, NewPeerGroupForm, RemoveStudentButton, RenameForm } from "./forms";
 
 export const metadata: Metadata = { title: "Peer Groups · Admin · Bright Path" };
 
@@ -20,9 +20,9 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Peer Groups (admins only, Dec 16): the morning peer groups, about 10 to
- * 12 girls each, the same all season, each led by a peer leader. Make a group, pick its peer
- * leader (girls with the Peer Leader tag on People), and add or take out girls. Each group gets a
- * group chat that staff can read; its peer leader gets her own page with her girls.
+ * 12 students each, the same all season, each led by a peer leader. Make a group, pick its peer
+ * leader (students with the Peer Leader tag on People), and add or take out students. Each group gets a
+ * group chat that staff can read; its peer leader gets their own page with their students.
  */
 export default function PeerGroupsPage() {
   return (
@@ -30,7 +30,7 @@ export default function PeerGroupsPage() {
       <PageHeading
         eyebrow="Admin"
         title="Peer Groups"
-        description="The morning peer groups: about 10 to 12 girls each, the same all season, each led by a peer leader."
+        description="The morning peer groups: about 10 to 12 students each, the same all season, each led by a peer leader."
       />
       <Suspense fallback={<LoadingStatus />}>
         <PeerGroups />
@@ -41,13 +41,13 @@ export default function PeerGroupsPage() {
 
 async function PeerGroups() {
   const { profile } = await requireRole("admin");
-  const [groups, girlsRes, saturday] = await Promise.all([
+  const [groups, studentsRes, saturday] = await Promise.all([
     getAllPeerGroups(profile).catch(() => null),
     adminDb.from("profiles").select("id, is_peer_leader").eq("role", "student"),
     nextSaturday(localDay(new Date())).catch(() => null),
   ]);
   throwIfTimedOut();
-  if (groups === null || girlsRes.error) {
+  if (groups === null || studentsRes.error) {
     return (
       <p role="alert" className="mt-8 font-bold text-ink">
         The peer groups couldn&rsquo;t load right now. Please refresh the page in a minute.
@@ -60,23 +60,23 @@ async function PeerGroups() {
       groups.map(async (g): Promise<[string, number | null]> => {
         if (!saturday) return [g.id, null];
         const set = await getCheckins(g.id, saturday.day).catch(() => null);
-        return [g.id, set === null ? null : g.girls.filter((p) => p.id !== g.leaderId && set.has(p.id)).length];
+        return [g.id, set === null ? null : g.students.filter((p) => p.id !== g.leaderId && set.has(p.id)).length];
       }),
     ),
   );
-  const girlIds = (girlsRes.data ?? []).map((g) => g.id as string);
-  const names = await cards(profile, girlIds);
+  const studentIds = (studentsRes.data ?? []).map((g) => g.id as string);
+  const names = await cards(profile, studentIds);
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-  const inAGroup = new Set(groups.flatMap((g) => g.girls.map((p) => p.id)));
-  const free = girlIds.filter((id) => !inAGroup.has(id) && names.has(id)).map((id) => ({ id, name: names.get(id)!.name })).sort(byName);
-  // Peer leaders: girls with the tag who aren't in another group (the form also allows the current leader)
-  const tagged = new Set((girlsRes.data ?? []).filter((g) => g.is_peer_leader).map((g) => g.id as string));
+  const inAGroup = new Set(groups.flatMap((g) => g.students.map((p) => p.id)));
+  const free = studentIds.filter((id) => !inAGroup.has(id) && names.has(id)).map((id) => ({ id, name: names.get(id)!.name })).sort(byName);
+  // Peer leaders: students with the tag who aren't in another group (the form also allows the current leader)
+  const tagged = new Set((studentsRes.data ?? []).filter((g) => g.is_peer_leader).map((g) => g.id as string));
 
   return (
     <>
       <HelpNote className="mt-6">
-        Each group gets its own group chat (staff can always read it, like every group chat) and shows on its girls&rsquo; My
-        Groups page like their other groups; its peer leader also ticks her check-ins there. Tick &ldquo;Peer Leader&rdquo; for a girl on the{" "}
+        Each group gets its own group chat (staff can always read it, like every group chat) and shows on its students&rsquo; My
+        Groups page like their other groups; its peer leader also ticks their check-ins there. Tick &ldquo;Peer Leader&rdquo; for a student on the{" "}
         <Link href="/admin/people" className={link}>
           People
         </Link>{" "}
@@ -100,10 +100,10 @@ async function PeerGroups() {
           <ul className="mt-4 grid gap-5">
             {groups.map((g) => {
               const leaders = [...tagged]
-                .filter((id) => names.has(id) && (g.girls.some((p) => p.id === id) || !inAGroup.has(id)))
+                .filter((id) => names.has(id) && (g.students.some((p) => p.id === id) || !inAGroup.has(id)))
                 .map((id) => ({ id, name: names.get(id)!.name }))
                 .sort(byName);
-              // The current leader always shows, so saving never clears her by surprise (code review)
+              // The current leader always shows, so saving never clears them by surprise (code review)
               if (g.leader && !leaders.some((l) => l.id === g.leaderId)) leaders.unshift({ id: g.leader.id, name: g.leader.name });
               return (
                 <li key={g.id} className="rounded-lg border border-grey/40 border-t-[6px] border-t-teal bg-white p-5 text-ink">
@@ -113,7 +113,7 @@ async function PeerGroups() {
                     </Link>
                   </h3>
                   <p className="mt-1">
-                    {g.girls.length} {g.girls.length === 1 ? "girl" : "girls"} · Peer leader: {g.leader ? g.leader.name : "not picked yet"} ·{" "}
+                    {g.students.length} {g.students.length === 1 ? "student" : "students"} · Peer leader: {g.leader ? g.leader.name : "not picked yet"} ·{" "}
                     <Link href={`/messages/group/${g.id}`} className={link}>
                       Group chat
                     </Link>
@@ -123,17 +123,17 @@ async function PeerGroups() {
                       Check-ins for <time dateTime={saturday.day}>{huddleDate(saturday.day)}</time>:{" "}
                       {checkins.get(g.id) === null
                         ? "couldn\u2019t load"
-                        : `${checkins.get(g.id)} of ${g.girls.filter((p) => p.id !== g.leaderId).length}`}
+                        : `${checkins.get(g.id)} of ${g.students.filter((p) => p.id !== g.leaderId).length}`}
                     </p>
                   )}
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <RenameForm group={g.id} name={g.name} />
                     <LeaderForm group={g.id} groupName={g.name} current={g.leaderId} leaders={leaders} />
-                    <AddGirlForm group={g.id} groupName={g.name} girls={free} />
+                    <AddStudentForm group={g.id} groupName={g.name} students={free} />
                   </div>
-                  {g.girls.length > 0 && (
-                    <ul aria-label={`Girls in ${g.name}`} className="mt-4 grid gap-2">
-                      {g.girls.map((p) => (
+                  {g.students.length > 0 && (
+                    <ul aria-label={`Students in ${g.name}`} className="mt-4 grid gap-2">
+                      {g.students.map((p) => (
                         <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-grey/30 p-2">
                           <span className="flex items-center gap-3">
                             <PersonPicture person={p} size="sm" />
@@ -142,7 +142,7 @@ async function PeerGroups() {
                               {p.id === g.leaderId && <span className="ml-2 rounded border border-teal px-2 py-0.5 text-sm">Peer leader</span>}
                             </span>
                           </span>
-                          <RemoveGirlButton group={g.id} girl={p.id} name={p.name} />
+                          <RemoveStudentButton group={g.id} student={p.id} name={p.name} />
                         </li>
                       ))}
                     </ul>

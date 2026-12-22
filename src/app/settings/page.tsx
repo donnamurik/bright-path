@@ -43,7 +43,7 @@ async function Settings() {
   if (!me.profile) redirect("/account");
   const profile = me.profile;
 
-  // Her own settings (read with the secret key, only for the person logged in, or the demo person
+  // Their own settings (read with the secret key, only for the person logged in, or the demo person
   // while an admin uses "View as")
   const { data, error } = await adminDb.from("profiles").select("email_opt_in, message_alerts").eq("id", profile.id).maybeSingle();
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not the wrong settings

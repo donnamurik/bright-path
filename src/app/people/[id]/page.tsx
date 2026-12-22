@@ -23,7 +23,7 @@ type Params = Promise<{ id: string }>;
  * Someone's profile, as others see it.
  * Read through the profile_cards view with your own login, so the database decides who
  * you can see (people you're connected to) and never returns email or phone. Students'
- * last names come back as an initial ("R.") unless you're her, her parent or an admin.
+ * last names come back as an initial ("R.") unless you're them, their parent or an admin.
  * Anyone you can't see gets "not found", so the page doesn't reveal who exists.
  * Color pass 2: a black header card, interests and career fields as colored chips,
  * and "Ask me about" as a card with an orchid edge.
@@ -70,7 +70,7 @@ type Card = {
   pronouns: string | null;
   career_fields: string[] | null;
   ask_me_about: string | null;
-  /** Adults', and a girl's only once she ticked "I'm 16 or older" (the view decides) */
+  /** Adults', and a student's only once they ticked "I'm 16 or older" (the view decides) */
   linkedin_url: string | null;
   /** "Industry Mentor", "College Mentor" or "Peer Leader" in place of the role */
   mentor_kind: MentorKind | null;
@@ -107,8 +107,8 @@ async function Person({ params }: { params: Params }) {
 
   const interests = person.interests ? splitInterests(person.interests) : [];
 
-  // Her badges: others see them only if she chose to show them (the database decides).
-  // On her own page she sees what others see, or a note that they're hidden.
+  // Their badges: others see them only if they chose to show them (the database decides).
+  // On their own page they see what others see, or a note that they're hidden.
   let badges: Badge[] = [];
   let hiddenFromOthers = false;
   if (person.role === "student") {
@@ -121,10 +121,10 @@ async function Person({ params }: { params: Params }) {
     }
   }
 
-  // Her My Path: read through the my_path_cards view with your own login, so
-  // the database decides what you see. Staff always see her direction; anyone who can see her
-  // profile sees it if she shows it there; her roadmap, values, mission and portfolio only if she
-  // shares them with staff and her mentor (never parents). On her own page: what others see.
+  // Their My Path: read through the my_path_cards view with your own login, so
+  // the database decides what you see. Staff always see their direction; anyone who can see their
+  // profile sees it if they show it there; their roadmap, values, mission and portfolio only if they
+  // shares them with staff and their mentor (never parents). On their own page: what others see.
   // Not in "View as": the view answers for the admin's own login, which would show more than that
   // role sees (from the code review)
   const shared = person.role === "student" && !me.viewingAs ? await sharedPath(person.id, isMe) : null;
@@ -134,7 +134,7 @@ async function Person({ params }: { params: Params }) {
       <ProfileHeader
         person={person}
         name={displayName(person)}
-        label={roleLabel /* her role even when it's her: this page shows how others see her */}
+        label={roleLabel /* their role even when it's them: this page shows how others see them */}
         pronouns={person.pronouns}
         field={fields[0] ?? null}
       />
@@ -185,7 +185,7 @@ async function Person({ params }: { params: Params }) {
           </Item>
         )}
         {person.linkedin_url && (
-          // The view returns a girl's link only once she ticked "I'm 16 or older" (Dec 14)
+          // The view returns a student's link only once they ticked "I'm 16 or older" (Dec 14)
           <Item label="LinkedIn" dot="bg-teal">
             <a
               href={person.linkedin_url}
@@ -242,18 +242,18 @@ function Item({ label, dot, children }: { label: string; dot: string; children: 
 type SharedPath = {
   direction: { stage: string | null; choices: string[]; interests: string[] } | null;
   path: { now: string; near: string; later: string; values: string[]; mission: string } | null;
-  /** The portfolio pieces she has done, by label */
+  /** The portfolio pieces they have done, by label */
   pieces: string[] | null;
 };
 
 /**
- * What this viewer may see of a girl's My Path, through the my_path_cards view and the
- * portfolio rule (the database decides). null parts aren't shown. On her own page, only what she
- * shows everyone on her profile. Anything that can't load is simply left out.
+ * What this viewer may see of a student's My Path, through the my_path_cards view and the
+ * portfolio rule (the database decides). null parts aren't shown. On their own page, only what they
+ * shows everyone on their profile. Anything that can't load is simply left out.
  */
-async function sharedPath(girlId: string, isMe: boolean): Promise<SharedPath | null> {
+async function sharedPath(studentId: string, isMe: boolean): Promise<SharedPath | null> {
   const supabase = await createClient();
-  const { data: m, error } = await supabase.from("my_path_cards").select("*").eq("student_id", girlId).maybeSingle();
+  const { data: m, error } = await supabase.from("my_path_cards").select("*").eq("student_id", studentId).maybeSingle();
   if (error) {
     console.error("Loading a shared path failed:", error.message);
     return null;
@@ -279,7 +279,7 @@ async function sharedPath(girlId: string, isMe: boolean): Promise<SharedPath | n
     const { data: items, error: itemsError } = await supabase
       .from("portfolio_items")
       .select("item_key, done_at")
-      .eq("student_id", girlId)
+      .eq("student_id", studentId)
       .not("done_at", "is", null);
     // A failed load leaves the section out, never "No pieces done yet" (from the code review)
     if (itemsError) {
@@ -337,7 +337,7 @@ function SharedPathSection({ path, name }: { path: NonNullable<SharedPath["path"
       <h2 id="shared-path-heading" className={sectionTitle}>
         Roadmap, Values and Mission
       </h2>
-      <p className="mt-1 text-sm">{name} is sharing this with the Bright Path staff and her mentor.</p>
+      <p className="mt-1 text-sm">{name} is sharing this with the Bright Path staff and their mentor.</p>
       {roadmap.length > 0 && (
         <dl className="mt-3 grid gap-2">
           {roadmap.map((r) => (
@@ -366,7 +366,7 @@ function SharedPortfolioSection({ pieces, name }: { pieces: string[]; name: stri
       <h2 id="shared-portfolio-heading" className={sectionTitle}>
         Portfolio
       </h2>
-      <p className="mt-1 text-sm">{name} is sharing this with the Bright Path staff and her mentor.</p>
+      <p className="mt-1 text-sm">{name} is sharing this with the Bright Path staff and their mentor.</p>
       {pieces.length === 0 ? (
         <p className="mt-3">No pieces done yet.</p>
       ) : (

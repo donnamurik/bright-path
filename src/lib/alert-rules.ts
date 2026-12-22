@@ -3,8 +3,8 @@ import type { Role } from "./roles";
 /**
  * Who gets new-message alerts by default. No server code here, so the
  * settings page and tests can use it (tests/quiet-hours.unit.spec.ts).
- * setting is the person's own choice; null means she hasn't chosen, so her role's default applies:
- * OFF for girls and mentors (she turns them on: no pull-back, teen guidelines), ON for facilitators
+ * setting is the person's own choice; null means they haven't chosen, so their role's default applies:
+ * OFF for students and mentors (they turn them on: no pull-back, teen guidelines), ON for facilitators
  * and admins. Parents are never alerted: they aren't in chats.
  */
 export function alertsOn(role: Role, setting: boolean | null): boolean {

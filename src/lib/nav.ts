@@ -41,7 +41,7 @@ export const SIDEBAR_COOKIE = "sidebar";
 
 // The menu items every role shares, so each role's menu uses the same order (decided Nov 23):
 // Home, News, Schedule, My Groups, Projects, Community, Messages, Resources, then
-// the role's own items (My Path for girls; My Child for parents; Review for admins). Each role sees
+// the role's own items (My Path for students; My Child for parents; Review for admins). Each role sees
 // only its items.
 const HOME_ITEM = (href: string): NavItem => ({ label: "Home", href, icon: "home" });
 const NEWS: NavItem = { label: "News", href: "/news", icon: "news" };
@@ -64,10 +64,10 @@ const MY_STUDENTS: NavItem = { label: "My Students", href: "/my-students", icon:
  * My profile is in the account menu at the top right for every role (decided Nov 9).
  */
 export const MENU: Record<Role, NavItem[]> = {
-  // My Path is the girls' own item: private to each girl
+  // My Path is the students' own item: private to each student
   student: [HOME_ITEM("/student"), NEWS, SCHEDULE, MY_GROUPS, PROJECTS, COMMUNITY, MESSAGES, RESOURCES, { label: "My Path", href: "/my-path", icon: "path" }],
   parent: [HOME_ITEM("/parent"), NEWS, COMMUNITY, MESSAGES, RESOURCES, { label: "My Child", href: "/my-child", icon: "children" }],
-  // My Students: the girls in their groups, with each girl's direction
+  // My Students: the students in their groups, with each student's direction
   instructor: [HOME_ITEM("/facilitator"), NEWS, SCHEDULE, MY_GROUPS, PROJECTS, COMMUNITY, MESSAGES, RESOURCES, MY_STUDENTS],
   mentor: [HOME_ITEM("/mentor"), NEWS, SCHEDULE, MY_GROUPS, PROJECTS, COMMUNITY, MESSAGES, RESOURCES],
   admin: [
@@ -81,7 +81,7 @@ export const MENU: Record<Role, NavItem[]> = {
     COMMUNITY,
     MESSAGES,
     RESOURCES,
-    // Every girl, with her stage, career choices and interests: the interests report
+    // Every student, with their stage, career choices and interests: the interests report
     MY_STUDENTS,
     // Review keeps its place in the menu for its count of items waiting. Admins add, move or
     // cancel sessions on the Schedule; People and Demo Logins are in the admin home page's
@@ -99,7 +99,7 @@ const SHARED_TABS = (home: string): NavItem[] => [
 
 /**
  * The bottom tab bar on phones (every role from Nov 12), so the app feels like
- * the apps the girls already use and looks the same for every role:
+ * the apps the students already use and looks the same for every role:
  *   Student, mentor, facilitator:  Home | Community | Projects | Messages
  *   Parent:                        Home | Community | Messages | My Child (or My Children)
  *   Admin:                         Home | Community | Messages | Review

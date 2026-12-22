@@ -22,7 +22,7 @@ import { cleanText, isUuid } from "@/lib/text";
 
 export type ChatFormState = {
   error: string | null;
-  /** Kept when the message isn't sent, so she doesn't lose what she wrote */
+  /** Kept when the message isn't sent, so they don't lose what they wrote */
   body: string;
   /** Changes after each sent message, so the box starts empty */
   savedAt: number;
@@ -32,8 +32,8 @@ const TRY_AGAIN = "Something went wrong, and your message wasn't sent. Please tr
 
 /**
  * Send a message in a group chat, or in a one-on-one conversation between
- * two girls (part 2). A group chat: only people in the group (and admins). One-on-one:
- * only its two girls, while both have one-on-one messages on and there's no block. Never
+ * two students (part 2). A group chat: only people in the group (and admins). One-on-one:
+ * only its two students, while both have one-on-one messages on and there's no block. Never
  * parents, a mentor who isn't cleared, someone whose posting is paused, or "View as".
  * The automatic check comes first:
  *   sent    → saved, and everyone in the chat sees it
@@ -102,7 +102,7 @@ export async function sendChatMessage(previous: ChatFormState, formData: FormDat
   }
   revalidatePath("classId" in place ? `/messages/group/${place.classId}` : `/messages/direct/${place.conversationId}`);
   revalidatePath("/messages");
-  // New-message alerts: emailed after this answers, so she never waits for them
+  // New-message alerts: emailed after this answers, so they never wait for them
   const origin = (await headers()).get("origin");
   after(() => sendNewMessageAlerts(place, profile.id, origin).catch((err) => console.error("Message alerts failed:", String(err).slice(0, 200))));
   // Live updates: the chat's open pages reload (a nudge with no message in it)
@@ -172,7 +172,7 @@ export async function removeChatMessage(messageId: string): Promise<string | nul
 }
 
 /**
- * A girl turns one-on-one messages on or off (off by default, her own choice).
+ * A student turns one-on-one messages on or off (off by default, their own choice).
  * Turning them off stops new messages both ways; earlier messages stay, so staff can still
  * review them if they need to.
  */
@@ -180,7 +180,7 @@ export async function setDirectMessages(on: boolean): Promise<string | null> {
   const editor = await getEditor();
   if ("error" in editor) return editor.error;
   const { profile } = editor;
-  if (!hasDirectMessages(profile)) return "One-on-one messages are for girls in Bright Path.";
+  if (!hasDirectMessages(profile)) return "One-on-one messages are for students in Bright Path.";
   const { error } = await adminDb.from("profiles").update({ direct_messages_on: on }).eq("id", profile.id);
   if (error) {
     console.error("Saving the one-on-one setting failed:", error.message);
@@ -192,7 +192,7 @@ export async function setDirectMessages(on: boolean): Promise<string | null> {
 }
 
 /**
- * A girl opens a conversation with another girl: both must have one-on-one messages
+ * A student opens a conversation with another student: both must have one-on-one messages
  * on, with no block either way. Opens their existing conversation if they already have one.
  */
 export async function startConversation(formData: FormData): Promise<void> {
@@ -203,7 +203,7 @@ export async function startConversation(formData: FormData): Promise<void> {
   if (!hasDirectMessages(profile) || !profile.direct_messages_on || !isUuid(otherId) || otherId === profile.id) {
     redirect("/messages?direct=error");
   }
-  // A girl whose posting is paused can't start new conversations either
+  // A student whose posting is paused can't start new conversations either
   if ((await postingState(profile)) !== "ok") redirect("/messages?direct=paused");
   const { data: other } = await adminDb
     .from("profiles")
@@ -217,12 +217,12 @@ export async function startConversation(formData: FormData): Promise<void> {
   const pair = pairOf(profile.id, otherId);
   const { error: saveError } = await adminDb
     .from("direct_conversations")
-    .upsert(pair, { onConflict: "girl_a,girl_b", ignoreDuplicates: true });
+    .upsert(pair, { onConflict: "student_a,student_b", ignoreDuplicates: true });
   const { data: conversation, error: loadError } = await adminDb
     .from("direct_conversations")
     .select("id")
-    .eq("girl_a", pair.girl_a)
-    .eq("girl_b", pair.girl_b)
+    .eq("student_a", pair.student_a)
+    .eq("student_b", pair.student_b)
     .maybeSingle();
   if (saveError || loadError || !conversation) {
     console.error("Opening a conversation failed:", (saveError ?? loadError)?.message ?? "not found");

@@ -2,7 +2,7 @@ import type { Role } from "@/lib/roles";
 
 /**
  * Profile fields shared by the server and the browser.
- * Everything on a profile is optional: she decides what's on it.
+ * Everything on a profile is optional: they decide what's on it.
  */
 
 /** Bright Path's career fields, from the sign-up system registration (decided Nov 10). */
@@ -20,7 +20,7 @@ export function careerFieldLabel(value: string): string {
   return CAREER_FIELDS.find((f) => f.value === value)?.label ?? value;
 }
 
-/** Suggestions for the pronouns box (she can also type her own). */
+/** Suggestions for the pronouns box (they can also type their own). */
 export const PRONOUN_SUGGESTIONS = ["she/her", "she/they", "they/them", "he/him"];
 
 export const LIMITS = { nickname: 30, pronouns: 30, bio: 300, interests: 200, askMeAbout: 100 } as const;
@@ -31,7 +31,7 @@ export function usesAvatar(role: Role): boolean {
 }
 
 /**
- * The name shown to others: her nickname if she set one, otherwise her first name,
+ * The name shown to others: their nickname if they set one, otherwise their first name,
  * plus the last name as the database returns it ("R." for students seen by other students).
  */
 export function displayName(p: { first_name: string; last_name: string; nickname?: string | null }): string {
@@ -46,16 +46,16 @@ export function initials(p: { first_name: string; last_name: string; nickname?: 
 }
 
 /**
- * LinkedIn links: mentors, facilitators and admins (Dec 6 and 12), and girls 16 or
+ * LinkedIn links: mentors, facilitators and admins (Dec 6 and 12), and students 16 or
  * older, who tick "I'm 16 or older" first.
  * Never parents. Only a public LinkedIn profile page. The database checks the same pattern and
- * shows a girl's link only with her tick (supabase/add-girls-linkedin.sql).
+ * shows a student's link only with their tick (supabase/add-students-linkedin.sql).
  */
 export function usesLinkedIn(role: Role): boolean {
   return role === "mentor" || role === "instructor" || role === "admin" || role === "student";
 }
 
-/** Girls tick "I'm 16 or older" before adding a LinkedIn link (LinkedIn's own minimum age) */
+/** Students tick "I'm 16 or older" before adding a LinkedIn link (LinkedIn's own minimum age) */
 export function needsAgeTick(role: Role): boolean {
   return role === "student";
 }

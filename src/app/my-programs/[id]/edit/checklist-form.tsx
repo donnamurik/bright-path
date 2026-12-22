@@ -32,7 +32,7 @@ function toPhases(rows: ChecklistRow[]): Phase[] {
 
 /**
  * Editing a group's plan checklist (Dec 12): its phases, and in each the items, each with
- * its kind ("Each girl does it" or "Whole group event") and the Saturday it's due or happens.
+ * its kind ("Each student does it" or "Whole group event") and the Saturday it's due or happens.
  * Sent as one list; the server keeps each item's ticks while it keeps its id.
  *  - saturdays: this season's Bright Path Saturdays, YYYY-MM-DD with a label ("Jan 9")
  */
@@ -103,7 +103,7 @@ export function ChecklistForm({
                       onChange={(e) => updateItem(p.key, item.key, { kind: e.target.value === "event" ? "event" : "each" })}
                       className={field}
                     >
-                      <option value="each">Each girl does it</option>
+                      <option value="each">Each student does it</option>
                       <option value="event">Whole group event</option>
                     </select>
                   </label>
@@ -165,7 +165,7 @@ export function ChecklistForm({
         </button>
       </div>
       <HelpNote>
-        Each girl ticks off her own &ldquo;Each girl does it&rdquo; items; one is completed once every girl has. A whole group
+        Each student ticks off their own &ldquo;Each student does it&rdquo; items; one is completed once every student has. A whole group
         event is completed for everyone once its Saturday has passed. Removing an item removes its ticks. Empty items aren&rsquo;t
         saved.
       </HelpNote>

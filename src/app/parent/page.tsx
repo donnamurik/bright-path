@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Award, HouseHeart, Newspaper, Users } from "lucide-react";
 import { getCurrentProfile, requireRole } from "@/lib/roles";
 import { unseenNoticeCount, noticesForParent } from "@/lib/parent-notices";
-import { getNewestPost, getNextSession } from "@/lib/girl-home";
+import { getNewestPost, getNextSession } from "@/lib/student-home";
 import { getFirstChild, getNewestNews, getSeasonProgress } from "@/lib/staff-home";
 import { getProgramLinks } from "@/lib/program-links";
 import { getProfileBadges } from "@/lib/badges";
@@ -17,11 +17,11 @@ import { HomeGreeting, link, NextSessionCard, SideCard, WhatsNewCard, type HomeI
 export const metadata: Metadata = { title: "My Page · Bright Path" };
 
 /**
- * Parents' home page (uniform home pages): the girl home's
- * layout. "Welcome, [name]!", her daughter's next session (with RSVP and rides on the sign-up system)
+ * Parents' home page (uniform home pages): the student home's
+ * layout. "Welcome, [name]!", their child's next session (with RSVP and rides on the sign-up system)
  * beside a white From the Bright Path Team card (option A: the newest
  * message and This Season, in place of the black card), then What's New: My Children
- * first (Dec 10), then her newest badge (only if she shows her badges, the same rule as her
+ * first (Dec 10), then their newest badge (only if they show their badges, the same rule as their
  * profile), the newest Community post and the newest News post. Parents never see
  * projects or group chats. Only parents can see it.
  */
@@ -48,7 +48,7 @@ async function ParentHome() {
     getProgramLinks(),
     getSeasonProgress(),
   ]);
-  // One child: her newest badge. Several: no single child's news here (My Children)
+  // One child: their newest badge. Several: no single child's news here (My Children)
   const badges = child && child.children === 1 ? await getProfileBadges(child.id, !!me?.viewingAs) : [];
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
 
@@ -182,7 +182,7 @@ async function ParentHome() {
         <WhatsNewCard
           id="whats-new-heading"
           title={childName && onlyChild ? `What’s New for ${childName}` : "What’s New"}
-          subtitle="Shared by the Bright Path team, and by your child when she chooses to"
+          subtitle="Shared by the Bright Path team, and by your child when they choose to"
           button={onlyChild ? { href: `/people/${child.id}`, label: `See ${childName}’s Profile` } : undefined}
           items={items}
         >

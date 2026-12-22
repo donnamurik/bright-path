@@ -14,9 +14,9 @@ export { NOTICE_REACTIONS as CHAT_REACTIONS, isNoticeReaction as isChatReaction 
 export type { NoticeReaction as ChatReactionKind } from "@/lib/parent-notice-limits";
 
 /**
- * One reaction on a message: how many, whether she's one of them, and who (names, "You" first).
- * The count and names are only filled in on her own messages (Dec 12): on anyone else's she gets
- * only her own reaction, with count 0 and no names.
+ * One reaction on a message: how many, whether they're one of them, and who (names, "You" first).
+ * The count and names are only filled in on their own messages (Dec 12): on anyone else's they get
+ * only their own reaction, with count 0 and no names.
  */
 export type ChatReactionSummary = {
   kind: NoticeReaction;

@@ -55,7 +55,7 @@ export const CLIENT_LIMIT = 80;
 
 /**
  * Team roles (the Capstone Challenge's Project Manager, Researcher, Builder and
- * Client Lead): each girl on a project team can have one (admins set it; a role can repeat in a
+ * Client Lead): each student on a project team can have one (admins set it; a role can repeat in a
  * bigger team), and a project step can be for one role, written "Builder: Make the first version".
  */
 export const TEAM_ROLES = [

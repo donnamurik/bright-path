@@ -110,7 +110,7 @@ export async function suspendStudent(
   return null;
 }
 
-/** Admin: lift a suspension early. She can post again straight away. */
+/** Admin: lift a suspension early. They can post again straight away. */
 export async function liftSuspension(suspensionId: string): Promise<string | null> {
   const admin = await getAdmin();
   if (!admin) return "Only admins can do this.";

@@ -2,7 +2,7 @@
 -- More profile fields (decided Nov 10). All optional.
 --  - nickname:      "What should people call you?" (shown instead of the first name)
 --  - pronouns:      for example she/her or they/them
---  - career_fields: the Bright Path career fields she's curious about
+--  - career_fields: the Bright Path career fields they're curious about
 --  - ask_me_about:  short, for example "my dog" or "anime"
 -- The avatar and bio columns already exist (schema.sql).
 --

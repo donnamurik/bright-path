@@ -9,10 +9,10 @@ import { isDeliverable, isTeamRole, type Deliverable, type TeamRole } from "@/li
 
 /**
  * Bright Path projects: each group has its project, shown on the
- * group's page and the Projects tab. Girls don't choose separately: they pick their field in
+ * group's page and the Projects tab. Students don't choose separately: they pick their field in
  * the sign-up system and work on their group's project. One project per group for now (the database
  * allows more later by dropping one index, decided Nov 7).
- *  - Who sees a project: anyone who can open the group (its girls, facilitators and mentors,
+ *  - Who sees a project: anyone who can open the group (its students, facilitators and mentors,
  *    and admins), the same as the group pages. Others get "not found".
  *  - Who changes it, ticks steps and writes feedback: the group's facilitators, its mentors
  *    and admins (canEditGroup). Every text goes through the automatic check.
@@ -57,11 +57,11 @@ export type Project = ProjectSummary & {
   notesUpdatedAt: string;
   notesUpdatedBy: Person | null;
   /**
-   * May this person edit the shared notes? Everyone in the group (decided Nov 23): its girls,
-   * mentors, facilitators and admins. Not a suspended girl, not in "View as".
+   * May this person edit the shared notes? Everyone in the group (decided Nov 23): its students,
+   * mentors, facilitators and admins. Not a suspended student, not in "View as".
    */
   canEditNotes: boolean;
-  /** A girl's suspension check failed just now, so editing the notes is briefly unavailable */
+  /** A student's suspension check failed just now, so editing the notes is briefly unavailable */
   notesUnavailable: boolean;
 };
 
@@ -88,7 +88,7 @@ async function stepsFor(projectIds: string[]): Promise<StepRow[]> {
 }
 
 /**
- * Steps completed for the whole group (Dec 12: every girl ticked it, or a facilitator or admin
+ * Steps completed for the whole group (Dec 12: every student ticked it, or a facilitator or admin
  * marked it), for each of these projects
  */
 async function completedFor(projects: Record<string, unknown>[]): Promise<Set<string>> {
@@ -186,8 +186,8 @@ async function fullProject(profile: Profile, p: Record<string, unknown>, readOnl
   if (feedback.error) loadFailed("project feedback", feedback.error.message);
   const notesBy = p.notes_updated_by as string | null;
   const names = await cards(profile, [...feedback.data.map((f) => f.author_id as string), ...(notesBy ? [notesBy] : [])]);
-  // A girl in the group (she got this far, so the group is hers) who isn't suspended
-  const girlCanEdit = !readOnly && profile.role === "student" && standing === "ok";
+  // A student in the group (they got this far, so the group is theirs) who isn't suspended
+  const studentCanEdit = !readOnly && profile.role === "student" && standing === "ok";
 
   return {
     ...summary(p, steps, completed),
@@ -203,7 +203,7 @@ async function fullProject(profile: Profile, p: Record<string, unknown>, readOnl
     notes: (p.notes as string | null) ?? null,
     notesUpdatedAt: (p.notes_updated_at as string | null) ?? "",
     notesUpdatedBy: notesBy ? (names.get(notesBy) ?? null) : null,
-    canEditNotes: canEdit || girlCanEdit,
+    canEditNotes: canEdit || studentCanEdit,
     notesUnavailable: !readOnly && profile.role === "student" && standing === "error",
   };
 }

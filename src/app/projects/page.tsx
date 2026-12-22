@@ -19,7 +19,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 
 /**
  * Projects: the projects of this person's Bright Path groups. Each
- * group has its project; girls work on their group's. Students see their group's, facilitators
+ * group has its project; students work on their group's. Students see their group's, facilitators
  * and mentors their groups', admins all of them, with a filter by career field.
  */
 export default function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {

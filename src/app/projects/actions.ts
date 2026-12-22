@@ -227,7 +227,7 @@ export async function addFeedback(previous: ProjectFormState, formData: FormData
 
 /**
  * The person saving the shared notes, if they may: the group's
- * facilitators, mentors and admins, and its girls unless suspended. "View as" is read-only.
+ * facilitators, mentors and admins, and its students unless suspended. "View as" is read-only.
  * Otherwise a plain reason.
  */
 async function notesEditor(classId: string): Promise<Profile | string> {
@@ -246,7 +246,7 @@ async function notesEditor(classId: string): Promise<Profile | string> {
 
 /**
  * The group's shared notes. Only if nobody else saved since this person opened the
- * page, so nobody's changes are overwritten. Girls' notes can't include links (like Community);
+ * page, so nobody's changes are overwritten. Students' notes can't include links (like Community);
  * mentors' and staff's can. Every save goes through the automatic check.
  */
 export async function saveNotes(previous: ProjectFormState, formData: FormData): Promise<ProjectFormState> {
@@ -262,8 +262,8 @@ export async function saveNotes(previous: ProjectFormState, formData: FormData):
   if (typeof profile === "string") return fail(profile);
   if (notes.length > NOTES_LIMIT) return fail(`The notes need to be ${NOTES_LIMIT.toLocaleString("en-US")} characters or fewer.`);
 
-  // Girls can't add links, but links a mentor or facilitator already saved in the notes stay
-  // allowed, so a girl can still save the notes around them (from the review). Only a
+  // Students can't add links, but links a mentor or facilitator already saved in the notes stay
+  // allowed, so a student can still save the notes around them (from the review). Only a
   // whole saved link counts: a longer address that starts the same way is a new link (from the
   // review). Punctuation at the end ("page." or "page,") doesn't matter.
   let toCheck = notes;

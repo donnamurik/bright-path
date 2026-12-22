@@ -160,6 +160,6 @@ export async function saveChatLinks(previous: FormState, formData: FormData): Pr
     return fail(TRY_AGAIN);
   }
   refresh(classId);
-  revalidatePath("/student"); // girls' home pages show the group's links too
+  revalidatePath("/student"); // students' home pages show the group's links too
   return { error: null, message: "Saved. The group's page shows the links now.", savedAt: Date.now() };
 }

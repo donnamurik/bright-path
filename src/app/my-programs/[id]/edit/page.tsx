@@ -107,7 +107,7 @@ async function Edit({ params }: { params: Params }) {
           Plan Checklist
         </h2>
         <p className="mt-2 text-ink">
-          The items the girls tick off, in phases, each with the Saturday it&rsquo;s due or happens. It shows on the
+          The items the students tick off, in phases, each with the Saturday it&rsquo;s due or happens. It shows on the
           group&rsquo;s Plan tab, under the plan above.
         </p>
         {checklist === null ? (

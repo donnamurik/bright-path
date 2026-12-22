@@ -39,7 +39,7 @@ export function SessionCard({
   groupLink?: boolean;
   calendar?: boolean;
   /**
-   * The very next session on a girl's home page: a black card with "Next Up" and
+   * The very next session on a student's home page: a black card with "Next Up" and
    * the date in electric lemon (lemon only on black; no saffron on black, so the kind tag is
    * outlined in lemon)
    */

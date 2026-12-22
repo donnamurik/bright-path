@@ -20,11 +20,11 @@ type SearchParams = Promise<{ field?: string | string[] }>;
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * My Students (Dec 10 and 12): for facilitators, the girls in the
- * groups they lead; for admins, every girl (the interests report). Each girl's picture, name,
- * tags, group and project, and what staff always see of her My Path, for mentor matching: her
+ * My Students (Dec 10 and 12): for facilitators, the students in the
+ * groups they lead; for admins, every student (the interests report). Each student's picture, name,
+ * tags, group and project, and what staff always see of their My Path, for mentor matching: their
  * stage, first and second career choice and Career Wheel interests. Filter by first career
- * choice. Her roadmap, values, mission and portfolio are on her profile only if she shares them.
+ * choice. Their roadmap, values, mission and portfolio are on their profile only if they share them.
  * Facilitators and admins only (anyone else is sent home by requireAnyRole).
  */
 export default function MyStudentsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -32,8 +32,8 @@ export default function MyStudentsPage({ searchParams }: { searchParams: SearchP
     <main id="main" className="mx-auto max-w-5xl px-4 py-12">
       <PageHeading eyebrow="Bright Path" title="My Students" />
       <p className="mt-3 max-w-3xl text-ink">
-        Each girl&rsquo;s stage, career choices and interests, to match her with a mentor in her field. Her roadmap, values,
-        mission and portfolio are on her profile if she chooses to share them.
+        Each student&rsquo;s stage, career choices and interests, to match them with a mentor in their field. Their roadmap, values,
+        mission and portfolio are on their profile if they choose to share them.
       </p>
       <Suspense fallback={<LoadingStatus />}>
         <Students searchParams={searchParams} />
@@ -54,7 +54,7 @@ async function Students({ searchParams }: { searchParams: SearchParams }) {
     );
   }
   if (students.length === 0) {
-    return <p className="mt-8 text-ink">{profile.role === "admin" ? "No girls in Bright Path yet." : "No girls in your groups yet."}</p>;
+    return <p className="mt-8 text-ink">{profile.role === "admin" ? "No students in Bright Path yet." : "No students in your groups yet."}</p>;
   }
 
   const { field: asked } = await searchParams;
@@ -81,7 +81,7 @@ async function Students({ searchParams }: { searchParams: SearchParams }) {
       </nav>
 
       {shown.length === 0 ? (
-        <p className="mt-8 text-ink">No girls with this first choice yet.</p>
+        <p className="mt-8 text-ink">No students with this first choice yet.</p>
       ) : (
         <ul className="mt-8 grid gap-4">
           {shown.map((s) => (

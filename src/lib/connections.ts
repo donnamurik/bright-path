@@ -57,7 +57,7 @@ async function allConnectedClassIds(profile: Profile, includeMentees: boolean): 
     case "parent":
       return classIdsOfStudents(await column("guardian_links", "student_id", "parent_id", [profile.id]));
     case "mentor": {
-      // No groups until her training is complete
+      // No groups until their training is complete
       if (!mentorCleared(profile)) return [];
       if (!includeMentees) return column("class_mentors", "class_id", "mentor_id", [profile.id]);
       const [assigned, mentees] = await Promise.all([
@@ -88,7 +88,7 @@ function classIdsOfStudents(studentIds: string[]): Promise<string[]> {
 }
 
 /**
- * A parent's children (their profile ids), for which posts are her child's. If the lookup fails
+ * A parent's children (their profile ids), for which posts are their child's. If the lookup fails
  * it returns none, rather than breaking the page.
  */
 export const myChildren = cache(async (parentId: string): Promise<string[]> => {

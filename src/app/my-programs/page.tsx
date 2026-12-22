@@ -54,7 +54,7 @@ async function Groups() {
   if (!mentorCleared(profile)) return <TrainingNotice />; // training first
   const [groups, peer] = await Promise.all([
     getMyGroups(profile),
-    // Her morning peer group (Dec 16): a card like her other groups; undefined if it couldn't load
+    // Their morning peer group (Dec 16): a card like their other groups; undefined if it couldn't load
     getMyPeerGroup(profile).catch(() => undefined),
   ]);
   // Each project team's brief and progress, and the next Capstone Challenge milestone, for its
@@ -67,11 +67,11 @@ async function Groups() {
   ]);
   const briefs = new Map(teamIds.map((id, i) => [id, briefList[i]]));
   const nextMilestone = milestones.find((m) => m.day >= today) ?? null;
-  // Her peer group's girls on its card: a girl in a block with her isn't shown (the same rule as its
+  // Their peer group's students on its card: a student in a block with their isn't shown (the same rule as its
   // page and chat); if that can't be checked, only the count shows
   if (peer && profile.role === "student") {
     const hidden = await hiddenAuthors(profile).catch(() => null);
-    peer.girls = hidden === null ? [] : peer.girls.filter((g) => !hidden.has(g.id));
+    peer.students = hidden === null ? [] : peer.students.filter((g) => !hidden.has(g.id));
     if (peer.leader && (hidden === null || hidden.has(peer.leader.id))) peer.leader = null;
   }
   // Its next Saturday, only when there's a peer group card to show (code review)
@@ -150,7 +150,7 @@ function People({ facilitators, mentors }: { facilitators: Person[]; mentors: Pe
 }
 
 /**
- * Her morning peer group (Dec 16): a card like her career groups, with a teal "Peer Group"
+ * Their morning peer group (Dec 16): a card like their career groups, with a teal "Peer Group"
  * tag where a career group has its field, and its peer leader where a group has its adults
  */
 function PeerGroupCard({ group, saturday }: { group: PeerGroup; saturday: string | null }) {
@@ -169,10 +169,10 @@ function PeerGroupCard({ group, saturday }: { group: PeerGroup; saturday: string
         </Link>
       </h2>
       <p className="mt-1 text-sm font-bold text-ink">Morning group · mixed grades</p>
-      {group.girls.length > 0 && (
+      {group.students.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <AvatarStack people={group.girls.slice(0, 6)} size="sm" />
-          <p className="text-sm font-bold text-ink">{group.girls.length === 1 ? "1 girl" : `${group.girls.length} girls`}</p>
+          <AvatarStack people={group.students.slice(0, 6)} size="sm" />
+          <p className="text-sm font-bold text-ink">{group.students.length === 1 ? "1 student" : `${group.students.length} students`}</p>
         </div>
       )}
       {saturday && (
@@ -196,7 +196,7 @@ function PeerGroupCard({ group, saturday }: { group: PeerGroup; saturday: string
 }
 
 /**
- * A project team (Dec 17): a card like her career groups, with a "Project Team" tag, its brief and
+ * A project team (Dec 17): a card like their career groups, with a "Project Team" tag, its brief and
  * its industry mentor
  */
 function TeamCard({

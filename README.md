@@ -1,6 +1,6 @@
 # Bright Path
 
-Bright Path is a community app prototype for a girls' youth mentoring program. It gives girls one
+Bright Path is a community app prototype for a youth mentoring program. It gives students one
 place for their groups, chats, project teams, personal goals and community, with families,
 facilitators, mentors and program staff around them. The program and the organization that runs it,
 "Example Youth Organization", are made up for this portfolio version.
@@ -12,36 +12,36 @@ database table to the accessibility test suite.
 
 ## Features by Role
 
-Everyone logs in without a password: girls, families and mentors get a one-time login link by email,
+Everyone logs in without a password: students, families and mentors get a one-time login link by email,
 and staff sign in with Google on the organization's own domain. Before using the app, everyone reads
 "Our Promises" and agrees to the community rules. Each role has its own home page and menu (a tab
 bar on phones) and can't open other roles' pages.
 
-### Girls
-- **Home:** a greeting, what's new in her groups, her next program Saturday and her skill badges.
-- **My Groups:** her career group (by grade and career field), her morning peer group with its peer
-  leader, and her Capstone Challenge project team with its brief, client, team roles and milestones.
+### Students
+- **Home:** a greeting, what's new in their groups, their next program Saturday and their skill badges.
+- **My Groups:** their career group (by grade and career field), their morning peer group with its peer
+  leader, and their Capstone Challenge project team with its brief, client, team roles and milestones.
 - **Projects:** a shared project space with steps (each team role ticks its own), notes and feedback.
 - **Schedule:** every Saturday with its session name, skill and milestone, plus "Add to calendar".
-- **Messages:** group chats for each of her groups, opt-in one-on-one messages with other girls,
+- **Messages:** group chats for each of their groups, opt-in one-on-one messages with other students,
   reactions, Report and Block. New messages appear without refreshing.
 - **Community:** posts, comments, reactions and photos (with permission and staff approval).
-- **My Path:** her direction, a career explorer, her roadmap, values and mission, and a portfolio
-  checklist. Private unless she chooses to share parts of it.
+- **My Path:** their direction, a career explorer, their roadmap, values and mission, and a portfolio
+  checklist. Private unless they choose to share parts of it.
 - **Resources:** national help lines and resources by category.
-- **Profile:** an avatar she builds, nickname, pronouns, interests and "Ask me about".
+- **Profile:** an avatar they build, nickname, pronouns, interests and "Ask me about".
 
 ### Families
 - A calm menu: Home, News, Community (read and react), Messages and My Child.
 - One-way messages from the program team, with "Seen by" for staff.
-- **My Child:** her next Saturday, her badges and her group, never her chats, projects or My Path.
+- **My Child:** their next Saturday, their badges and their group, never their chats, projects or My Path.
 
 ### Facilitators
 - A home page for the groups they lead, group pages and chats, and a list of their students.
 - Edit each group's summary, plan and Saturdays, and message a group's parents.
 
 ### Mentors
-- No contact with girls until an admin confirms both clearance steps. Until then they see a
+- No contact with students until an admin confirms both clearance steps. Until then they see a
   training notice.
 - Once cleared: their career group and project team, the group chats, the Schedule with mentor
   huddles, and Community.
@@ -59,10 +59,10 @@ bar on phones) and can't open other roles' pages.
   several messages are caught too. Safety signals alert staff right away by email, and optionally
   by Slack and text.
 - **Blocks** work both ways, everywhere: posts, comments, chats and messages.
-- **Mentor clearance:** a mentor sees no girls until both clearance steps are confirmed, enforced in
+- **Mentor clearance:** a mentor sees no students until both clearance steps are confirmed, enforced in
   the app and in the database's row-level security rules.
-- **No adult-to-girl private messages.** Adults reach girls only in group chats, and staff can always
-  read group chats. One-on-one messages are only between girls, off until both turn them on.
+- **No adult-to-student private messages.** Adults reach students only in group chats, and staff can always
+  read group chats. One-on-one messages are only between students, off until both turn them on.
 - **Live updates through Realtime "nudges" with no content:** the server tells an open page that
   something changed, and the page reloads its data through the same permission checks.
 - **Rate limits** on logins, posts, messages and bulk sends.

@@ -17,8 +17,8 @@ import { cleanText, isUuid } from "@/lib/text";
  * Reports and admin moderation in Community.
  *  - Anyone logged in can report a post or comment they can see (not their own), once.
  *    "I'm worried someone isn't safe" emails the admins right away (no names or text).
- *  - A student reporting another student can also block her: saved with the report,
- *    so staff see it on Review. Then she goes back to Community, where they no longer see
+ *  - A student reporting another student can also block them: saved with the report,
+ *    so staff see it on Review. Then they go back to Community, where they no longer see
  *    each other's posts and comments, with a message at the top (block-notice.tsx).
  *  - Admins hide visible posts and comments, show hidden ones again, remove them for good,
  *    or mark a report "no action needed".
@@ -43,7 +43,7 @@ const table = (kind: Kind) => (kind === "post" ? "posts" : "comments");
 
 /**
  * The item, if this person can see it: a visible post, or a visible comment on one, with no
- * block between her and its writer, either way.
+ * block between them and its writer, either way.
  */
 async function findVisibleItem(profile: Profile, kind: Kind, id: string) {
   if (!isUuid(id)) return null;
@@ -86,13 +86,13 @@ function communityPage(value: FormDataEntryValue | null): string {
   return "/community";
 }
 
-/** A chat message she can see, as a reportable item */
+/** A chat message they can see, as a reportable item */
 async function findVisibleChatItem(profile: Profile, id: string) {
   if (!isUuid(id)) return null;
   const message = await findVisibleMessage(profile, id);
   if (!message || !message.authorId) return null;
   // If the writer's role can't be read, nothing is reported (never guess "student": that would
-  // let a girl block an adult, code review Nov 25)
+  // let a student block an adult, code review Nov 25)
   const { data: author, error } = await adminDb.from("profiles").select("role").eq("id", message.authorId).maybeSingle();
   if (error || !author) return null;
   return {
@@ -105,7 +105,7 @@ async function findVisibleChatItem(profile: Profile, id: string) {
 
 /**
  * Someone reports a post or comment. A copy of the text is kept with the report.
- * A student reporting another student can also block her ("block" ticked in the form).
+ * A student reporting another student can also block them ("block" ticked in the form).
  */
 export async function reportItem(_previous: ReportState, formData: FormData): Promise<ReportState> {
   const fail = (error: string): ReportState => ({ message: null, error, done: false });
@@ -171,7 +171,7 @@ export async function reportItem(_previous: ReportState, formData: FormData): Pr
 
   let reportId: string;
   if (already) {
-    // She's adding a block to her earlier report. If staff already closed it, it opens again
+    // They're adding a block to their earlier report. If staff already closed it, it opens again
     // (with the block), so staff see the new information on Review.
     const { data: earlier } = await adminDb
       .from("reports")

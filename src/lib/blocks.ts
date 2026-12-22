@@ -8,7 +8,7 @@ import type { Profile, Role } from "@/lib/roles";
  * shown who blocked THEM.
  *
  * A block only counts while BOTH people are students: if one later becomes a mentor or
- * facilitator, adults' posts must reach every girl again. Parents, mentors, facilitators and
+ * facilitator, adults' posts must reach every student again. Parents, mentors, facilitators and
  * admins are never in a block, so nothing is looked up for them.
  */
 
@@ -27,8 +27,8 @@ export async function getMyBlocks(profileId: string): Promise<string[] | null> {
 }
 
 /**
- * The students whose posts and comments this person doesn't see in Community: everyone she
- * blocked, and everyone who blocked her (a block works both ways). Empty for anyone who
+ * The students whose posts and comments this person doesn't see in Community: everyone they
+ * blocked, and everyone who blocked them (a block works both ways). Empty for anyone who
  * isn't a student. null if it couldn't be loaded: then the feed shows nothing rather than
  * risk showing blocked students' posts (the safer answer).
  */

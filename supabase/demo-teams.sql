@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Demo project teams (Dec 17), for the prototype's demo data only (made-up people). Moves the two
--- demo projects onto two demo teams, with the brief's client and deliverable, each girl's role,
+-- demo projects onto two demo teams, with the brief's client and deliverable, each student's role,
 -- the industry mentor and the facilitator, and the step roles. Applied Dec 17.
 -- Safe to run again: makes the demo teams only if Team Lantern isn't there yet (both are made
 -- together), and puts back the demo projects' step roles (an older test run once cleared them). Needs add-project-teams.sql first.
@@ -37,6 +37,6 @@ begin
 end $$;
 
 -- Check
-select c.name, (select count(*) from public.enrollments e where e.class_id = c.id) as girls,
+select c.name, (select count(*) from public.enrollments e where e.class_id = c.id) as students,
        (select title || ' / ' || coalesce(client, '') || ' / ' || coalesce(deliverable, '') from public.projects where class_id = c.id) as brief
 from public.classes c where c.kind = 'team' order by c.name;

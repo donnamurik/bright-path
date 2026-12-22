@@ -44,7 +44,7 @@ export async function getProgramDays(days: string[]): Promise<Map<string, Progra
  * the Schedule starts that local day (so a moved session counts even without details), or the
  * day has program day details. If the check fails, it counts as a session day: quieter is safer.
  */
-export async function isQuietHoursNow(at: Date = new Date(), who: QuietFor = "girl"): Promise<boolean> {
+export async function isQuietHoursNow(at: Date = new Date(), who: QuietFor = "student"): Promise<boolean> {
   // Adults: only nights, so no need to look up the day
   if (who === "adult") return isQuietHours(at, false, "adult");
   if (isQuietHours(at)) return true;

@@ -2,10 +2,10 @@ import { supabase as adminDb } from "@/lib/clients";
 import type { Profile } from "@/lib/roles";
 
 /**
- * Who may see the outside chat links (from the code review): girls, facilitators and
+ * Who may see the outside chat links (from the code review): students, facilitators and
  * admins. Not parents, and not mentors until the program director decides: a WhatsApp group shows
- * every member's phone number and lets adults message girls privately, outside the group chat
- * staff can read (the mentor rule: contact only in the group chat, or by email to her program email address
+ * every member's phone number and lets adults message students privately, outside the group chat
+ * staff can read (the mentor rule: contact only in the group chat, or by email to their program email address
  * with programs@ copied).
  */
 export function seesChatLinks(profile: Pick<Profile, "role">): boolean {
@@ -15,7 +15,7 @@ export function seesChatLinks(profile: Pick<Profile, "role">): boolean {
 /**
  * A group's Slack and WhatsApp links. Read with the secret key: only call it after
  * checking this person can open the group (getGroupPage does) and seesChatLinks. The database
- * rule allows the same people: the group's girls and facilitators, and admins.
+ * rule allows the same people: the group's students and facilitators, and admins.
  * Both null if none are set or they couldn't load (the buttons are just left out).
  */
 export type GroupChatLinks = { slack: string | null; whatsapp: string | null };
@@ -32,7 +32,7 @@ export async function getGroupChatLinks(classId: string): Promise<GroupChatLinks
 
 /**
  * The program-wide links: one Bright Path Slack link and one Bright Path WhatsApp group,
- * for girls, facilitators and admins (seesChatLinks; the database rule says the same). Both null
+ * for students, facilitators and admins (seesChatLinks; the database rule says the same). Both null
  * for anyone else, or if none are set or they couldn't load.
  */
 export async function getProgramChatLinks(profile: Profile): Promise<GroupChatLinks> {

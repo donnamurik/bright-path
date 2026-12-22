@@ -42,7 +42,7 @@ export type Profile = {
   email: string | null;
   nickname: string | null; // "What should people call you?"
   avatar: unknown; // avatar builder choices (see src/lib/avatar-options.ts)
-  /** Girls: "9-10" or "11-12"; set by admins */
+  /** Students: "9-10" or "11-12"; set by admins */
   tier: Tier | null;
   /** Mentors: industry mentor or college mentor; set by admins */
   mentor_kind: MentorKind | null;
@@ -51,22 +51,22 @@ export type Profile = {
   /** Mentors: training course certificate received (80% to pass); set by admins */
   certificate_received: boolean;
   /**
-   * Mentors: cleared for contact with girls. Worked out by the database: true only when both
+   * Mentors: cleared for contact with students. Worked out by the database: true only when both
    * steps above are done. Nobody sets it directly.
    */
   training_complete: boolean;
-  /** Someone who is also a girl in the program: a girl's protections apply (set by admins) */
+  /** Someone who is also a student in the program: a student's protections apply (set by admins) */
   is_participant: boolean;
-  /** Girls: one-on-one messages with other girls turned on (off by default, her choice) */
+  /** Students: one-on-one messages with other students turned on (off by default, their choice) */
   direct_messages_on: boolean;
-  /** Community rules: when she last agreed, and to which version (empty: not yet) */
+  /** Community rules: when they last agreed, and to which version (empty: not yet) */
   rules_accepted_at: string | null;
   rules_version: number | null;
-  /** When the account was made (the girl home's profile nudge shows in her first 30 days, Dec 2) */
+  /** When the account was made (the student home's profile nudge shows in their first 30 days, Dec 2) */
   created_at?: string;
-  /** Girls: may post photos in Community (an admin ticks it from the organization's media release, Dec 9) */
+  /** Students: may post photos in Community (an admin ticks it from the organization's media release, Dec 9) */
   photo_permission?: boolean;
-  /** Girls: a peer leader (an admin ticks it, Dec 3); she sees the peer leader huddles (Dec 15) */
+  /** Students: a peer leader (an admin ticks it, Dec 3); they see the peer leader huddles (Dec 15) */
   is_peer_leader?: boolean;
 };
 
@@ -112,8 +112,8 @@ export const getLoginForRules = cache(async () => lookUpLogin());
  *    here. "I agree" uses getLoginForRules instead. Logging out doesn't look up the profile.
  *  - Data requests (/api/...) aren't sent a page they can't read: profileWithRole answers
  *    "not allowed" instead.
- *  - Pages go to /welcome (step 1, then /rules), except those two and logging in. Afterwards she's sent
- *    on to the page she asked for (?next=).
+ *  - Pages go to /welcome (step 1, then /rules), except those two and logging in. Afterwards they're sent
+ *    on to the page they asked for (?next=).
  *  - If the proxy didn't say which page is open, a page isn't redirected (so the welcome can never
  *    send itself to itself in a loop); actions above are still stopped.
  * For an admin using "View as", it's the admin's own agreement that counts.
@@ -251,7 +251,7 @@ export async function getEditor(): Promise<{ profile: Profile } | { error: strin
 
 /**
  * Mentor clearance (two steps): mentors
- * have no contact with girls until an admin ticks both steps on the People page (screening, and
+ * have no contact with students until an admin ticks both steps on the People page (screening, and
  * the training certificate). false only for a mentor who isn't cleared yet. The database rules do
  * the same (private.mentor_cleared in supabase/policies.sql); this covers the pages that read
  * with the secret key.
@@ -260,7 +260,7 @@ export function mentorCleared(profile: Pick<Profile, "role" | "training_complete
   return profile.role !== "mentor" || profile.training_complete;
 }
 
-/** What a mentor who isn't cleared yet sees where girls would be */
+/** What a mentor who isn't cleared yet sees where students would be */
 export const TRAINING_NOT_COMPLETE =
-  "Your mentor clearance isn't complete yet. Once a staff member confirms it, you'll see your group and the girls here.";
+  "Your mentor clearance isn't complete yet. Once a staff member confirms it, you'll see your group and the students here.";
 

@@ -13,8 +13,8 @@
 --
 -- 2. public.delete_person_data(person): an admin's "Delete this account" (People page). Deletes the
 --    person's profile and everything they wrote or that's about them, in one step (all or nothing).
---    Refuses for admins, and while a safety concern involving her, or anything open on her posts, is
---    waiting for staff. Open reports she made stay for staff, without her note. Returns her login id
+--    Refuses for admins, and while a safety concern involving them, or anything open on their posts, is
+--    waiting for staff. Open reports they made stay for staff, without their note. Returns their login id
 --    and photos, so the app removes the login and the photo files.
 --
 -- Both run as the database itself (moderation records can't be deleted any other way: they're the
@@ -92,8 +92,8 @@ begin
   select id, user_id, role, email, phone into p from public.profiles where id = person;
   if not found then raise exception 'delete_person:not_found'; end if;
   if p.role = 'admin' then raise exception 'delete_person:admin'; end if;
-  -- Something staff still have to handle: a safety concern about her, or anything open on her posts
-  -- (other people's comments on them go with her posts). Staff finish first
+  -- Something staff still have to handle: a safety concern about them, or anything open on their posts
+  -- (other people's comments on them go with their posts). Staff finish first
   if exists (select 1 from public.reports r where r.author_id = person and r.status = 'open' and r.reason = 'safety')
      or exists (select 1 from public.moderation_checks m where m.author_id = person and m.category = 'safety' and m.outcome = 'held' and m.reviewed_at is null)
      or exists (
@@ -108,20 +108,20 @@ begin
   select coalesce(array_agg(image_url) filter (where image_url is not null), '{}') into photos
   from public.posts where author_id = person;
 
-  -- What would otherwise stay behind with her name removed: her words in chats, moderation
+  -- What would otherwise stay behind with their name removed: their words in chats, moderation
   -- records, reports and staff action records
   delete from public.chat_messages where author_id = person;
   delete from public.moderation_checks where author_id = person;
   delete from public.reports where author_id = person;
   delete from public.reports where reporter_id = person and status <> 'open';
-  -- Open reports she made stay for staff (they're about someone else's words), without her note
+  -- Open reports they made stay for staff (they're about someone else's words), without their note
   update public.reports set note = null where reporter_id = person and status = 'open';
   delete from public.moderation_actions where author_id = person;
-  -- Messages to her family about her, and the log of texts and emails sent to her
+  -- Messages to their family about them, and the log of texts and emails sent to them
   delete from public.parent_notices where student_id = person and audience = 'family';
   delete from public.messages where (p.email is not null and lower(recipient) = lower(p.email)) or (p.phone is not null and recipient = p.phone);
 
-  -- Everything else goes with her profile (posts, comments, reactions, one-on-one messages, My Path,
+  -- Everything else goes with their profile (posts, comments, reactions, one-on-one messages, My Path,
   -- portfolio, badges, groups, mentor and parent links, blocks, warnings, alert settings)
   delete from public.profiles where id = person;
 
