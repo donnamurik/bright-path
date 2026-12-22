@@ -104,10 +104,10 @@ export function DirectionForm({
 export function WheelForm({ chosen }: { chosen: string[] }) {
   const [state, action, pending] = useActionState(saveInterests, fresh);
   const saved = state.values?.areas !== undefined ? state.values.areas.split("|").filter(Boolean) : chosen;
-  // Explore All Careers option C (Dec 14): their picks at the top, the groups as colored
+  // Explore All Careers: their picks at the top, the groups as colored
   // tiles, and the open group's careers below as checkbox chips. The picks are kept here and sent
   // as hidden fields, so a closed group's picks are saved too. (Picking needs JavaScript, like the
-  // rest of the app's forms; the code review noted the old list also worked without it.)
+  // rest of the app's forms, though the old list also worked without it.)
   const [picked, setPicked] = useState(() => new Set(saved));
   const [seen, setSeen] = useState(state.savedAt);
   if (state.savedAt !== seen) {
@@ -124,7 +124,7 @@ export function WheelForm({ chosen }: { chosen: string[] }) {
     });
   const all = CAREER_WHEEL.flatMap((g) => g.clusters.flatMap((c) => c.areas));
   const mine = all.filter((a) => picked.has(a));
-  // Not saved yet: their picks differ from what was last saved (code review: don't let "Saved." mislead)
+  // Not saved yet: their picks differ from what was last saved (so "Saved." doesn't mislead)
   const savedSet = new Set(saved);
   const unsaved = mine.length !== savedSet.size || mine.some((a) => !savedSet.has(a));
   const picksRef = useRef<HTMLElement>(null);
@@ -196,7 +196,7 @@ export function WheelForm({ chosen }: { chosen: string[] }) {
                   <Icon className="size-5" />
                 </span>
                 <span className="font-display text-lg font-black">{g.grouping}</span>
-                {/* Once they pick some, the count stands out (Dec 19): a red outline, black text */}
+                {/* Once they pick some, the count stands out: a red outline, black text */}
                 <span className={count > 0 ? "rounded border-2 border-brand px-2 py-0.5 font-bold" : "font-bold"}>
                   {count} of {total} picked
                 </span>
@@ -251,7 +251,7 @@ export function WheelForm({ chosen }: { chosen: string[] }) {
 }
 
 /**
- * Each Career Wheel group's look (Dec 19, all the brand color): a red top edge and a red icon
+ * Each Career Wheel group's look (all the brand color): a red top edge and a red icon
  * circle with a white icon; each group's own icon tells them apart, so the page isn't busy. Open:
  * a red border on cream (never a light red: the brand's red is used at 100% only).
  */
@@ -270,7 +270,7 @@ const WHEEL_ICON: Record<string, LucideIcon> = {
 export function RoadmapForm({ now, near, later }: { now: string; near: string; later: string }) {
   const [state, action, pending] = useActionState(saveRoadmap, fresh);
   const v = state.values;
-  // A timeline (color pass 2): a colored line with a dot for each point, teal for
+  // A timeline: a colored line with a dot for each point, teal for
   // now, saffron for the near future and red for the longer term. The words carry the meaning.
   const box = (name: string, label: string, hint: string, value: string, line: string, dot: string) => (
     <div className={`relative border-l-4 pb-2 pl-6 ${line}`}>

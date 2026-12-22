@@ -1,5 +1,5 @@
 -- =====================================================================
--- Bright Path groups (decided Nov 22). The groups are the career field project
+-- Bright Path groups. The groups are the career field project
 -- groups: each student spends the Saturdays on their group's project with the field's mentor and
 -- the other students. Some Saturdays are workshops (a partner company hosts them) or site visits.
 --  - class_mentors: the mentors assigned to a group (like class_instructors for facilitators).
@@ -66,7 +66,7 @@ join public.classes c on c.name = v.class_name
 join public.profiles p on lower(p.email) = lower(v.email)
 on conflict do nothing;
 
--- The plan's phases and items are the checklist in add-plan-tracking.sql (Dec 12)
+-- The plan's phases and items are the checklist in add-plan-tracking.sql
 update public.classes set curriculum = $plan$# Our Project
 Capstone Challenge: design a homework help app for our client, Northside Library, so students can find tutoring hours and quiet study spaces.
 

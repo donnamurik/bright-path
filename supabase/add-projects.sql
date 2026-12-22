@@ -1,9 +1,8 @@
 -- =====================================================================
--- Bright Path projects (decided Nov 23). Each group (a career field project group)
+-- Bright Path projects. Each group (a career field project group)
 -- has its project, shown on the group's page and on the Projects tab. Students don't
 -- choose separately: they pick their field when they register in the sign-up system, and work on
--- their group's project. The app shows one project per group; the database allows more later
--- (decided Nov 7).
+-- their group's project. The app shows one project per group; the database allows more later.
 --  - projects: a name, a field tag (the sign-up system career fields) and a short description.
 --  - project_steps: a short checklist, so progress shows positively ("3 of 5 steps done").
 --  - project_feedback: notes from the group's mentors, facilitators and admins.
@@ -29,7 +28,7 @@ create table if not exists public.projects (
   constraint projects_field_check check (field in ('healthcare', 'business', 'tech', 'creative')),
   constraint projects_description_length check (description is null or char_length(description) <= 2000)
 );
--- One project per group for now (decided Nov 23). To allow more later (decided Nov 7), drop
+-- One project per group for now. To allow more later, drop
 -- this index; the tables already allow it.
 create unique index if not exists projects_one_per_group on public.projects (class_id);
 -- (The field values match CAREER_FIELDS in src/lib/profile-fields.ts, without "Not sure yet")

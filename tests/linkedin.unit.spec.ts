@@ -7,7 +7,7 @@ test.describe("LinkedIn links", () => {
     expect(cleanLinkedIn("https://www.linkedin.com/in/riley-mentor")).toBe("https://www.linkedin.com/in/riley-mentor");
     expect(cleanLinkedIn("linkedin.com/in/riley-mentor/")).toBe("https://www.linkedin.com/in/riley-mentor");
     expect(cleanLinkedIn("http://es.linkedin.com/in/riley-mentor?trk=x")).toBe("https://www.linkedin.com/in/riley-mentor");
-    // From the code review: the phone address and a language ending
+    // The phone address and a language ending
     expect(cleanLinkedIn("https://m.linkedin.com/in/jane-doe")).toBe("https://www.linkedin.com/in/jane-doe");
     expect(cleanLinkedIn("https://www.linkedin.com/in/jane-doe/en")).toBe("https://www.linkedin.com/in/jane-doe");
   });

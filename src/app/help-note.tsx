@@ -1,7 +1,7 @@
 import { Info } from "lucide-react";
 
 /**
- * A help note (Dec 14, Help text option B): 16px text in a soft cream box with a teal info
+ * A help note: 16px text in a soft cream box with a teal info
  * icon, for the notes under forms and chats. Field hints inside labels stay plain, at 16px.
  */
 export function HelpNote({ children, id, className = "" }: { children: React.ReactNode; id?: string; className?: string }) {

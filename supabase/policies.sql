@@ -210,7 +210,7 @@ as $$
           where cm.mentor_id = person and private.is_trained(person)
         ) their_classes
         -- …that I teach, mentor or attend myself
-        -- Parents do NOT see their child's classmates (decided Nov 4).
+        -- Parents do NOT see their child's classmates.
         where private.teaches(their_classes.class_id)
            or private.mentors_group(their_classes.class_id)
            or private.is_enrolled(their_classes.class_id)
@@ -233,7 +233,7 @@ grant execute on function private.can_see_profile(uuid) to authenticated;
 -- Also the mentor kind and the Peer Leader tag, so profiles can say
 -- "Industry Mentor", "College Mentor" or "Peer Leader". Needs add-peer-leader.sql first.
 -- Students' last names show as an initial ("R.") to everyone except the student,
--- their parent and admins (Settled Plan, Nov 10). Needs add-profile-fields.sql first.
+-- their parent and admins. Needs add-profile-fields.sql first.
 -- (The view reads the locked table on its own, and its WHERE line decides who
 --  shows up. That's why Supabase's Security Advisor may flag it: it's intended.)
 -- =====================================================================
@@ -248,8 +248,8 @@ as
          p.role, p.avatar, p.bio, p.interests,
          p.nickname, p.pronouns, p.career_fields, p.ask_me_about,
          p.mentor_kind, p.is_peer_leader,
-         -- LinkedIn links: adults' (Dec 12), and students' only once they ticked "I'm 16 or
-         -- older" (Dec 14). Needs add-linkedin-links.sql and add-students-linkedin.sql
+         -- LinkedIn links: adults', and students' only once they ticked "I'm 16 or
+         -- older". Needs add-linkedin-links.sql and add-students-linkedin.sql
          case
            when p.role in ('mentor', 'instructor', 'admin') and not p.is_participant then p.linkedin_url
            when p.role = 'student' and p.linkedin_age_ok then p.linkedin_url
@@ -335,7 +335,7 @@ create policy "read: people in the group" on public.project_feedback
 
 -- Group chat links: the group's Slack and WhatsApp links, for the group's students and
 -- facilitators, and admins. Not parents or other groups (a WhatsApp invite lets anyone with it
--- join), and not mentors until the program director decides (WhatsApp shows phone numbers and allows
+-- join), and not mentors (WhatsApp shows phone numbers and allows
 -- private adult-to-student messages). Only our server saves them, for admins.
 -- Needs add-group-links.sql first.
 drop policy if exists "read: people in the group" on public.group_chat_links;
@@ -345,7 +345,7 @@ create policy "read: the group's students and facilitators, and admins" on publi
   using (private.is_admin() or private.teaches(class_id) or private.is_enrolled(class_id));
 
 -- Program-wide chat links: students, facilitators and admins; not parents, and not
--- mentors until the program director decides. Only our server saves them, for admins.
+-- mentors. Only our server saves them, for admins.
 -- Needs add-group-links.sql first.
 drop policy if exists "read: students, staff and cleared mentors" on public.program_chat_links;
 drop policy if exists "read: students, facilitators and admins" on public.program_chat_links;
@@ -361,12 +361,12 @@ create policy "read: anyone logged in" on public.program_links
   for select to authenticated using (true);
 
 -- My Path and My Portfolio: the my_path row is readable only by the student themselves.
--- (Until Dec 10 nobody else saw any of it; below for what staff now see.) Only our server adds or changes them, and they aren't
+-- (See below for what staff see.) Only our server adds or changes them, and they aren't
 -- in the "admins: full access" list. Needs add-my-path.sql and add-my-path-sharing.sql first.
 drop policy if exists "read: only the student themselves" on public.my_path;
 create policy "read: only the student themselves" on public.my_path
   for select to authenticated using (student_id = private.my_profile_id());
--- Since Dec 10: the my_path row stays theirs alone; others read what they may see
+-- The my_path row stays theirs alone; others read what they may see
 -- through the my_path_cards view, and their portfolio if they share it (add-my-path-sharing.sql,
 -- which also has the view and its helpers private.is_her_staff, is_her_staff_or_mentor and
 -- shares_portfolio). Never parents for their roadmap, values, mission or portfolio.
@@ -428,7 +428,7 @@ create policy "read: people who can see the message" on public.chat_reactions
     exists (select 1 from public.chat_messages m where m.id = message_id)
     and private.chat_author_visible(person_id)
   );
--- Plan and Steps tracking (Dec 12): the checklist for anyone who can see the group; each student's
+-- Plan and Steps tracking: the checklist for anyone who can see the group; each student's
 -- ticks only for themselves and the group's facilitators, cleared mentors and admins (never other
 -- students or parents). Only our server writes them. Needs add-plan-tracking.sql first.
 drop policy if exists "read: people who can see the group" on public.plan_items;
@@ -514,7 +514,7 @@ create policy "read: visible comments for me, my own, admins" on public.comments
                  and private.chat_author_visible(p.author_id))));
 
 -- Reactions: my own, the ones on my posts (only the poster sees how many), and admins.
--- Nobody else sees reaction counts (Settled Plan: no public like counts).
+-- Nobody else sees reaction counts (no public like counts).
 drop policy if exists "read: mine, on my posts, admins" on public.reactions;
 create policy "read: mine, on my posts, admins" on public.reactions
   for select to authenticated
@@ -589,7 +589,7 @@ create policy "admins: remove" on public.comments
   for delete to authenticated using (private.is_admin());
 
 -- Reactions: add your own, on a post you can see. Parents can't add them from the browser.
--- Parent reactions (Nov 28) go ONLY through our server (toggleReaction in
+-- Parent reactions go ONLY through our server (toggleReaction in
 -- src/app/community/comment-actions.ts, secret key), which checks PARENT_REACTIONS in
 -- src/lib/community-rules.ts ("off", "child-and-staff" or "all"). Kept strict here on
 -- purpose, so the setting can change without new SQL.

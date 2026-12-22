@@ -1,14 +1,14 @@
 -- =====================================================================
 -- Group chat links, Slack and WhatsApp. Slack is the students' main channel today,
--- along with a WhatsApp group (Nov 29). Each Bright Path group's page shows "Open our Slack
+-- along with a WhatsApp group. Each Bright Path group's page shows "Open our Slack
 -- channel" and "Open our WhatsApp group" buttons. Step 1: links only, no Slack messages
 -- inside the app.
---  - Only organization-run channels that staff can monitor (decided Nov 29).
+--  - Only organization-run channels that staff can monitor.
 --  - Admins set the links (on the group's Edit page). Saved only by our server, after checking
 --    the person is an admin and the link is a real Slack or WhatsApp invite address.
 --  - A WhatsApp invite link lets anyone who has it join, so the links are in their own table,
 --    readable only by the group's students and facilitators, and admins. Not parents, other groups,
--- or mentors (until the program director decides: a WhatsApp group shows phone numbers and
+-- or mentors (a WhatsApp group shows phone numbers and
 --    allows private adult-to-student messages, which the mentor rule doesn't allow).
 --
 -- Run once in the Supabase SQL Editor, BEFORE policies.sql. Safe to run again.
@@ -49,7 +49,7 @@ on conflict (class_id) do nothing;
 -- Messages. Until it's settled how WhatsApp is set up (one group for all, or one per group),
 -- both levels allow a WhatsApp link; a button shows only where a link is set.
 --  - One row only (id is always true).
---  - Read: students, facilitators and admins (not parents; not mentors until the program director decides).
+--  - Read: students, facilitators and admins (not parents or mentors).
 --    Saved only by our server, for admins.
 -- =====================================================================
 create table if not exists public.program_chat_links (
@@ -68,7 +68,7 @@ revoke all on public.program_chat_links from anon, authenticated;
 grant select on public.program_chat_links to authenticated;
 grant select, insert, update, delete on public.program_chat_links to service_role;
 
--- Demo (Dec 1): WhatsApp program-wide only until the program director says otherwise, so the demo
+-- Demo: WhatsApp program-wide only, so the demo
 -- groups keep only their made-up Slack channel links. Made up: they don't lead to real channels.
 insert into public.program_chat_links (id, slack_url, whatsapp_url)
 values (true, 'https://brightpath-demo.slack.com/archives/C0DEMO0000', 'https://chat.whatsapp.com/DemoBrightPathAll0001')

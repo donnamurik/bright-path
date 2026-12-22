@@ -5,7 +5,7 @@ import { badgeDate, type Badge } from "@/lib/badge-art";
  * Skill badges as a grid of the real buttons. Each badge's name and date are written
  * out as text (the button's own lettering is decorative), so the grid works with screen readers
  * and doesn't rely on the picture. Badges not earned yet are faded, with their date; no points,
- * streaks or "missed" wording (Settled Plan). withLinks: "See it on the sign-up system" on earned badges
+ * streaks or "missed" wording. withLinks: "See it on the sign-up system" on earned badges
  * (their own My Path).
  */
 export function BadgeGrid({ badges, label, withLinks = false }: { badges: Badge[]; label: string; withLinks?: boolean }) {

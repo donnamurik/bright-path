@@ -2,7 +2,7 @@
 -- Keep only what's needed, especially for minors.
 --
 -- 1. public.clean_up_flagged(days): run once a day (Vercel's scheduler calls /api/cleanup). Deletes,
---    once older than `days` (90; the program director may choose 60 to 90; never less than 30):
+--    once older than `days` (90; anywhere from 60 to 90 is fine; never less than 30):
 --      - posts and comments that were held or hidden (never shown), returning their photos so the
 --        app removes the files too
 --      - moderation records (what the automatic check flagged, with the words)

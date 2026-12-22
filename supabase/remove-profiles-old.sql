@@ -1,5 +1,5 @@
 -- =====================================================================
--- Remove the old Supabase starter-template table "profiles_old" (decided Nov 9).
+-- Remove the old Supabase starter-template table "profiles_old".
 -- It was kept "just in case" when the real profiles table was created
 -- (supabase/fix-old-profiles.sql). Nothing uses it: no app code,
 -- views, functions, triggers or foreign keys. Its template rule let anyone,

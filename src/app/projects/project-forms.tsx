@@ -38,7 +38,7 @@ function Result({ state }: { state: ProjectFormState }) {
  * A group's project: name, field tag, description and steps, one per line. If a save
  * is refused, what was typed stays in the boxes (state.values). `version` is when the project
  * was last saved, so a save can tell if someone else saved in the meantime.
- * Design (Dec 10): the form in a card with a red edge, the career field as chips, and
+ * Design: the form in a card with a red edge, the career field as chips, and
  * beside it a live "Preview: What the Students See" that updates as you type. `doneSteps`: the steps
  * already ticked, so the preview shows them done (a step keeps its tick if its wording stays).
  */
@@ -56,7 +56,7 @@ export function ProjectForm({
   deliverable = "",
   isTeam = false,
 }: {
-  /** A team's brief (Dec 17) */
+  /** A team's brief */
   client?: string;
   deliverable?: string;
   /** A project team's brief: shows the client, deliverable and role hints (career groups don't have them) */
@@ -106,7 +106,7 @@ export function ProjectForm({
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
       {/* Submitted through a transition, not form action=, so React doesn't reset the form after a
           save: the boxes and chips are controlled, and a reset would put the hidden radio back to
-          the old field while the chips show the new one (from the code review) */}
+          the old field while the chips show the new one */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -264,7 +264,7 @@ export function FeedbackForm({ projectId }: { projectId: string }) {
 
 /**
  * Where a draft of the notes is kept in this browser: per person and per project, so on a shared
- * laptop one student never sees (or saves) another's draft (code review)
+ * laptop one student never sees (or saves) another's draft
  */
 const draftKey = (personId: string, projectId: string) => `project-notes-draft:${personId}:${projectId}`;
 

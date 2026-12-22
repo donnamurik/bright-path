@@ -1,5 +1,5 @@
 -- =====================================================================
--- Project Spaces (decided Nov 23). Each project's page is the group's space: the
+-- Project Spaces. Each project's page is the group's space: the
 -- project and its steps, shared notes the whole group edits, and the group's discussion (its
 -- Community posts, so reporting, blocking, suspensions and the automatic check all apply).
 --  - projects.notes: the shared notes (simple text: headings, bullets, links), with who last

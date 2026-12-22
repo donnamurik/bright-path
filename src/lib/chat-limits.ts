@@ -15,7 +15,7 @@ export type { NoticeReaction as ChatReactionKind } from "@/lib/parent-notice-lim
 
 /**
  * One reaction on a message: how many, whether they're one of them, and who (names, "You" first).
- * The count and names are only filled in on their own messages (Dec 12): on anyone else's they get
+ * The count and names are only filled in on their own messages: on anyone else's they get
  * only their own reaction, with count 0 and no names.
  */
 export type ChatReactionSummary = {

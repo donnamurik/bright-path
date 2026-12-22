@@ -7,7 +7,7 @@ import type { Badge } from "@/lib/badge-art";
 import type { ScheduleItem } from "@/lib/schedule";
 
 /**
- * My Children (option B): a parent's linked children, and for the one
+ * My Children: a parent's linked children, and for the one
  * chosen, their next session, their badges (only what they show on their profile, the same rule as
  * elsewhere) and their groups with their facilitators and cleared mentors. Never their projects, group
  * chats, My Path or anyone's contact details. Only ever loads a child linked to this parent.
@@ -24,7 +24,7 @@ export type ChildDetails = {
 /** The parent's children, by first name. null if they couldn't be loaded. */
 export async function getChildTabs(parentId: string): Promise<{ tabs: ChildTab[]; profiles: Map<string, Profile> } | null> {
   // Read the links directly: myChildren() turns a failure into "no children", which would tell a
-  // linked parent to email the Program Office during an outage (from the code review)
+  // linked parent to email the Program Office during an outage
   const links = await adminDb.from("guardian_links").select("student_id").eq("parent_id", parentId);
   if (links.error) {
     console.error("Loading a parent's children failed:", links.error.message);

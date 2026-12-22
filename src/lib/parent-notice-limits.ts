@@ -13,7 +13,7 @@ export type AudienceOptions = {
 };
 
 /**
- * Reactions on staff messages (Dec 10), in the order they're shown. Saved by name in
+ * Reactions on staff messages, in the order they're shown. Saved by name in
  * parent_notice_recipients.reaction (supabase/add-notice-reactions.sql). Only the parent themselves
  * and staff see a parent's reaction; other families never do.
  */

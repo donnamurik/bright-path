@@ -38,7 +38,7 @@ const ACTION_WORDS: Partial<Record<AdminAction["action"], string>> = {
   dismiss: "marked no action needed on a report about",
 };
 
-/** Suspensions are about a person, not a post (part 2). ("warned" is kept for any old entries.) */
+/** Suspensions are about a person, not a post. ("warned" is kept for any old entries.) */
 const PERSON_WORDS: Partial<Record<AdminAction["action"], string>> = {
   warn: "warned",
   suspend: "suspended",

@@ -4,7 +4,7 @@ import { checkContent } from "@/lib/moderation";
 import type { Profile } from "@/lib/roles";
 
 /**
- * The automatic check for PRIVATE text (decided Nov 23 for private reminders, and Nov 24 for My
+ * The automatic check for PRIVATE text (private reminders and My
  * Path): only the student sees it, so it's never held or refused for unkind words or contact
  * details, and it isn't recorded. But a safety signal (for example signs they may hurt themselves)
  * is recorded for Review (kind 'private') and emails the admins right away, as everywhere else in

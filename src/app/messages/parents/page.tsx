@@ -15,7 +15,7 @@ const link = "font-bold text-ink underline decoration-brand decoration-2 underli
 /**
  * Message Parents, for facilitators and admins: a one-way message to
  * a group's parents, all parents (admins) or one family. What was sent, with "Seen by", is on its
- * own page (./sent), not under the form (Nov 28).
+ * own page (./sent), not under the form.
  * Never mentors (mentor contact rule). Reached from the Messages page.
  */
 export default function MessageParentsPage() {
@@ -48,7 +48,7 @@ async function MessageParents() {
         <NoticeForm options={options} readOnly={readOnly} />
       )}
 
-      {/* The history is on its own page, so this one stays about sending (Nov 28) */}
+      {/* The history is on its own page, so this one stays about sending */}
       <p className="mt-8">
         <Link href="/messages/parents/sent" className={link + " inline-flex min-h-11 items-center"}>
           See sent messages and who has read them

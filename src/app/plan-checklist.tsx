@@ -3,7 +3,7 @@ import type { TrackView, TrackedItem } from "@/lib/tracking-limits";
 import { TrackedList } from "@/app/tracked-list";
 
 /**
- * A group's plan checklist (Dec 12, the plan mockup's Option A with B's folding phases):
+ * A group's plan checklist, with folding phases:
  * a phase tracker across the top, with "We're here" on the first phase the group hasn't completed,
  * then each phase's items. Completed phases fold closed. Who sees what: TrackedList.
  */
@@ -50,7 +50,7 @@ export function PlanChecklist({ items, view, readOnly }: { items: TrackedItem[];
       <div className="mt-5 grid gap-4">
         {phases.map((p, i) => (
           <details key={i} open={!done[i]} className="overflow-hidden rounded-lg border border-grey/40 bg-white">
-            {/* Plan option A (Dec 14): a light colored band with the phase's number */}
+            {/* A light colored band with the phase's number */}
             <summary className={`flex min-h-14 cursor-pointer flex-wrap items-center gap-x-3 px-4 py-3 font-display text-xl font-black text-ink ${BAND[i % BAND.length].band}`}>
               <span
                 aria-hidden="true"
@@ -78,7 +78,7 @@ export function PlanChecklist({ items, view, readOnly }: { items: TrackedItem[];
 }
 
 /**
- * Each phase's band (plan option A, Dec 14): a light tint with a solid circle in the same color.
+ * Each phase's band: a light tint with a solid circle in the same color.
  * The numbers stay black (white on these colors is too faint at this size). No red tint: the
  * brand's red is used at 100% only.
  */

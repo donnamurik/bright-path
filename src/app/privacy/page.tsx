@@ -24,10 +24,10 @@ const ICONS: Record<PrivacySection["icon"], LucideIcon> = {
 /**
  * Privacy and Safety: one page, in everyone's account menu, that says
  * plainly how the app keeps people safe, worded for each role, and gathers the settings each
- * person controls (links to where they're changed, not a second copy). Design B (Dec 9),
+ * person controls (links to where they're changed, not a second copy). Designed as
  * a companion page to the Community Rules: a thin red line, the red-dot label and a big title with
  * "Safety" in red, then a card per topic with a black icon in a colored ring, and the settings in
- * a teal-edged card. The words are in src/lib/privacy-text.ts, a draft until approved.
+ * a teal-edged card. The words are in src/lib/privacy-text.ts (draft wording).
  */
 export default function PrivacyPage() {
   return (

@@ -3,7 +3,7 @@ import { canBeSuspended } from "@/lib/consequences";
 import type { Profile } from "@/lib/roles";
 
 /**
- * A student's standing (part 2): whether their posting is paused (account_actions),
+ * A student's standing: whether their posting is paused (account_actions),
  * and, for admins, their history of flagged and reported posts and comments, so they can see a
  * pattern before deciding on a suspension. Read with the secret key on the server, after the
  * caller has checked who's asking. Only students can be suspended, so callers look up students
@@ -63,7 +63,7 @@ async function countFlagged(personId: string): Promise<number> {
     .eq("author_id", personId)
     .in("kind", ["post", "comment", "message"])
     .in("outcome", ["held", "blocked"])
-    // Not safety signals, and not students' photos waiting for a staff member (Dec 9): those aren't flags
+    // Not safety signals, and not students' photos waiting for a staff member: those aren't flags
     .not("category", "in", "(safety,photo)")
     .or("review_action.is.null,review_action.neq.allow")
     .not("location", "like", "%(photo description)");
@@ -85,7 +85,7 @@ async function countReported(personId: string): Promise<number> {
 
 /**
  * For admins on Review: each student's history and current suspension (only those with any).
- * Pass students only: adults are handled by staff directly (decided Nov 19).
+ * Pass students only: adults are handled by staff directly.
  */
 export async function getStandings(studentIds: (string | null)[]): Promise<Map<string, Standing>> {
   const wanted = [...new Set(studentIds.filter((id): id is string => !!id))];

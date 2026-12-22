@@ -42,7 +42,7 @@ export function StudentForm({
   name: string;
   tier: Tier | null;
   peerLeader: boolean;
-  /** Photo permission (Dec 9) */
+  /** Photo permission */
   photos: boolean;
 }) {
   const [state, action, pending] = useActionState(saveStudent, fresh);
@@ -68,7 +68,7 @@ export function StudentForm({
         <span className="font-bold">Peer Leader</span>
         <span className="basis-full pl-8 text-sm">Applied, was selected and trained. Shows as a tag on their profile.</span>
       </label>
-      {/* Photo permission (Dec 9): from the organization's media release, until the consent form or the sign-up system supplies it */}
+      {/* Photo permission: from the organization's media release, until the consent form or the sign-up system supplies it */}
       <label className="flex min-h-11 flex-wrap items-center gap-x-3 text-ink">
         <input type="checkbox" name="photoPermission" defaultChecked={photos} className="size-5" />
         <span className="font-bold">Photo permission</span>

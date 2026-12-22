@@ -5,14 +5,14 @@ import { toggleReaction } from "./comment-actions";
 
 /**
  * Reactions. Each person sees which reactions they gave. Only the poster sees how
- * many their post got: nobody else sees a count to compare (Settled Plan, Nov 10).
+ * many their post got: nobody else sees a count to compare.
  * Plain forms, so they work without JavaScript. Also on a project's Notes and Discussion tab
  *, for the group's posts shown there.
  */
 export function PostReactions({ post }: { post: CommunityPost }) {
   const counts = post.reactionCounts;
   const total = counts ? REACTIONS.reduce((n, r) => n + counts[r.kind], 0) : 0;
-  // A suspended student, or a parent whose reaction setting changed (Nov 28), sees only
+  // A suspended student, or a parent whose reaction setting changed, sees only
   // the reactions they already gave, so they can take them back
   const buttons = post.canReact
     ? REACTIONS
@@ -60,7 +60,7 @@ export function PostReactions({ post }: { post: CommunityPost }) {
 }
 
 /**
- * Each reaction's look (color pass 2): a rounded button with a colored outline, an
+ * Each reaction's look: a rounded button with a colored outline, an
  * icon and its word (no emoji in the designed screens, brand rule). Theirs is filled cream, its
  * icon filled in, and marked "You". Clap's black icon is never filled saffron (brand rule:
  * saffron never next to black); the cream button and "You" show it's theirs.

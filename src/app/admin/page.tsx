@@ -19,9 +19,9 @@ export const metadata: Metadata = { title: "Admin · Bright Path" };
 /**
  * Admins' home page (uniform home pages): the student home's
  * layout. "Hi, [name]!", then Your Next Steps (what's waiting on Review, safety first; mentors
- * waiting for clearance and students not in a group; This Week's numbers, Dec 9) beside a white Next
- * Session card (its place, the groups meeting and This Season, Dec 9), then the tools as tiles
- * (option A3, Dec 8: cream squares with each
+ * waiting for clearance and students not in a group; This Week's numbers) beside a white Next
+ * Session card (its place, the groups meeting and This Season), then the tools as tiles
+ * (cream squares with each
  * tool's icon in its own color and a matching thin top edge, one live line each, and a red-dot
  * flag when something needs attention). Only admins can see it.
  */
@@ -305,7 +305,7 @@ function NextSteps({ counts, stats, week }: { counts: ReviewCounts; stats: Admin
           </Link>
         </p>
       )}
-      {/* Other things waiting (Dec 9): only when there are some */}
+      {/* Other things waiting: only when there are some */}
       {(!!stats.mentorsWaiting || !!week.studentsWithoutGroup) && (
         <ul className="grid gap-3">
           {!!stats.mentorsWaiting && (
@@ -332,7 +332,7 @@ function NextSteps({ counts, stats, week }: { counts: ReviewCounts; stats: Admin
 }
 
 /**
- * One next step. Each goes straight to its own section of Review (Nov 28); a safety item
+ * One next step. Each goes straight to its own section of Review; a safety item
  * goes to the top, because it can be in more than one section.
  */
 function StepLink({ text, safety = false, href = "/admin/review" }: { text: string; safety?: boolean; href?: string }) {
@@ -352,7 +352,7 @@ function StepLink({ text, safety = false, href = "/admin/review" }: { text: stri
   );
 }
 
-/** This Week (Dec 9): three numbers from the last 7 days, each with a colored top. Left out if none could load. */
+/** This Week: three numbers from the last 7 days, each with a colored top. Left out if none could load. */
 function ThisWeek({ week }: { week: AdminWeek }) {
   const numbers = [
     { n: week.posts, label: "Community posts", edge: "border-t-orchid" },

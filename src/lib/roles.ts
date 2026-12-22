@@ -14,7 +14,7 @@ export type Role = "student" | "parent" | "instructor" | "admin" | "mentor";
 
 /**
  * The word people see for each role. Inside the code and database the role is still
- * called "instructor", but on screen it's "facilitator" (decided Nov 6).
+ * called "instructor", but on screen it's "facilitator".
  * Use this whenever a role is shown to someone.
  */
 export const ROLE_LABEL: Record<Role, string> = {
@@ -62,11 +62,11 @@ export type Profile = {
   /** Community rules: when they last agreed, and to which version (empty: not yet) */
   rules_accepted_at: string | null;
   rules_version: number | null;
-  /** When the account was made (the student home's profile nudge shows in their first 30 days, Dec 2) */
+  /** When the account was made (the student home's profile nudge shows in their first 30 days) */
   created_at?: string;
-  /** Students: may post photos in Community (an admin ticks it from the organization's media release, Dec 9) */
+  /** Students: may post photos in Community (an admin ticks it from the organization's media release) */
   photo_permission?: boolean;
-  /** Students: a peer leader (an admin ticks it, Dec 3); they see the peer leader huddles (Dec 15) */
+  /** Students: a peer leader (an admin ticks it); they see the peer leader huddles */
   is_peer_leader?: boolean;
 };
 
@@ -118,7 +118,7 @@ export const getLoginForRules = cache(async () => lookUpLogin());
  *    send itself to itself in a loop); actions above are still stopped.
  * For an admin using "View as", it's the admin's own agreement that counts.
  * Someone who agreed to an earlier version (the rules changed) skips the welcome's step 1 and
- * goes straight to the rules, which say they've been updated (from the code review).
+ * goes straight to the rules, which say they've been updated.
  */
 async function rulesGate(agreedBefore: boolean): Promise<void> {
   const start = agreedBefore ? "/rules" : "/welcome";
@@ -130,7 +130,7 @@ async function rulesGate(agreedBefore: boolean): Promise<void> {
     return;
   }
   if (path.startsWith("/api/") || rulesExempt(path)) return;
-  // Step 1 of the welcome: Our Promises, then the rules (Nov 27)
+  // Step 1 of the welcome: Our Promises, then the rules
   redirect(`${start}?next=${encodeURIComponent(path)}`);
 }
 
@@ -192,7 +192,7 @@ async function demoProfileFor(role: ViewableRole): Promise<Profile | null> {
     .eq("is_demo", true)
     .not("user_id", "is", null)
     .like("email", `%${DEMO_EMAIL_ENDING}`)
-    // A trained mentor first, so "View as mentor" shows what mentors normally see (Nov 24)
+    // A trained mentor first, so "View as mentor" shows what mentors normally see
     .order("training_complete", { ascending: false })
     .order("first_name")
     .limit(1)

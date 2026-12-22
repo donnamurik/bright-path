@@ -33,7 +33,7 @@ async function Category({ params }: { params: Params }) {
   const { category } = await params;
   const c = RESOURCE_CATEGORIES.find((x) => x.slug === category);
   if (!c) notFound();
-  // Dec 10, option B: on pages with help lines, the first one is featured and the places are grouped
+  // On pages with help lines, the first one is featured and the places are grouped
   // into "Talk to Someone Now" (24/7 lines) and "Ongoing Support"; other pages just list their cards
   const lines = c.items.filter((r) => r.contacts?.length);
   const ongoing = c.items.filter((r) => !r.contacts?.length);

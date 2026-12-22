@@ -2,7 +2,7 @@ import { bird, supabase as adminDb } from "@/lib/clients";
 import { isRealDay, localMidnight, nextDay, readPage } from "@/lib/local-dates";
 
 /**
- * The message log (part 3): the texts and emails sent through Bird from the
+ * The message log: the texts and emails sent through Bird from the
  * "Send an Announcement" page, saved in the messages table. Shared by that page (its
  * Message History) and the admin Message Log page. Read with the secret key, after the
  * caller has checked who's asking. It holds email addresses and phone numbers: admins only

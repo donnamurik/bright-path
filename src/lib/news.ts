@@ -4,7 +4,7 @@ import type { Profile } from "@/lib/roles";
 import type { NewsKind } from "@/lib/news-kinds";
 
 /**
- * News: official posts from the program. Only admins post (decided Nov 9).
+ * News: official posts from the program. Only admins post.
  * Each post is for everyone, or for one program.
  * (The kinds, labels and colors are in src/lib/news-kinds.ts, so the browser can use them.)
  */

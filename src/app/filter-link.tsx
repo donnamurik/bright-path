@@ -2,8 +2,8 @@ import Link from "next/link";
 
 /**
  * One filter button (News, Community). Plain links, so filters work without JavaScript.
- * The current one has a red bar along its bottom edge (color pass 2), like the tab bar.
- * News (Dec 2): each kind passes its own bar (a whole shadow class) and a colored dot, so the
+ * The current one has a red bar along its bottom edge, like the tab bar.
+ * News: each kind passes its own bar (a whole shadow class) and a colored dot, so the
  * selected filter matches its tag. The words stay black and the selected one has a thick black
  * outline, so it never relies on color alone (a saffron bar alone is too pale on white).
  */

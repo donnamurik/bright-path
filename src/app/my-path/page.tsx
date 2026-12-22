@@ -29,7 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/** Each portfolio piece's icon on the timeline (Dec 10); anything new gets a star */
+/** Each portfolio piece's icon on the timeline; anything new gets a star */
 const PIECE_ICON: Record<string, LucideIcon> = {
   "about-me": FileText,
   "budget-basics": Wallet,
@@ -52,7 +52,7 @@ const PIECE_ICON: Record<string, LucideIcon> = {
 export const metadata: Metadata = { title: "My Path · Bright Path" };
 
 /**
- * My Path (decided Nov 24): private to each student. Their
+ * My Path: private to each student. Their
  * direction (cluster choices; Discovering, Focusing or Going Deeper; the career wheel), their roadmap,
  * their values and mission, and My Portfolio, the pieces for their tier. Nobody else sees it in
  * the app. Private text isn't checked for unkind words, but safety signals alert staff, and the
@@ -77,7 +77,7 @@ export default function MyPathPage() {
 const sectionHeading = "flex scroll-mt-24 items-center gap-3 font-display text-2xl font-black text-ink";
 
 /**
- * My Path as a numbered journey (color pass 2): five steps, each with its own accent
+ * My Path as a numbered journey: five steps, each with its own accent
  * color. A step they have started gets a thick ring in its color and "Started"; the others a
  * dashed grey ring. The numbers are always black on white, so they're easy to read.
  */
@@ -259,7 +259,7 @@ async function MyPath() {
         </p>
         <WhoSees text={path.sharing.sharePortfolio ? "You’re sharing this with the Bright Path staff and your mentor." : "Only you see this."} />
         <PortfolioCard done={done} total={total} title="Progress" level={3} className="mt-4" />
-        {/* Portfolio option C (Dec 14): two columns of cards, each piece with its own icon in a
+        {/* Portfolio: two columns of cards, each piece with its own icon in a
             colored square (the brand colors in turn); a piece they have done gets a red square and a check */}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {items.map((i, n) => {
@@ -307,5 +307,5 @@ function WhoSees({ text }: { text: string }) {
   );
 }
 
-/** Each piece's icon square, in the brand colors in turn (portfolio option C, Dec 14). Black icon on saffron. */
+/** Each piece's icon square, in the brand colors in turn. Black icon on saffron. */
 const PIECE_SQUARE = ["bg-teal text-white", "bg-saffron text-ink", "bg-orchid text-white", "bg-magenta text-white"] as const;

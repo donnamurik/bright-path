@@ -26,22 +26,22 @@ export const metadata: Metadata = { title: "Messages · Bright Path" };
 
 /**
  * The Slack and WhatsApp buttons: brand color with large white bold text and a chat icon
- * (Dec 1, white on red passes contrast only as large text), opening in a new tab. No Slack
- * or WhatsApp logos (Dec 1).
+ * (white on red passes contrast only as large text), opening in a new tab. No Slack
+ * or WhatsApp logos.
  */
 const outsideButton = "inline-flex min-h-12 items-center gap-2 rounded bg-brand px-5 py-2 text-xl font-bold text-white hover:bg-ink";
 
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * Messages (part 1):
+ * Messages:
  *  - Group Chats: one per Bright Path group, for its students, facilitators and cleared mentors;
  *    admins can open every chat. Parents aren't in group chats.
- *  - One-on-one messages between students (part 2): off until they turn them on, and only
+ *  - One-on-one messages between students: off until they turn them on, and only
  *    with students who have them on too; blocks work both ways.
  *  - Contact the Program Office: an email to the official address, for every role.
  * Parents aren't in group chats or one-on-one messages, so they see only the Program Office
- * (Nov 28: the group chat note and the students' description aren't for parents).
+ * (the group chat note and the students' description aren't for parents).
  * No private adult-to-student messages (the mentor contact rule).
  * Color pass 3: each group chat has a top edge in its group's color and the last sender's
  * picture; each conversation the other student's picture. Pictures are decorative: names show.
@@ -181,7 +181,7 @@ async function Messages({ searchParams }: { searchParams: SearchParams }) {
 }
 
 /**
- * The one place staff send from (Nov 28): big cards at the top of Messages, not links at
+ * The one place staff send from: big cards at the top of Messages, not links at
  * the bottom. Admins: Send an Announcement (email and text) and Message Parents; facilitators:
  * Message Parents. Each history is on its own page, linked underneath.
  */
@@ -267,7 +267,7 @@ async function ParentInbox({ profile }: { profile: Profile }) {
                     From {n.senderName} · {formatPostTime(n.created_at)}
                   </p>
                   <p className="mt-3 whitespace-pre-line text-ink">{n.body}</p>
-                  {/* Reactions (Dec 10): only staff see them */}
+                  {/* Reactions: only staff see them */}
                   <NoticeReactions key={n.reaction ?? "none"} noticeId={n.id} title={n.title} reaction={n.reaction} readOnly={viewingAs !== null} />
                   <p className="mt-3 text-sm text-ink">
                     Questions? Email{" "}
@@ -293,8 +293,8 @@ const PROBLEMS: Record<string, string> = {
 };
 
 /**
- * Students only (part 2): the on/off switch, their conversations, and the students they can
- * start one with (one-on-one messages on, no block either way). Full names (Dec 11).
+ * Students only: the on/off switch, their conversations, and the students they can
+ * start one with (one-on-one messages on, no block either way). Full names.
  */
 function OneOnOne({ home, problem, readOnly }: { home: DirectHome | null; problem: string | undefined; readOnly: boolean }) {
   return (
@@ -382,7 +382,7 @@ function OneOnOne({ home, problem, readOnly }: { home: DirectHome | null; proble
   );
 }
 
-/** For every role: the official way to reach the Program Office (Nov 25) */
+/** For every role: the official way to reach the Program Office */
 function ProgramOffice() {
   return (
     <section aria-labelledby="office-heading" className="mt-10 rounded-lg border border-grey/40 bg-cream p-5 text-ink">

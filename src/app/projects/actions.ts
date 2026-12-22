@@ -12,8 +12,8 @@ import { cleanText, isUuid } from "@/lib/text";
 /**
  * Saving a group's project, ticking its steps, and feedback. Only the group's
  * facilitators, its mentors and admins; "View as" is read-only. Saved with the secret key after
- * the checks below. Every text goes through the automatic check, whoever wrote it (decided
- * Nov 22): descriptions may include ordinary links; names, steps and feedback are checked as
+ * the checks below. Every text goes through the automatic check, whoever wrote it:
+ * descriptions may include ordinary links; names, steps and feedback are checked as
  * usual. Anything flagged is not saved, with a plain reason, and shows on Review as a group
  * plan alert (safety signals email the admins right away).
  */
@@ -68,7 +68,7 @@ export async function saveProject(previous: ProjectFormState, formData: FormData
   const field = String(formData.get("field") ?? "");
   const description = cleanText(formData.get("description"));
   const stepsText = cleanText(formData.get("steps"));
-  // A team's brief (Dec 17): the client and the deliverable type, both optional
+  // A team's brief: the client and the deliverable type, both optional
   const client = cleanText(formData.get("client")).replace(/\s+/g, " ");
   const deliverable = String(formData.get("deliverable") ?? "");
   const fail = (error: string): ProjectFormState => ({
@@ -89,8 +89,8 @@ export async function saveProject(previous: ProjectFormState, formData: FormData
   if (description.length > DESCRIPTION_LIMIT) {
     return fail(`The description needs to be ${DESCRIPTION_LIMIT.toLocaleString("en-US")} characters or fewer.`);
   }
-  // "Builder: Make the first version" is a step for the Builder (team roles, Dec 17)
-  // Projects belong to project teams (Dec 17), not career groups
+  // "Builder: Make the first version" is a step for the Builder (team roles)
+  // Projects belong to project teams, not career groups
   const { data: place, error: placeError } = await adminDb.from("classes").select("kind").eq("id", classId).maybeSingle();
   if (placeError) return fail(TRY_AGAIN);
   if (place?.kind !== "team") return fail("Projects belong to project teams. Add the brief from the team's page.");

@@ -30,7 +30,7 @@ async function InstructorOnly() {
         Sending as <span className="font-bold">{profile.first_name} {profile.last_name}</span> ({ROLE_LABEL[profile.role]})
       </p>
       <SendForm />
-      {/* Reached from Messages, the one place to send from (Nov 28) */}
+      {/* Reached from Messages, the one place to send from */}
       <p className="mt-2">
         <Link
           href="/messages"

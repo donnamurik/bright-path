@@ -5,7 +5,7 @@ const callButton = "inline-flex min-h-11 items-center rounded bg-brand px-4 text
 const outlineButton = "inline-flex min-h-11 items-center rounded border-2 border-ink bg-white px-4 font-bold text-ink hover:bg-cream";
 
 /**
- * One organization (Dec 10, option B): its own white card with the category's colored edge, short
+ * One organization: its own white card with the category's colored edge, short
  * tags, and clear buttons (red to call, outlined to text or visit). The featured help line has a red
  * outline and "Start here any time".
  */

@@ -74,7 +74,7 @@ export function NewPostForm({ programs }: { programs: { id: string; name: string
           </p>
         )}
 
-        {/* Posting isn't sending (Nov 28): Messages is the one place to email or text people */}
+        {/* Posting isn't sending: Messages is the one place to email or text people */}
         <p className="text-sm text-ink">
           This posts on the News page only. To also email or text people, use{" "}
           <Link href="/instructor" className="font-bold text-ink underline decoration-brand decoration-2 underline-offset-4">

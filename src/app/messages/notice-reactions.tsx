@@ -5,7 +5,7 @@ import { NOTICE_REACTIONS, type NoticeReaction } from "@/lib/parent-notice-limit
 import { reactToNotice, type NoticeReactionState } from "./reaction-actions";
 
 /**
- * The reaction buttons under a staff message, for the parent it went to (Dec 10). One
+ * The reaction buttons under a staff message, for the parent it went to. One
  * reaction at a time; pressing it again takes it back. Only staff see who reacted.
  * readOnly: an admin using "View as" sees them, but can't press them. Give it key={reaction}, so
  * a newer value from the server (another tab) replaces what this one last showed.

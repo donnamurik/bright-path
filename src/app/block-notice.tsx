@@ -8,7 +8,7 @@ const MESSAGES: Record<string, string> = {
   blocked:
     "Thank you. A staff member will look at this. You also blocked this student, so you won't see each other's posts, comments and messages. They aren't told.",
   // Says no more than that: if the other student has also blocked them, their posts stay hidden,
-  // and the message mustn't give that away (code review)
+  // and the message mustn't give that away
   unblocked: "Unblocked.",
   error: "Something went wrong, and nothing was changed. Please try again.",
 };

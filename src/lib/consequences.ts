@@ -1,18 +1,18 @@
 import type { Role } from "@/lib/roles";
 
 /**
- * Suspensions (part 2), in one place. No server-only code here, so pages and the
+ * Suspensions, in one place. No server-only code here, so pages and the
  * browser can use it too.
  *
- * Decided Nov 19: there is no separate "warning" from staff. Anything held for a check shows
+ * There is no separate "warning" from staff. Anything held for a check shows
  * the writer a community rules reminder automatically (RULES_REMINDER in src/lib/moderation.ts),
  * and admins see it on Review. Admins suspend at their discretion, for repeated problems or
  * something especially harmful, and lift a suspension when they decide to reinstate them.
  *
  * ---------------------------------------------------------------------------------------
- * PLACEHOLDERS, waiting on the program director: the wording a suspended student sees, the
+ * PLACEHOLDERS: the wording a suspended student sees, the
  * suspension lengths, and whether parents are told (for now they aren't). Change them here:
- * nothing else needs to change. Students only (decided Nov 19); adults are handled by staff.
+ * nothing else needs to change. Students only; adults are handled by staff.
  * ---------------------------------------------------------------------------------------
  */
 
@@ -45,7 +45,7 @@ export const PAUSED_ERROR = "Your posting is paused for now, so this wasn't save
 /** The Review section that lists suspensions (its heading, and named in messages that point to it) */
 export const SUSPENDED_NOW = "Suspended Now";
 
-/** Only students can be suspended in the app (decided Nov 19) */
+/** Only students can be suspended in the app */
 export function canBeSuspended(role: Role): boolean {
   return role === "student";
 }

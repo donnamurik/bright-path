@@ -14,7 +14,7 @@ import { ChatReactions } from "./chat-reactions";
  * top. Everyone can report a message (not their own); a student reporting another student can also
  * block them; admins can remove a message. "View as" is read-only. Nobody's contact details are
  * ever shown.
- * Design (Dec 10, option 5B): one thread, grouped by day, each message with its avatar;
+ * Design: one thread, grouped by day, each message with its avatar;
  * their own rows are tinted cream with a red edge, adults have a small role tag, and "You" always
  * says whose it is.
  *  - back: this page, to come back to after a report with a block

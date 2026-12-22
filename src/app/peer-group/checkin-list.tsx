@@ -7,7 +7,7 @@ import type { Person } from "@/lib/groups";
 import { tickCheckin } from "./actions";
 
 /**
- * Their students, each with a "Checked in" tick for the next Saturday (Dec 16). A tick saves straight
+ * Their students, each with a "Checked in" tick for the next Saturday. A tick saves straight
  * away; if it can't, it goes back and the reason shows.
  */
 export function CheckinList({

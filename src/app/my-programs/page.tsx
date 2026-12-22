@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "My Groups · Bright Path" };
 
 /**
  * My Groups: the Bright Path groups this person is part of. Groups are the career
- * field project groups (decided Nov 22). Students see their groups, facilitators and mentors
+ * field project groups. Students see their groups, facilitators and mentors
  * the groups they lead, admins every group. Each opens the group's page. (Whether the app says
  * "groups" is still an open question; the address stays /my-programs.)
  * Color pass 3: each card has a top edge and a tag in its career field's color (the same color
@@ -54,11 +54,11 @@ async function Groups() {
   if (!mentorCleared(profile)) return <TrainingNotice />; // training first
   const [groups, peer] = await Promise.all([
     getMyGroups(profile),
-    // Their morning peer group (Dec 16): a card like their other groups; undefined if it couldn't load
+    // Their morning peer group: a card like their other groups; undefined if it couldn't load
     getMyPeerGroup(profile).catch(() => undefined),
   ]);
   // Each project team's brief and progress, and the next Capstone Challenge milestone, for its
-  // card (Dec 17 and 18)
+  // card
   const teamIds = (groups ?? []).filter((g) => g.kind === "team").map((g) => g.id);
   const today = localDay(new Date());
   const [briefList, milestones] = await Promise.all([
@@ -74,7 +74,7 @@ async function Groups() {
     peer.students = hidden === null ? [] : peer.students.filter((g) => !hidden.has(g.id));
     if (peer.leader && (hidden === null || hidden.has(peer.leader.id))) peer.leader = null;
   }
-  // Its next Saturday, only when there's a peer group card to show (code review)
+  // Its next Saturday, only when there's a peer group card to show
   const saturday = peer ? await nextSaturday(localDay(new Date())).catch(() => null) : null;
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not "no groups"
 
@@ -150,7 +150,7 @@ function People({ facilitators, mentors }: { facilitators: Person[]; mentors: Pe
 }
 
 /**
- * Their morning peer group (Dec 16): a card like their career groups, with a teal "Peer Group"
+ * Their morning peer group: a card like their career groups, with a teal "Peer Group"
  * tag where a career group has its field, and its peer leader where a group has its adults
  */
 function PeerGroupCard({ group, saturday }: { group: PeerGroup; saturday: string | null }) {
@@ -196,7 +196,7 @@ function PeerGroupCard({ group, saturday }: { group: PeerGroup; saturday: string
 }
 
 /**
- * A project team (Dec 17): a card like their career groups, with a "Project Team" tag, its brief and
+ * A project team: a card like their career groups, with a "Project Team" tag, its brief and
  * its industry mentor
  */
 function TeamCard({

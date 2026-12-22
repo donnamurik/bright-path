@@ -1,5 +1,5 @@
 /**
- * The app's two button styles (Dec 14, Buttons option C), in one place so every form
+ * The app's two button styles, in one place so every form
  * matches:
  *  - mainButton: the form's main action. Solid the brand color, white text at 20px bold (white on
  *    red only passes contrast as large text), with an arrow drawn after the words (.btn-main in
@@ -14,7 +14,7 @@ export const linkButton =
   "inline-flex min-h-11 items-center gap-1.5 font-bold text-ink underline decoration-brand decoration-2 underline-offset-4 hover:decoration-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
- * Removing someone from a group (Take Off, Take Out and their "Yes", Dec 18): cream inside
+ * Removing someone from a group (Take Off, Take Out and their "Yes"): cream inside
  * with a full the brand color border and black text. Quieter than the red main button, so a removal
  * doesn't look like the page's main action. Not a light or tinted red: the brand uses red at 100% only.
  */

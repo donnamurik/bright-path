@@ -1,5 +1,5 @@
 -- =====================================================================
--- Students' photos in Community (Dec 9: students can post photos).
+-- Students' photos in Community: students can post photos.
 -- Photos stay in Community only (group chats and one-on-one messages are text, emojis and
 -- reactions). Built on the private photo folder from add-community-photos.sql.
 --  - photo_permission: each student's photo permission, off by default. An admin ticks it on the

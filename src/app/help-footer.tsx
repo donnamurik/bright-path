@@ -6,8 +6,8 @@ import { MISSION } from "./mission";
 /**
  * "Who to contact" at the bottom of every page (NN/g guideline #15),
  * worded for each role. Messages has the group chats and "Contact the Program Office"
- * (an email to the official address, Nov 25). No private adult-to-student messages, so
- * nothing here promises one (Settled Plan; mentor contact rule).
+ * (an email to the official address). No private adult-to-student messages, so
+ * nothing here promises one (mentor contact rule).
  */
 const CONTACT: Record<Role, { href: string; label: string }> = {
   student: { href: "/messages", label: "Ask in your group chat, or contact the Program Office" },
@@ -26,7 +26,7 @@ const VISITOR_CONTACT = { href: "mailto:programs@example.org", label: "Contact t
 
 export async function HelpFooter() {
   const me = await getCurrentProfileOrHide();
-  // The same footer everywhere (Dec 12), with the email link unless they're fully in the app
+  // The same footer everywhere, with the email link unless they're fully in the app
   const inApp = me?.profile && (!me.realProfile || rulesAccepted(me.realProfile));
   const contact = inApp && me?.profile ? CONTACT[me.profile.role] : VISITOR_CONTACT;
 

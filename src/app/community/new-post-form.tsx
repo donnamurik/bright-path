@@ -14,9 +14,9 @@ const field =
 
 /**
  * Add a Community post. Mentors, facilitators and admins can add a photo, and students
- * with photo permission (Dec 9), whose photos a staff member checks first.
+ * with photo permission, whose photos a staff member checks first.
  * Folded away under "New post" so the page stays about the feed, like News.
- * Says plainly that posts are checked (Nov 15 addition, NTIA).
+ * Says plainly that posts are checked (NTIA recommendation).
  */
 export function NewPostForm({
   groups,
@@ -104,7 +104,7 @@ export function NewPostForm({
 /**
  * Optional photo. Once a photo is chosen, a description (alt text) and the photo-permission
  * checkbox are required. Inside the form, so it starts fresh after each saved post.
- * The checkbox wording is a placeholder until the program director approves it.
+ * The checkbox wording is a placeholder.
  */
 function PhotoFields({ alt, student }: { alt: string; student: boolean }) {
   const [chosen, setChosen] = useState(false);
@@ -169,7 +169,7 @@ function PhotoFields({ alt, student }: { alt: string; student: boolean }) {
           </label>
 
           {student && (
-            // Photo rules for students: a DRAFT until the program director approves them
+            // Photo rules for students: draft wording
             <div className="rounded bg-cream p-3 text-sm text-ink">
               <p className="font-bold">Photo Rules</p>
               <ul className="mt-1 grid list-disc gap-1 pl-5">

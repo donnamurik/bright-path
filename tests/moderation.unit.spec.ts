@@ -28,7 +28,7 @@ test.describe("Automatic moderation", () => {
     }
   });
 
-  // Dec 11: indirect self-harm wording and grooming signs alert staff too, and the safety
+  // Indirect self-harm wording and grooming signs alert staff too, and the safety
   // message points to the Resources page (shown as a link)
   test("indirect self-harm wording and grooming signs are safety signals", () => {
     for (const text of [
@@ -99,7 +99,7 @@ test.describe("Automatic moderation", () => {
     expect(outcome("I want to die, call me 555 555 0123")).toBe("held/safety");
   });
 
-  // Found by the automatic PR review on Nov 15: punctuation at the end of a word hid it
+  // Punctuation at the end of a word hid it
   test("punctuation next to a word doesn't hide it", () => {
     for (const text of ["I want to die!", "help!! i want to die", "i want to die!!!", "kys!!", "k1ll myself!", "$elf harm!"]) {
       const r = checkContent(text);

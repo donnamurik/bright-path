@@ -1,5 +1,5 @@
 /**
- * Automatic moderation: the built-in check (Settled Plan of Nov 10).
+ * Automatic moderation: the built-in check.
  * Every post, comment, message and profile field goes through checkContent() on the
  * server before anyone else sees it. (src/lib/moderate.ts runs it, saves the result for
  * the Review tab and alerts staff.)
@@ -11,7 +11,7 @@
  *
  * Checked in this order, so the most serious thing wins:
  *  1. Safety signals (self-harm or danger): held, and a staff member is alerted right away
- *  2. Contact details or moving to other apps (privacy plan): blocked
+ *  2. Contact details or moving to other apps: blocked
  *  3. Inappropriate language, including disguised spellings (b@d, b a d, baaad): blocked
  *  4. Unkind words: held for a staff check (they're sometimes fine, so a person decides)
  *  5. Conversation patterns: the new text together with the last few messages, so a phone
@@ -26,7 +26,8 @@ import { RESOURCES_PHRASE } from "./help-text";
 import { BLOCKED_WORDS, SAFETY_PHRASES, UNKIND_PHRASES, UNKIND_WORDS } from "./moderation-words";
 
 export type Outcome = "sent" | "held" | "blocked";
-export type Category = "ok" | "safety" | "contact" | "language" | "unkind" | "pattern";
+/** "check": held because the Claude check couldn't give an answer (src/lib/moderate.ts) */
+export type Category = "ok" | "safety" | "contact" | "language" | "unkind" | "pattern" | "check";
 
 export type CheckResult = {
   outcome: Outcome;
@@ -43,20 +44,24 @@ export const PATTERN_WINDOW = 5;
 /**
  * The community rules in one line: shown automatically with anything held for a check (added
  * where the writer sees the message, not stored with the check, so the wording can change)
- * (decided Nov 19, instead of staff sending a warning). A reminder, not an accusation, because
- * staff may find it's fine and allow it. PLACEHOLDER wording until the program director approves it.
+ * (instead of staff sending a warning). A reminder, not an accusation, because staff may find
+ * it's fine and allow it. Placeholder wording.
  */
 export const RULES_REMINDER =
   "A reminder of our community rules: be kind, keep it about Bright Path, and keep personal details private.";
 
-/** What the writer sees when something is held: the safety message, or "being checked" plus the reminder */
+/**
+ * What the writer sees when something is held: the safety message, or "being checked" plus the
+ * reminder. No reminder when only the automatic check couldn't finish: nothing points to a broken rule.
+ */
 export function heldNotice(check: { category: string; reason: string | null }): string {
-  return check.category === "safety" ? (check.reason ?? REASONS.safety) : `${REASONS.held} ${RULES_REMINDER}`;
+  if (check.category === "safety") return check.reason ?? REASONS.safety;
+  return check.category === "check" ? REASONS.held : `${REASONS.held} ${RULES_REMINDER}`;
 }
 
 /**
  * What the writer sees.
- * SAFETY is a PLACEHOLDER: the program director approves the final wording (Nov 15). A safety
+ * SAFETY is placeholder wording, to be approved before launch. A safety
  * message never gets the rules reminder: sharing that they're struggling isn't breaking a rule.
  */
 export const REASONS = {
@@ -64,14 +69,14 @@ export const REASONS = {
     `Thank you for sharing this. A staff member will reach out to you soon. If you're in danger right now, call 911. To talk to someone any time, call or text 988, or find more people to talk to on ${RESOURCES_PHRASE}.`,
   language: "Please choose different words. That language isn't allowed in Bright Path.",
   held: "This is being checked by a staff member before anyone else sees it.",
-  // Students' photos (Dec 9): every one is checked by a person
+  // Students' photos: every one is checked by a person
   photo: "Thanks for sharing! A staff member checks every photo before anyone else sees it.",
 } as const;
 
 const SENT: CheckResult = { outcome: "sent", category: "ok", reason: null, alertStaff: false };
 
 // ---------------------------------------------------------------------------------------
-// Contact details (moved here from the first filter)
+// Contact details
 // ---------------------------------------------------------------------------------------
 
 /**
@@ -101,7 +106,7 @@ const CONTACT_CHECKS: { test: RegExp; reason: string; kind?: "link" | "address" 
   {
     // Links to social media and chat apps: never allowed, even where other links are
     // (plus link shorteners, which can hide where a link really goes, and LinkedIn: connections
-    // stay outside the app for now, Settled Plan)
+    // stay outside the app for now)
     test: /\b(?:instagram|tiktok|snapchat|facebook|discord|whatsapp|telegram|twitter|threads|x|linkedin|youtube)\.com\b|\b(?:instagr\.am|t\.me|wa\.me|discord\.gg|fb\.me|youtu\.be|bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|linktr\.ee|lnkd\.in|is\.gd|rb\.gy|cutt\.ly)\b/i,
     reason: "Links to social media can't be shared here. Connect with people in the app.",
   },
@@ -172,7 +177,7 @@ function undoLookalikes(word: string): string {
  * The word without punctuation at its edges: "die!" → "die", "kys!!" → "kys".
  * Inside a word these symbols are look-alikes (sh!t), but at the edges they're usually
  * punctuation. A leading $ or @ is kept, because "$hit" and "@ss" are common disguises.
- * (Found by the automatic PR review on Nov 15: "I want to die!" went through unchecked.)
+ * (Without this, "I want to die!" would go through unchecked.)
  */
 function trimEdges(word: string): string {
   return word.replace(/^[!|+*]+/u, "").replace(/[!|+$@*]+$/u, "");

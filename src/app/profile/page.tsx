@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "My Profile · Bright Path" };
 
 /**
  * Your own profile, for every role. Reached from the account menu.
- * Students change their avatar from the pen on their picture (/profile/avatar, Nov 28); everyone
+ * Students change their avatar from the pen on their picture (/profile/avatar); everyone
  * can add a nickname, pronouns, bio, interests, career fields and "ask me about". All optional.
  */
 export default function ProfilePage() {
@@ -43,7 +43,7 @@ async function MyProfile() {
     .eq("id", profile.id)
     .maybeSingle();
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
-  // Never an empty form they could save over their profile with (from the code review)
+  // Never an empty form they could save over their profile with
   if (error || !data) {
     if (error) console.error("Loading a profile failed:", error.message);
     return (
@@ -55,7 +55,7 @@ async function MyProfile() {
 
   return (
     <>
-      {/* The black header card (color pass 2): how they show up, at a glance */}
+      {/* The black header card: how they show up, at a glance */}
       <ProfileHeader
         person={{ ...profile, nickname: data?.nickname ?? profile.nickname, avatar: data?.avatar ?? profile.avatar }}
         name={displayName({ ...profile, nickname: data?.nickname ?? profile.nickname })}

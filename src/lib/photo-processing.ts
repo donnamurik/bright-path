@@ -6,8 +6,7 @@ import { PHOTO_MAX_BYTES } from "@/lib/community-limits";
  * file, on our server. Photos are never sent to Claude (organization rule).
  *
  *  - Removes the hidden data (location, camera details, dates) by saving a brand-new copy of
- *    the picture: sharp only copies hidden data when asked to, and we never ask (NTIA practice 5,
- *    added Nov 15)
+ *    the picture: sharp only copies hidden data when asked to, and we never ask (NTIA practice 5)
  *  - Turns the picture the right way up first (phones store that in the hidden data)
  *  - Shrinks large photos to at most 1600 pixels on the longest side, so they load quickly on phones
  *  - Saves it as WebP, a small image type every current browser shows

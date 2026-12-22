@@ -2,8 +2,8 @@ import { supabase as adminDb } from "@/lib/clients";
 import type { Profile } from "@/lib/roles";
 
 /**
- * Who may see the outside chat links (from the code review): students, facilitators and
- * admins. Not parents, and not mentors until the program director decides: a WhatsApp group shows
+ * Who may see the outside chat links: students, facilitators and
+ * admins. Not parents, and not mentors for now: a WhatsApp group shows
  * every member's phone number and lets adults message students privately, outside the group chat
  * staff can read (the mentor rule: contact only in the group chat, or by email to their program email address
  * with programs@ copied).

@@ -1,10 +1,10 @@
 /**
  * Quiet hours: no new-message alerts and no texts at these times. On
- * from the start for everyone (Settled Plan, Nov 15: at night and during school hours).
+ * from the start for everyone (at night and during school hours).
  *
- * Chosen on Nov 30, and split by who it's for on Dec 8:
+ * Split by who it's for:
  *  - nights, 7 pm to 7 am, every day: for EVERYONE (the Bright Path site's rule for texts). Friday
- *    and Saturday nights start at 9 pm instead (Dec 11)
+ *    and Saturday nights start at 9 pm instead
  *  - school hours, 7 am to 3 pm, Monday to Friday: STUDENTS only
  *  - Bright Path sessions, 10:00 am to 2:30 pm, on the season's Saturdays only (a Saturday with a
  *    session on the Schedule, or with program day details): STUDENTS only
@@ -14,7 +14,7 @@
  * Eastern time. School holidays aren't known to the app, so weekdays count as school days.
  *
  * A message that arrives during quiet hours waits in the app: no catch-up alert is sent later,
- * so nothing is designed to pull them back (Settled Plan).
+ * so nothing is designed to pull them back.
  * No server-only code here, so it's quick to test (tests/quiet-hours.unit.spec.ts). The server
  * check that looks up the session days is isQuietHoursNow in src/lib/program-days.ts.
  */
@@ -23,7 +23,7 @@ export const QUIET_HOURS = {
   /** Nights: from 19:00 to 07:00, every day */
   nightStart: 19,
   nightEnd: 7,
-  /** Friday and Saturday nights start later, at 21:00 (Dec 11) */
+  /** Friday and Saturday nights start later, at 21:00 */
   weekendNightStart: 21,
   /** School hours: from 07:00 to 15:00, Monday to Friday */
   schoolStart: 7,

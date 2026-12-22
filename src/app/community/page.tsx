@@ -33,7 +33,7 @@ type SearchParams = Promise<{ group?: string; done?: string }>;
  * Community: posts from the Bright Path community, newest first.
  *  - Everyone sees posts for all of Bright Path, plus posts for the groups they're connected to
  *  - Students, facilitators, mentors and admins post; parents read, and react to the posts
- *    PARENT_REACTIONS allows (src/lib/community-rules.ts, Nov 28), with a note for them at the top
+ *    PARENT_REACTIONS allows (src/lib/community-rules.ts), with a note for them at the top
  *  - A post that's being checked is shown only to its writer, marked "being checked"
  *  - The feed ends after 30 posts with "You're all caught up" (no endless scroll)
  * Filters are plain links (?group=…), so they work without JavaScript.
@@ -75,7 +75,7 @@ async function Community({ searchParams }: { searchParams: SearchParams }) {
   ]);
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
   // They have seen everything here: the Community tab's "new" number starts again. Not
-  // for a single group's posts, or if the feed couldn't load (from the code review)
+  // for a single group's posts, or if the feed couldn't load
   const sawAll = !viewingAs && !chosen && Array.isArray(posts);
   if (sawAll) await markCommunitySeen(profile.id, loadedAt);
   const current = groups.find((g) => g.id === chosen);
@@ -140,11 +140,11 @@ async function Community({ searchParams }: { searchParams: SearchParams }) {
 
 /**
  * Each post's color comes from its group's career field, the same everywhere in the
- * app; posts for everyone in Bright Path have a small black accent (orchid until Dec 12; now the Business field color). The group's name always
+ * app; posts for everyone in Bright Path have a small black accent (orchid is the Business field color). The group's name always
  * shows too: color is never the only signal.
  */
 function postColor(post: CommunityPost) {
-  // Posts to everyone: black (Dec 12), since orchid is now the Business field's color
+  // Posts to everyone: black, since orchid is now the Business field's color
   if (!post.group) return { top: "border-t-ink", border: "border-ink", dot: "bg-ink" };
   const c = fieldColor(post.groupField);
   return { top: c.top, border: c.border, dot: c.dot };

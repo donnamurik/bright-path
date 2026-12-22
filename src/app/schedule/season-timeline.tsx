@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Check } from "lucide-react";
 
 /**
- * The season at a glance (Nov 30 design): a row of dots, one per Bright Path Saturday.
+ * The season at a glance: a row of dots, one per Bright Path Saturday.
  * Done (teal with a check), next (red, with a red ring; never a tint of red, brand rule), upcoming (white with a black outline).
  * Each also says it in words ("Done", "Next"), so it never relies on color alone, and screen
  * readers hear the full date and theme. On a phone the dots wrap into rows of four, and on a
@@ -31,7 +31,7 @@ export function SeasonTimeline({ days, today }: { days: { day: string; theme: st
           {days.map((d, i) => {
             const done = nextIndex === -1 || i < nextIndex;
             const next = i === nextIndex;
-            // On a Bright Path Saturday it says "Today", matching the list below (from the code review)
+            // On a Bright Path Saturday it says "Today", matching the list below
             const word = next && d.day === today ? "Today" : "Next";
             return (
               <li key={d.day} aria-current={next ? "step" : undefined} className="flex flex-col items-center gap-1 whitespace-nowrap text-sm md:px-1">

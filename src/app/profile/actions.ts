@@ -27,7 +27,7 @@ const LABELS: Record<Exclude<FieldName, "form" | "linkedin" | "linkedinAgeOk">, 
  * - Text goes through automatic moderation, each field together with the ones
  *   before it, so a phone number split across fields is caught too. Profiles have no
  *   "held" state, so anything that isn't fine is not saved, with the reason.
- * - The avatar is saved on its own page (saveAvatar below, Nov 28).
+ * - The avatar is saved on its own page (saveAvatar below).
  * - Saves through your own login, so the database rules only let you change your own
  *   profile, and only these fields.
  * - Blocked while an admin is using "View as" (it's read-only).
@@ -76,7 +76,7 @@ export async function saveProfile(_previous: ProfileState, formData: FormData): 
     linkedin = typed ? cleanLinkedIn(typed) : null;
     ageOk = formData.get("linkedinAgeOk") === "on";
     if (typed && !linkedin) errors.linkedin = "LinkedIn: please paste your profile's address, like https://www.linkedin.com/in/your-name.";
-    // Students: only with "I'm 16 or older" ticked (LinkedIn's own minimum age; no birth dates, Nov 6)
+    // Students: only with "I'm 16 or older" ticked (LinkedIn's own minimum age; no birth dates)
     else if (linkedin && needsAgeTick(me.profile.role) && !ageOk) {
       errors.linkedinAgeOk =
         "Please tick \u201cI\u2019m 16 or older\u201d to show your LinkedIn link, or empty the LinkedIn box to remove it. LinkedIn is only for people 16 and older.";
@@ -115,7 +115,7 @@ export async function saveProfile(_previous: ProfileState, formData: FormData): 
 export type AvatarState = { message: string | null; error: string | null };
 
 /**
- * Saves a student's avatar, from its own page (/profile/avatar, Nov 28). The choices are
+ * Saves a student's avatar, from its own page (/profile/avatar). The choices are
  * checked against the curated lists (readAvatar); only students have avatars. Saves through
  * their own login, like saveProfile, and is blocked while an admin is using "View as".
  */

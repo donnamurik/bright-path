@@ -3,9 +3,9 @@ import { isQuietHours, inSessionHours, localDate, quietFor } from "../src/lib/qu
 import { alertsOn } from "../src/lib/alert-rules";
 
 /**
- * Quiet hours, the current choice until the program director confirms: nights 7 pm
- * to 7 am every day for everyone (9 pm on Friday and Saturday nights, Dec 11); school hours 7 am to 3 pm on weekdays and 10 am to 2:30 pm on
- * Bright Path Saturdays for students only (Dec 8), in Eastern time. The times below are written with Eastern time's offset in December
+ * Quiet hours: nights 7 pm
+ * to 7 am every day for everyone (9 pm on Friday and Saturday nights); school hours 7 am to 3 pm on weekdays and 10 am to 2:30 pm on
+ * Bright Path Saturdays for students only, in Eastern time. The times below are written with Eastern time's offset in December
  * (-05:00) and January (-05:00).
  */
 const local = (iso: string) => new Date(`${iso}-05:00`);
@@ -27,7 +27,7 @@ test.describe("Quiet hours", () => {
     expect(isQuietHours(local("2026-12-05T06:59"))).toBe(true);
     expect(isQuietHours(local("2026-12-05T07:00"))).toBe(false);
     expect(isQuietHours(local("2026-12-05T12:00"))).toBe(false);
-    // Saturday night starts at 9 pm (Dec 11)
+    // Saturday night starts at 9 pm
     expect(isQuietHours(local("2026-12-05T20:59"))).toBe(false);
     expect(isQuietHours(local("2026-12-05T21:00"))).toBe(true);
     // Sunday, December 6, 2026: a school night again, so 7 pm
@@ -61,7 +61,7 @@ test.describe("Quiet hours", () => {
     expect(isQuietHours(local("2027-01-10T12:00"), true)).toBe(false);
   });
 
-  // Dec 8: adults (parents, facilitators, mentors, admins) are quiet only at night
+  // Adults (parents, facilitators, mentors, admins) are quiet only at night
   test("students have the students' quiet hours; every other role, the adults'", () => {
     expect(quietFor("student")).toBe("student");
     for (const role of ["parent", "instructor", "mentor", "admin"]) expect(quietFor(role)).toBe("adult");

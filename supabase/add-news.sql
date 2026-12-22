@@ -1,6 +1,6 @@
 -- =====================================================================
 -- News. Official posts from the program.
---  - Only admins post (decided Nov 9). Facilitators and mentors share in Community.
+--  - Only admins post. Facilitators and mentors share in Community.
 --  - Each post is for everyone (class_id is null) or for one program (class_id).
 --  - Announcements sent from the send page can also be posted here.
 --

@@ -12,13 +12,13 @@ import { LoadingStatus } from "@/app/loading-status";
 import { PersonPicture } from "@/app/person-picture";
 import { link, NextSessionCard, SideCard } from "@/app/home-cards";
 
-// Neutral, so the browser tab fits one child or several (from the code review)
+// Neutral, so the browser tab fits one child or several
 export const metadata: Metadata = { title: "Your Family · Bright Path" };
 
 type SearchParams = Promise<{ child?: string }>;
 
 /**
- * My Child, or My Children (option B): a tab for each child, then their next
+ * My Child, or My Children: a tab for each child, then their next
  * session, their badges with This Season, their group with its facilitators and mentors, and the
  * newest messages from the Bright Path team. Parents only. Never their projects, chats or My Path.
  * The tabs are plain links (?child=...), so they work without JavaScript.

@@ -68,7 +68,7 @@ export async function isQuietHoursNow(at: Date = new Date(), who: QuietFor = "st
  * This season's Bright Path Saturdays (the Schedule's timeline), in order. A season is the
  * program year, August 1 to July 31, so last year's days drop off. Only Saturdays that have
  * details count: a weekday opened in "Day Details", or a day whose details were all cleared, gets no
- * dot (from the code review). today is a local day, YYYY-MM-DD. Throws if the database fails.
+ * dot. today is a local day, YYYY-MM-DD. Throws if the database fails.
  */
 export async function getSeasonDays(today: string): Promise<{ day: string; theme: string | null }[]> {
   const year = Number(today.slice(0, 4));
@@ -90,7 +90,7 @@ export async function getSeasonDays(today: string): Promise<{ day: string; theme
 }
 
 /**
- * This season's Capstone Challenge milestones (Dec 17), for a project team's page: each Saturday
+ * This season's Capstone Challenge milestones, for a project team's page: each Saturday
  * that has one, in order. Throws if the database fails.
  */
 export async function getChallengeMilestones(today: string): Promise<{ day: string; challenge: string }[]> {

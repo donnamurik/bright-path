@@ -4,7 +4,7 @@
  *   Big Bold Heading
  *   One line about the page.
  * The label text is dark, not red: small red text doesn't pass color contrast.
- * The dot can be one of the small brand accents (color pass); red is the default.
+ * The dot can be one of the small brand accents; red is the default.
  */
 const DOTS = { brand: "bg-brand", magenta: "bg-magenta", hotpink: "bg-hotpink", orchid: "bg-orchid" } as const;
 

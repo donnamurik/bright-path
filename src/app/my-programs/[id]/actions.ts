@@ -14,7 +14,7 @@ import { cleanText, isUuid } from "@/lib/text";
  * Only these fields: never the name, dates, times or who's in the group. Saved with the secret
  * key after the checks below.
  *
- * Every text goes through the automatic check, whoever wrote it (decided Nov 22). Plans and
+ * Every text goes through the automatic check, whoever wrote it. Plans and
  * notes may include ordinary links, and a Saturday's location may be a company's address;
  * everything else is checked as usual. Anything flagged is not saved, with a plain reason, and
  * the check is recorded for the admins (safety signals email them right away).
@@ -126,7 +126,7 @@ export async function saveSession(previous: FormState, formData: FormData): Prom
 }
 
 /**
- * A group's Slack and WhatsApp links: admins only (Nov 29), not in "View as".
+ * A group's Slack and WhatsApp links: admins only, not in "View as".
  * Only a real Slack address or WhatsApp group invite is accepted (isSlackLink, isWhatsAppLink;
  * the database checks the same). An empty box removes that link.
  */

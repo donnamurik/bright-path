@@ -46,25 +46,25 @@ async function Edit({ params }: { params: Params }) {
   const { id } = await params;
   const group = await getGroupPage(profile, id, { readOnly: !!viewingAs });
   throwIfTimedOut(); // a slow database shows "taking longer than usual"
-  if (!group || !group.canEdit || group.kind === "team") notFound(); // a team's brief is its project (Dec 17)
+  if (!group || !group.canEdit || group.kind === "team") notFound(); // a team's brief is its project
 
   const upcoming = group.sessions.filter((s) => !s.past);
   // The chat links are for admins to set; not while using "View as"
   const isAdmin = profile.role === "admin" && !viewingAs;
   const [links, checklist, season] = await Promise.all([
     isAdmin ? getGroupChatLinks(group.id) : Promise.resolve(null),
-    // The plan checklist (Dec 12) and this season's Saturdays for its dates
+    // The plan checklist and this season's Saturdays for its dates
     adminChecklistRows(group.id),
     getSeasonDays(localDay(new Date())).catch(() => []),
   ]);
 
-  // A site visit needs to say where it is (Dec 10 design: "Needs a place")
+  // A site visit needs to say where it is ("Needs a place")
   const needsPlace = upcoming.filter((s) => s.kind === "visit" && !s.location).length;
   const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
   return (
     <>
-      {/* The group's banner (Dec 10: Edit Group A and B combined) */}
+      {/* The group's banner */}
       <div className="rounded-lg bg-teal p-5 text-ink">
         <PageHeading eyebrow="Edit Group" title={group.name} />
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -199,7 +199,7 @@ function Step({ n, color }: { n: number; color: string }) {
   );
 }
 
-/** Each kind of Saturday's dot (Dec 10 design) */
+/** Each kind of Saturday's dot */
 const KIND_DOT: Record<SessionKind, string> = { project: "bg-brand", workshop: "bg-orchid", visit: "bg-saffron" };
 
 /** "Saturday, Nov 21, 10:00 AM" in Eastern time */
@@ -214,7 +214,7 @@ function formatWhen(iso: string): string {
   }).format(new Date(iso));
 }
 
-/** The group's checklist rows for the edit form (Dec 12), or null if they couldn't load */
+/** The group's checklist rows for the edit form, or null if they couldn't load */
 async function adminChecklistRows(classId: string): Promise<ChecklistRow[] | null> {
   const { data, error } = await adminDb.from("plan_items").select("id, phase, title, kind, due_on").eq("class_id", classId).order("position");
   if (error) {

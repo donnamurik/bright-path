@@ -28,7 +28,7 @@ export type NewPostState = {
  * Someone adds a Community post.
  *  - Parents never post (they can react as PARENT_REACTIONS allows), and "View as" is read-only
  *  - The group must be one of the poster's own groups (or everyone in Bright Path)
- *  - Photos: mentors, facilitators and admins, and students an admin gave photo permission (Dec 9),
+ *  - Photos: mentors, facilitators and admins, and students an admin gave photo permission,
  *    whose photos always wait for a staff member on Review. A photo needs a description (alt text)
  *    and the photo-permission checkbox. Its hidden data is removed before it's stored
  *    (src/lib/photo-processing.ts). The photo itself is never sent to Claude.
@@ -53,7 +53,7 @@ export async function createPost(previous: NewPostState, formData: FormData): Pr
   if ("error" in editor) return fail(editor.error);
   const { profile } = editor;
   if (!canPost(profile.role)) return fail("Parents can read Community but not post.");
-  if (!mentorCleared(profile)) return fail(TRAINING_NOT_COMPLETE); // training first (Nov 24)
+  if (!mentorCleared(profile)) return fail(TRAINING_NOT_COMPLETE); // training first
   // A suspended student can read but not post
   const standing = await postingState(profile);
   if (standing !== "ok") return failWithPhoto(standing === "paused" ? PAUSED_ERROR : "Something went wrong, and nothing was saved. Please try again.");
@@ -110,7 +110,7 @@ export async function createPost(previous: NewPostState, formData: FormData): Pr
   // Held if either was held; a safety signal comes first
   let held: { checkId: string | null; category: string; reason: string | null } | undefined =
     checks.find((c) => c.category === "safety") ?? checks.find((c) => c.outcome === "held");
-  // Rate limit, counted only once the post passes its checks (code review)
+  // Rate limit, counted only once the post passes its checks
   if (await overLimit(`post:${profile.id}`, LIMITS.postPerPerson, profile.email)) return failWithPhoto(SLOW_DOWN);
   let imagePath: string | null = null;
   if (prepared) {
@@ -118,7 +118,7 @@ export async function createPost(previous: NewPostState, formData: FormData): Pr
     if (!imagePath) return fail("Something went wrong with the photo, and your post wasn't saved. Please try again.");
   }
 
-  // A student's photo always waits for a staff member (Dec 9), with its own reason on Review. Written
+  // A student's photo always waits for a staff member, with its own reason on Review. Written
   // only once the photo is saved. Moderation records can't be deleted (they're the audit trail), so
   // if the post then can't be saved, its check is marked reviewed: nothing is left waiting
   let photoCheckId: string | null = null;

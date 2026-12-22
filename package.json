@@ -10,6 +10,7 @@
     "test:a11y": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@dicebear/core": "^10.7.0",
     "@dicebear/styles": "^10.6.0",
     "@messagebird/sdk": "^0.93.0",

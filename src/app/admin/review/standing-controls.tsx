@@ -8,8 +8,8 @@ import { liftSuspension, suspendStudent } from "./standing-actions";
 
 
 /**
- * Admin, on Review: Suspend the student who wrote a held item or a reported one (
- * part 2), at the admins' discretion: repeated problems or something especially harmful. Asks
+ * Admin, on Review: Suspend the student who wrote a held item or a reported one,
+ * at the admins' discretion: repeated problems or something especially harmful. Asks
  * first, on the page (no pop-up window), saying what they'll see. (There's no separate warning:
  * a rules reminder is shown to them automatically when something is held.)
  */

@@ -15,7 +15,7 @@ import { cleanText, isUuid } from "@/lib/text";
 /**
  * Comments, reactions and "turn comments off" in Community.
  *  - Who can do what is in src/lib/community-rules.ts (parents never comment; which posts they
- *    can react to is PARENT_REACTIONS, Nov 28)
+ *    can react to is PARENT_REACTIONS)
  *  - Everything is checked again here, on the server: the page hiding a button isn't enough
  *  - Comments go through automatic moderation, together with the last few visible
  *    comments on the same post: sent → visible; held → only the writer sees it; blocked →
@@ -73,7 +73,7 @@ export async function addComment(previous: CommentState, formData: FormData): Pr
   const editor = await getEditor();
   if ("error" in editor) return fail(editor.error);
   const { profile } = editor;
-  if (!mentorCleared(profile)) return fail(TRAINING_NOT_COMPLETE); // training first (Nov 24)
+  if (!mentorCleared(profile)) return fail(TRAINING_NOT_COMPLETE); // training first
   // A suspended student can read but not post
   const standing = await postingState(profile);
   if (standing !== "ok") return fail(standing === "paused" ? PAUSED_ERROR : "Something went wrong, and nothing was saved. Please try again.");
@@ -128,7 +128,7 @@ export async function editComment(previous: EditState, formData: FormData): Prom
   const editor = await getEditor();
   if ("error" in editor) return fail(editor.error);
   const { profile } = editor;
-  if (!mentorCleared(profile)) return fail(TRAINING_NOT_COMPLETE); // training first (Nov 24)
+  if (!mentorCleared(profile)) return fail(TRAINING_NOT_COMPLETE); // training first
   // A suspended student can read but not post
   const standing = await postingState(profile);
   if (standing !== "ok") return fail(standing === "paused" ? PAUSED_ERROR : "Something went wrong, and nothing was saved. Please try again.");
@@ -242,7 +242,7 @@ export async function toggleReaction(postId: string, kind: string): Promise<void
   if (!post) return;
   // Which posts a parent can ADD a reaction to depends on who wrote it (PARENT_REACTIONS in
   // community-rules.ts). Taking one back is always allowed, so a reaction from before a setting
-  // change is never stuck (from the code review, Nov 28), like a suspended student's.
+  // change is never stuck, like a suspended student's.
   const byMyChild = profile.role === "parent" && (await myChildren(profile.id)).includes(post.authorId);
   const mayAdd = canReact(profile.role, { authorRole: post.authorRole, byMyChild });
 

@@ -11,7 +11,7 @@ import { isNoticeReaction, type NoticeReaction } from "@/lib/parent-notice-limit
 export type NoticeReactionState = { error: string | null; reaction: NoticeReaction | null };
 
 /**
- * A parent reacts to a staff message they received (Dec 10), or takes their reaction back
+ * A parent reacts to a staff message they received, or takes their reaction back
  * by pressing the same one again. Only parents, never while an admin uses "View as", and only on
  * their own row (a message that wasn't sent to their changes nothing).
  */

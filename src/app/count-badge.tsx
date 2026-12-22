@@ -1,5 +1,5 @@
 /**
- * A small count on a menu item, such as "3" on Review (decided Nov 18).
+ * A small count on a menu item, such as "3" on Review.
  *  - A dark badge with a white number (contrast 18:1), so it's easy to read and doesn't
  *    compete with the the brand color used across the app.
  *  - urgent: a bright red ring around it, for example when a report about someone's safety

@@ -10,7 +10,7 @@ import { RULES_VERSION } from "../src/lib/community-rules-text";
  *
  * On GitHub, the computer and phone tests run on two machines at the same time, and each
  * logs in. Supabase keeps only the newest link per account, so one machine's request can
- * cancel the other's (decided Nov 19, from the code review). So: the login page is opened
+ * cancel the other's. So: the login page is opened
  * first (the server is ready before a link exists), each link is used straight away, and a
  * cancelled link is retried with a fresh one, up to 3 times.
  */
@@ -31,7 +31,7 @@ for (const account of ACCOUNTS) {
     const { error: rulesError } = await admin
       .from("profiles")
       .update({ rules_version: RULES_VERSION, rules_accepted_at: new Date().toISOString() })
-      // "_" and "%" escaped, so this matches only this address (from the code review)
+      // "_" and "%" escaped, so this matches only this address
       .ilike("email", account.email!.replace(/[\\%_]/g, (c) => `\\${c}`));
     expect(rulesError, `Couldn't mark the ${account.role} demo account as agreeing to the rules`).toBeNull();
 

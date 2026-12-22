@@ -19,9 +19,9 @@ export const metadata: Metadata = { title: "My Page · Bright Path" };
 /**
  * Parents' home page (uniform home pages): the student home's
  * layout. "Welcome, [name]!", their child's next session (with RSVP and rides on the sign-up system)
- * beside a white From the Bright Path Team card (option A: the newest
+ * beside a white From the Bright Path Team card (the newest
  * message and This Season, in place of the black card), then What's New: My Children
- * first (Dec 10), then their newest badge (only if they show their badges, the same rule as their
+ * first, then their newest badge (only if they show their badges, the same rule as their
  * profile), the newest Community post and the newest News post. Parents never see
  * projects or group chats. Only parents can see it.
  */
@@ -57,7 +57,7 @@ async function ParentHome() {
   const newest = [...badges].sort((a, b) => b.day.localeCompare(a.day))[0];
 
   const items: HomeItem[] = [];
-  // My Children first (Dec 10): sessions, badges, group and messages, one tab per child
+  // My Children first: sessions, badges, group and messages, one tab per child
   if (child) {
     items.push({
       key: "children",

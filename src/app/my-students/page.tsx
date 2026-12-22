@@ -20,7 +20,7 @@ type SearchParams = Promise<{ field?: string | string[] }>;
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * My Students (Dec 10 and 12): for facilitators, the students in the
+ * My Students: for facilitators, the students in the
  * groups they lead; for admins, every student (the interests report). Each student's picture, name,
  * tags, group and project, and what staff always see of their My Path, for mentor matching: their
  * stage, first and second career choice and Career Wheel interests. Filter by first career

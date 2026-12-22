@@ -2,9 +2,9 @@ import { Video } from "lucide-react";
 import { huddleDate, type Huddle, type HuddleWho } from "@/lib/huddles";
 
 /**
- * Upcoming huddles on the Schedule (Dec 15): for mentors, peer leaders, facilitators and
+ * Upcoming huddles on the Schedule: for mentors, peer leaders, facilitators and
  * admins, each person sees only the times they attend. Teal edge: a meeting, not a Saturday. No
- * note about how huddles work (Dec 16: they know this).
+ * note about how huddles work (they know this).
  */
 export function HuddleList({ huddles, who }: { huddles: Huddle[]; who: HuddleWho[] }) {
   if (who.length === 0) return null;

@@ -18,7 +18,7 @@ export async function agreeToRules(formData: FormData): Promise<void> {
   if (!me.realProfile) redirect("/account");
   const next = safeNext(formData.get("next"));
   const again = next ? `&next=${encodeURIComponent(next)}` : "";
-  // "I've read the community rules" must be ticked (the browser checks too: Nov 27)
+  // "I've read the community rules" must be ticked (the browser checks too)
   if (formData.get("read") !== "on") redirect(`/rules?problem=read${again}`);
 
   const { error } = await adminDb

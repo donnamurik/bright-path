@@ -1,8 +1,8 @@
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /*
- * Mentor referral (decided Nov 24). Mentors see it as one line on their home page: they're the
- * people most likely to know other mentors. Since Dec 6 parents and facilitators
+ * Mentor referral. Mentors see it as one line on their home page: they're the
+ * people most likely to know other mentors. Parents and facilitators
  * see it too, in their Bright Path Links on Resources.
  */
 

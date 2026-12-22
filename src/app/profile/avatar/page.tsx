@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Edit My Avatar · Bright Path" };
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * A student's avatar builder, on its own page (Nov 28). Opened from the pen on their
+ * A student's avatar builder, on its own page. Opened from the pen on their
  * picture at the top of My profile, so the profile page isn't taken up by every choice
  * (hair and head coverings, skin tone, face, clothes, background). Only students have avatars;
  * anyone else is sent back to My profile.

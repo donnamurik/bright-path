@@ -129,7 +129,7 @@ export async function parentsFor(profile: Profile, audience: Audience): Promise<
 
 /**
  * How many messages a parent hasn't seen yet, for the black number on Messages and the notice on
- * their home page (Nov 28). Looked up once per page visit. 0 if the lookup fails: a missing
+ * their home page. Looked up once per page visit. 0 if the lookup fails: a missing
  * number is better than a broken menu.
  */
 export const unseenNoticeCount = cache(async (parentId: string): Promise<number> => {
@@ -153,7 +153,7 @@ export type ParentNotice = {
   senderName: string;
   /** Not seen before, or first seen in the last 15 minutes: shown as "New" */
   isNew: boolean;
-  /** Their own reaction (Dec 10), or null */
+  /** Their own reaction, or null */
   reaction: NoticeReaction | null;
 };
 
@@ -235,7 +235,7 @@ export type SentNotice = {
   notSeen: { id: string; name: string }[];
   /** Email copies by delivery status, or null if it wasn't emailed */
   email: Record<DeliveryGroup, number> | null;
-  /** Reactions (Dec 10): how many of each, and who reacted (staff only see this page) */
+  /** Reactions: how many of each, and who reacted (staff only see this page) */
   reactions: { kind: NoticeReaction; count: number }[];
   reactedBy: { id: string; name: string; kind: NoticeReaction }[];
 };

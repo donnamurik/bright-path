@@ -1,5 +1,5 @@
 -- =====================================================================
--- Morning peer groups (Dec 15 and 16): about 10 to 12 students, mixed
+-- Morning peer groups: about 10 to 12 students, mixed
 -- grades and schools, the same all season, each led by a peer leader. The Kit calls the morning
 -- group "the communication unit for the whole year."
 --
@@ -48,7 +48,7 @@ revoke all on public.peer_checkins from anon, authenticated;
 grant select on public.peer_checkins to authenticated;
 grant select, insert, update, delete on public.peer_checkins to service_role;
 
--- A student is in one peer group at a time (from the code review): the database refuses a second
+-- A student is in one peer group at a time: the database refuses a second
 -- one, even if two admins add them at the same moment (the lock makes them take turns).
 create or replace function private.one_peer_group()
 returns trigger language plpgsql security definer set search_path = '' as $$

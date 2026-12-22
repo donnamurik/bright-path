@@ -25,7 +25,7 @@ type SearchParams = Promise<{ done?: string }>;
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * A one-on-one conversation between two students (part 2). Only its two students open it,
+ * A one-on-one conversation between two students. Only its two students open it,
  * and admins, reading it for safety (from Review). New messages only while both students have
  * one-on-one messages on; a block closes it for both.
  */

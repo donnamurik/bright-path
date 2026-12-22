@@ -7,7 +7,7 @@ import { readMessageFilters, refreshStatuses } from "@/lib/messages";
 import { messageLogLink } from "./links";
 
 /**
- * Admin, on the Message Log (part 3): "Check for Updates" asks Bird for the latest
+ * Admin, on the Message Log: "Check for Updates" asks Bird for the latest
  * delivery status of recent messages. A plain form, so it works without JavaScript; afterwards
  * the page comes back with the same filters and ?checked=<how many changed> (or ?checked=error).
  */

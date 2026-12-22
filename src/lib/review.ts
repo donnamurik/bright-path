@@ -58,7 +58,7 @@ export type OpenReport = {
 };
 
 /** Why automatic moderation held it (the categories in src/lib/moderation.ts) */
-export type HeldCategory = "safety" | "contact" | "language" | "unkind" | "pattern" | "ok" | "photo";
+export type HeldCategory = "safety" | "contact" | "language" | "unkind" | "pattern" | "check" | "ok" | "photo";
 
 /** A post or comment that automatic moderation held, waiting for a staff decision */
 export type HeldItem = {
@@ -93,7 +93,7 @@ export type AdminAction = {
   id: string;
   created_at: string;
   action: "hide" | "show" | "remove" | "dismiss" | "allow" | "warn" | "suspend" | "lift";
-  /** "person" for suspensions (part 2) */
+  /** "person" for suspensions */
   kind: "post" | "comment" | "person" | "message";
   admin: Person;
   author: Person;

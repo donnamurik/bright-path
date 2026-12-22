@@ -10,7 +10,7 @@ import { fieldColor } from "@/lib/field-colors";
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * Each kind of day has its color (color pass): a thick top edge and a small tag.
+ * Each kind of day has its color: a thick top edge and a small tag.
  * Project work and workshops have outlined tags: small black text on red doesn't pass contrast,
  * and black never sits on saffron (brand rule). The tag's word carries the meaning.
  */
@@ -45,7 +45,7 @@ export function SessionCard({
    */
   next?: boolean;
   /**
-   * The next session on the Schedule (Nov 30 design): a thicker outline and a black "Next"
+   * The next session on the Schedule: a thicker outline and a black "Next"
    * tag (white on black, so it passes contrast at a small size)
    */
   upNext?: boolean;
@@ -89,7 +89,7 @@ export function SessionCard({
       className={`flex gap-4 rounded-lg border-t-[6px] bg-white p-4 text-ink ${style.top} ${upNext ? "border-2 border-ink" : "border border-grey/40"}`}
     >
       {/* The date tile: cream, bold black words, a big red number. Hidden from screen
-          readers here, since the line beside it already says the date (from the code review) */}
+          readers here, since the line beside it already says the date */}
       <div aria-hidden="true">
         <DateTile iso={s.startsAt} size="sm" />
       </div>
@@ -131,7 +131,7 @@ export function SessionCard({
 }
 
 /**
- * That Saturday's theme (with its session name under it, Dec 15), skill of the day, spotlight field and "good to know" note,
+ * That Saturday's theme (with its session name under it), skill of the day, spotlight field and "good to know" note,
  * the same for every group. Works on the white card and the black Next Up card (it inherits the
  * text color). The field's dot is extra: its name always shows.
  */

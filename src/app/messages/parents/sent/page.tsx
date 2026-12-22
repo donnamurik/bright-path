@@ -93,7 +93,7 @@ function SentCard({ notice: n }: { notice: SentNotice }) {
         )}
       </div>
 
-      {/* Reactions (Dec 10): how many of each, and who */}
+      {/* Reactions: how many of each, and who */}
       {n.reactions.length > 0 && (
         <>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-ink">

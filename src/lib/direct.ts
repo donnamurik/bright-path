@@ -5,9 +5,9 @@ import type { Profile } from "@/lib/roles";
 import { CHAT_PAGE, withReactions, type ChatMessage } from "@/lib/chat";
 
 /**
- * One-on-one messages between students (Messages part 2, 15 and 25):
+ * One-on-one messages between students:
  *  - Only between students, and both must still be students: if one becomes, say, a college mentor,
- *    the conversation closes. No private adult-to-student messages (Settled Plan; mentor rule).
+ *    the conversation closes. No private adult-to-student messages (the mentor rule).
  *  - Off until a student turns them on, and two students can message only when BOTH have them on.
  *  - Blocks work both ways: a blocked student can't be messaged, and their messages
  *    and conversation are hidden from each other.
@@ -16,7 +16,7 @@ import { CHAT_PAGE, withReactions, type ChatMessage } from "@/lib/chat";
  * The messages are kept in chat_messages with a conversation instead of a group, so the
  * automatic check, Report, Review and admin Remove work the same way as the group chats.
  * Read with the secret key after these checks; the database rules say the same
- * (private.in_direct). Names follow the profile_cards rule (full names, Dec 11).
+ * (private.in_direct). Names follow the profile_cards rule (full names).
  */
 
 export type Conversation = {

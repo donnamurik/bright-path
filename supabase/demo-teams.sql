@@ -1,5 +1,5 @@
 -- =====================================================================
--- Demo project teams (Dec 17), for the prototype's demo data only (made-up people). Moves the two
+-- Demo project teams, for the prototype's demo data only (made-up people). Moves the two
 -- demo projects onto two demo teams, with the brief's client and deliverable, each student's role,
 -- the industry mentor and the facilitator, and the step roles. Applied Dec 17.
 -- Safe to run again: makes the demo teams only if Team Lantern isn't there yet (both are made
@@ -27,7 +27,7 @@ begin
     insert into public.class_instructors (class_id, instructor_id) select ts, id from public.profiles where role = 'instructor' and is_demo and first_name = 'Jordan';
   end if;
 
-  -- Only the demo projects' steps (code review)
+  -- Only the demo projects' steps
   update public.project_steps set role = 'builder' where title = 'Build the first page' and role is null
     and project_id = (select id from public.projects where title = 'Homework Helper App');
   update public.project_steps set role = 'researcher' where title = 'Test it with friends' and role is null

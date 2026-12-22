@@ -15,7 +15,7 @@ const field =
 const redButton =
   "w-full rounded bg-brand px-6 py-3 text-xl font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Full-width black button: the demo login on the landing page (Dec 1), apart from the real red ones */
+/** Full-width black button: the demo login on the landing page, apart from the real red ones */
 const inkButton =
   "w-full rounded bg-ink px-6 py-3 text-xl font-bold text-white hover:bg-ink/80 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -121,7 +121,7 @@ const initialDemoState: DemoLoginState = { error: null };
 
 /**
  * PROTOTYPE ONLY: pick a demo account and log in without an email. dark: a black button (the landing
- * page, Dec 1), so it's clearly apart from the real red login buttons.
+ * page), so it's clearly apart from the real red login buttons.
  */
 export function DemoLoginForm({ accounts, dark = false }: { accounts: DemoAccountOption[]; dark?: boolean }) {
   const [state, formAction, pending] = useActionState(demoLogin, initialDemoState);

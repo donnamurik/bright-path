@@ -11,7 +11,7 @@ import { isDeliverable, isTeamRole, type Deliverable, type TeamRole } from "@/li
  * Bright Path projects: each group has its project, shown on the
  * group's page and the Projects tab. Students don't choose separately: they pick their field in
  * the sign-up system and work on their group's project. One project per group for now (the database
- * allows more later by dropping one index, decided Nov 7).
+ * allows more later by dropping one index).
  *  - Who sees a project: anyone who can open the group (its students, facilitators and mentors,
  *    and admins), the same as the group pages. Others get "not found".
  *  - Who changes it, ticks steps and writes feedback: the group's facilitators, its mentors
@@ -19,8 +19,7 @@ import { isDeliverable, isTeamRole, type Deliverable, type TeamRole } from "@/li
  * Names follow the profile_cards rule, like the group pages (a documented exception).
  *
  * If the database fails, these throw, so the page shows "couldn't load" with Try again
- * (error.tsx), never an empty project: an empty edit form would delete the steps when saved
- * (code review).
+ * (error.tsx), never an empty project: an empty edit form would delete the steps when saved.
  */
 
 export type ProjectStep = { id: string; title: string; done: boolean; role: TeamRole | null };
@@ -31,12 +30,12 @@ export type ProjectSummary = {
   id: string;
   classId: string;
   groupName: string;
-  /** A career group's project, or a project team's (Dec 17) */
+  /** A career group's project, or a project team's */
   groupKind: "career" | "team";
   title: string;
   field: string;
   description: string | null;
-  /** A team's brief (Dec 17): the client, and Build, Pitch or Present (null: the team chooses) */
+  /** A team's brief: the client, and Build, Pitch or Present (null: the team chooses) */
   client: string | null;
   deliverable: Deliverable | null;
   done: number;
@@ -57,7 +56,7 @@ export type Project = ProjectSummary & {
   notesUpdatedAt: string;
   notesUpdatedBy: Person | null;
   /**
-   * May this person edit the shared notes? Everyone in the group (decided Nov 23): its students,
+   * May this person edit the shared notes? Everyone in the group: its students,
    * mentors, facilitators and admins. Not a suspended student, not in "View as".
    */
   canEditNotes: boolean;
@@ -88,7 +87,7 @@ async function stepsFor(projectIds: string[]): Promise<StepRow[]> {
 }
 
 /**
- * Steps completed for the whole group (Dec 12: every student ticked it, or a facilitator or admin
+ * Steps completed for the whole group (every student ticked it, or a facilitator or admin
  * marked it), for each of these projects
  */
 async function completedFor(projects: Record<string, unknown>[]): Promise<Set<string>> {
@@ -121,7 +120,7 @@ export async function getProjects(profile: Profile): Promise<ProjectSummary[] | 
   try {
     const ids = await connectedClassIds(profile, { includeMentees: false });
     if (ids !== null && ids.length === 0) return [];
-    // Projects belong to project teams (Dec 17); a leftover career-group project isn't shown
+    // Projects belong to project teams; a leftover career-group project isn't shown
     let query = adminDb.from("projects").select(PROJECT_COLUMNS).eq("classes.kind", "team").order("title");
     if (ids !== null) query = query.in("class_id", ids);
     const { data, error } = await query;

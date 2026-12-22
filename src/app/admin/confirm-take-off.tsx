@@ -4,7 +4,7 @@ import { useState } from "react";
 import { linkButton, removeButton } from "@/app/ui-styles";
 
 /**
- * "Take Off" asks first (Dec 18): a question with Yes and Cancel in place, like "Delete this
+ * "Take Off" asks first: a question with Yes and Cancel in place, like "Delete this
  * comment?" in Community (no browser pop-up). Used on the admin Career Groups, Peer Groups and
  * Project Teams pages. children: the form's "Yes" submit button.
  */

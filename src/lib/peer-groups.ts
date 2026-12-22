@@ -6,13 +6,13 @@ import { throwIfTimedOut } from "@/lib/time-limits";
 import { isUuid } from "@/lib/text";
 
 /*
- * Morning peer groups (Dec 15 and 16): about 10 to 12 students, mixed
+ * Morning peer groups: about 10 to 12 students, mixed
  * grades and schools, the same all season, each led by a peer leader (a student with the Peer Leader
  * tag, who is also one of its students). A peer group is a classes row with kind = 'peer'
  * (supabase/add-peer-groups.sql): its students share a group chat and see each other's names, like a
  * career group, and it stays out of the Schedule, Projects and the rest (connectedClassIds).
  * Admins manage them (/admin/peer-groups). Each student sees their peer group as a card on My Groups
- * (Dec 16, not its own menu item), and its page under My Groups has its students, its chat and,
+ * (not its own menu item), and its page under My Groups has its students, its chat and,
  * for its peer leader, their attendance follow-up. Server only.
  */
 

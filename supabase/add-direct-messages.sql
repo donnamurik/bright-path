@@ -1,6 +1,6 @@
 -- =====================================================================
--- One-on-one messages between students (Messages part 2, 15 and 25):
---  - Only between students. No private adult-to-student messages (Settled Plan; mentor
+-- One-on-one messages between students:
+--  - Only between students. No private adult-to-student messages (the mentor
 --    contact rule). Text only, no read receipts.
 --  - OFF until a student turns them on (profiles.direct_messages_on), and two students can message
 --    only when BOTH have turned them on.
@@ -32,7 +32,7 @@ alter table public.direct_conversations enable row level security;
 
 -- Is this one of my conversations, and are we both still students? If one of us
 -- becomes, say, a college mentor, the conversation closes: never a private adult-to-student
--- channel (code review, Nov 25). Security definer, so the rules can use it.
+-- channel. Security definer, so the rules can use it.
 create or replace function private.in_direct(conversation uuid)
 returns boolean
 language sql stable security definer set search_path = ''

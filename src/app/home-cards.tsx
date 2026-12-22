@@ -56,7 +56,7 @@ export function NextSessionCard({
   scheduleLink?: boolean;
   extra?: ReactNode;
 }) {
-  // A long gap (like December): say so warmly (Nov 30 design)
+  // A long gap (like December): say so warmly
   const longBreak = next ? afterLongBreak(next.startsAt) : false;
   return (
     <section aria-labelledby="next-heading" className="rounded-lg border border-grey/40 border-t-[6px] border-t-brand bg-white p-5">
@@ -75,7 +75,7 @@ export function NextSessionCard({
           <div className="grid min-w-0 gap-2">
             <div>
               <p className="font-display text-2xl font-black text-ink">{next.day?.theme || next.groupName}</p>
-              {/* The session's own name under the skill area (Dec 15) */}
+              {/* The session's own name under the skill area */}
               {next.day?.sessionName && <p className="text-lg font-bold text-ink">{next.day.sessionName}</p>}
             </div>
             {longBreak && <p className="text-ink">Enjoy the break. We&rsquo;ll see you then!</p>}
@@ -125,8 +125,8 @@ export function BlackCard({ id, title, children, footer }: { id: string; title: 
 }
 
 /**
- * The white card beside the next session on staff homes (option A "bigger and
- * roomier": in place of the black card). A colored top edge, a big heading, the content in the
+ * The white card beside the next session on staff homes, in place of the black card.
+ * A colored top edge, a big heading, the content in the
  * middle, and the season bar at the bottom, so it fills its space beside the card next to it.
  */
 export function SideCard({
@@ -212,9 +212,9 @@ export type HomeItem = {
 };
 
 /**
- * Each kind of row's icon color (Dec 9: like the admin tiles, option A3), on the cream square.
+ * Each kind of row's icon color (like the admin tiles), on the cream square.
  * Brand palette only: no saffron or grey (too faint as thin lines), no lemon on white. The words
- * carry the meaning; the color is decoration. No deep red (only for error messages, Dec 12).
+ * carry the meaning; the color is decoration. No deep red (only for error messages).
  */
 const ROW_COLOR: Record<string, string> = {
   chat: "text-teal",

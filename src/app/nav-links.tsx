@@ -138,7 +138,7 @@ export function NavRow({ items }: { items: NavItem[] }) {
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={
-                // Every link bold (Dec 6); the page you're on keeps the thick red underline
+                // Every link bold; the page you're on keeps the thick red underline
                 "inline-flex min-h-11 items-center gap-2 rounded px-3 font-bold text-ink hover:bg-cream " +
                 (isCurrent ? "underline decoration-brand decoration-[3px] underline-offset-8" : "")
               }

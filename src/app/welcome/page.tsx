@@ -17,7 +17,7 @@ type SearchParams = Promise<{ next?: string }>;
 const link = "font-bold text-ink underline decoration-brand decoration-2 underline-offset-4";
 
 /**
- * The first-login welcome, step 1 of 2 (Nov 27): Our Promises, then "Next"
+ * The first-login welcome, step 1 of 2: Our Promises, then "Next"
  * to the community rules (step 2, /rules), where they agree. Everyone who hasn't agreed to the
  * current rules is sent here first (src/lib/roles.ts). A full page, not a pop-up (
  * NN/g teen guidelines). The page they were opening (?next=) is passed along.
@@ -41,7 +41,7 @@ async function Welcome({ searchParams }: { searchParams: SearchParams }) {
   const next = safeNext((await searchParams).next);
 
   // Someone who has already agreed isn't partway through the welcome: no "Step 1 of 2", and a
-  // plain link to the rules instead of "Next" (from the code review)
+  // plain link to the rules instead of "Next"
   if (rulesAccepted(me.realProfile)) {
     return (
       <>

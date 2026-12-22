@@ -3,7 +3,7 @@ import type { Profile } from "@/lib/roles";
 import { mentorCleared } from "@/lib/roles";
 
 /*
- * Huddles (Dec 15): a short virtual meeting the week before a
+ * Huddles: a short virtual meeting the week before a
  * Saturday. Peer leaders meet 6:00 to 6:30 p.m., then mentors (industry and college together)
  * 6:30 to 7:00 p.m., the same evening. Admins set each Saturday's huddle date on the Schedule
  * (program_days.huddle_day); the times are the program's fixed times. Mentors who miss one must
@@ -53,7 +53,7 @@ export async function getUpcomingHuddles(profile: Profile, today: string): Promi
     console.error("Loading huddles failed:", error.message);
     throw new Error("Loading huddles failed");
   }
-  // Only Saturdays on the timeline: a day whose details were all cleared drops its huddle too (code review)
+  // Only Saturdays on the timeline: a day whose details were all cleared drops its huddle too
   const onTimeline = (data ?? []).filter(
     (d) =>
       new Date(`${d.day as string}T12:00:00Z`).getUTCDay() === 6 &&

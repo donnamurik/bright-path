@@ -36,7 +36,7 @@ export function progressText(done: number, total: number): string {
 }
 
 /**
- * A team's deliverable type (Dec 17, the Capstone Challenge briefs): Build (a working thing),
+ * A team's deliverable type (from the Capstone Challenge briefs): Build (a working thing),
  * Pitch (an idea with a plan and a budget) or Present (findings and a recommendation)
  */
 export const DELIVERABLES = [

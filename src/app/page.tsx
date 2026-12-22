@@ -17,7 +17,7 @@ const ROLES = [
   { label: "Students", title: "Your Bright Path Space", text: "Group chat, Community, your badges and My Path.", edge: "border-t-teal" },
   { label: "Families", title: "Stay in the Loop", text: "News, your child's Saturdays and messages from staff.", edge: "border-t-saffron" },
   { label: "Mentors", title: "Your Group", text: "Your group's chat and plan, once your clearance is done.", edge: "border-t-brand" },
-  // Black, not the deep red (Dec 12: the deep red is only for error messages)
+  // Black, not the deep red (the deep red is only for error messages)
   { label: "Staff", title: "Run Bright Path", text: "Groups, News, Review and the people in Bright Path.", edge: "border-t-ink" },
 ] as const;
 
@@ -64,7 +64,7 @@ export default function Home() {
                 </p>
                 <GoogleSignIn />
               </Suspense>
-              {/* PROTOTYPE ONLY: pick a demo account right here (Dec 1), not on a second page */}
+              {/* PROTOTYPE ONLY: pick a demo account right here, not on a second page */}
               {demoLoginsOn() && (
                 <Suspense fallback={null}>
                   <DemoPicker />
@@ -89,7 +89,7 @@ export default function Home() {
           </ul>
         </section>
       </main>
-      {/* The footer is the one on every page (src/app/help-footer.tsx, Dec 12) */}
+      {/* The footer is the one on every page (src/app/help-footer.tsx) */}
     </>
   );
 }

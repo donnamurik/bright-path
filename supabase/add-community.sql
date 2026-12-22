@@ -1,13 +1,13 @@
 -- =====================================================================
--- Community. Posts, comments and reactions (Settled Plan, Nov 10 and Nov 15).
+-- Community. Posts, comments and reactions.
 --  - A post is for everyone in Bright Path (class_id is null) or for one group (class_id).
 --  - Students post text, comment and react. Mentors, facilitators and admins can also add
---    a photo. Parents never post or comment (reactions: see policies.sql, Nov 28).
+--    a photo. Parents never post or comment (reactions: see policies.sql).
 --  - Everything goes through automatic moderation before anyone sees it, so
 --    posts and comments are only ever ADDED BY OUR SERVER (secret key), never straight from
 --    the browser. They start as "held" until the check says they can be seen.
 --  - Only the poster sees how many reactions their post got (no public like counts).
---  - The poster can turn comments off on their post (NTIA's recommendation, Nov 15).
+--  - The poster can turn comments off on their post (NTIA's recommendation).
 --
 -- Run once in the Supabase SQL Editor, after add-moderation.sql and BEFORE policies.sql
 -- (policies.sql adds the security rules for these tables). Safe to run again.

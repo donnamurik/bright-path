@@ -1,5 +1,5 @@
 -- =====================================================================
--- Reactions on staff messages to families (Dec 10, approved the database change Dec 10).
+-- Reactions on staff messages to families.
 --  - A parent can react to a message they received with one emoji (👍 ❤️ 👏 🙏), or take it back.
 --  - Kept on their own row in parent_notice_recipients, so the existing read rules already fit:
 --    they see only their own reaction; the sender, the group's facilitators and admins see everyone's

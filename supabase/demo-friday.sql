@@ -6,7 +6,7 @@
 --    already shows as its cluster) and "Leadership Circle" (9th–10th).
 -- - Demo student A goes by Ana; students B, C and D get nicknames (Jada, Sofia, Nia) and friendly
 --    avatars. Their logins and emails don't change, so the tests and demo logins keep working.
---    (Not "Maya": that's the demo facilitator's name, from the code review.)
+--    (Not "Maya": that's the demo facilitator's name.)
 --  - The 11th–12th team's project becomes the demo Capstone Challenge brief:
 --    "Homework Helper App" for the client Northside Library (Capstone Challenge).
 --  - A few friendly group chat messages and Community posts, so home pages look lively.
@@ -23,7 +23,7 @@ update public.classes set name = 'Tech Explorers', location = 'Community Center,
 update public.classes set name = 'Leadership Circle', location = 'Community Center, Room 140'
   where name = 'Leadership Circle';
 
--- The facilitator's post and the News post that name the group (from the code review)
+-- The facilitator's post and the News post that name the group
 update public.posts set body = replace(body, 'Coding Club:', 'Tech Explorers:') where body like 'Coding Club:%';
 update public.news set title = replace(title, 'Coding Club:', 'Tech Explorers:') where title like 'Coding Club:%';
 

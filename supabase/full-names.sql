@@ -3,7 +3,7 @@
 -- participants) to other people as first name and last initial. Who can see a profile at all
 -- (private.can_see_profile) is unchanged, and email and phone are still never in the view.
 -- The same change is in supabase/policies.sql. src/lib/community.ts getAuthors matches it.
--- REPLACED (Dec 12): add-linkedin-links.sql recreates this view with one more column, so run
+-- REPLACED: add-linkedin-links.sql recreates this view with one more column, so run
 -- that one instead; this file would fail once it has run (a view can't lose a column).
 create or replace view public.profile_cards
 with (security_invoker = false)

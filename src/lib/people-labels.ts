@@ -2,8 +2,8 @@ import { CAREER_FIELDS } from "@/lib/profile-fields";
 import type { MentorKind, Role, Tier } from "@/lib/roles";
 
 /**
- * Labels for the Bright Path tiers and mentor kinds (decided Nov 24 of
- * Oct 7). No server-only code here, so pages and the browser can use it.
+ * Labels for the Bright Path tiers and mentor kinds.
+ * No server-only code here, so pages and the browser can use it.
  */
 export const TIER_LABEL: Record<Tier, string> = {
   "9-10": "9th–10th Grade",
@@ -17,8 +17,8 @@ export const MENTOR_KIND_LABEL: Record<MentorKind, string> = {
 
 /**
  * Who someone is, in words: "Industry Mentor" or "College Mentor" in
- * place of "mentor", "Peer Leader" in place of "student", and "Staff" in place of "admin" (Dec 3:
- * clearer for students and parents; exact job titles may come later). Null for
+ * place of "mentor", "Peer Leader" in place of "student", and "Staff" in place of "admin"
+ * (clearer for students and parents; exact job titles may come later). Null for
  * everyone else, so each page shows its usual role label. Admin-only screens (demo logins, the
  * account menu, action lines) keep "admin". Words, not only colors.
  */

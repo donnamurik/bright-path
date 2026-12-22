@@ -1,6 +1,6 @@
 -- =====================================================================
--- Community: blocks and mentor clearance in the database too (from a security review,
--- Dec 12). The app already hides posts and comments by someone in a block with you, and by a
+-- Community: blocks and mentor clearance in the database too.
+-- The app already hides posts and comments by someone in a block with you, and by a
 -- mentor whose clearance isn't complete, and keeps an uncleared mentor out of Community. Until
 -- now the database rules only checked groups, so someone using their login to ask the database
 -- directly, outside the app, could see what the app hides. These rules now say the same as the

@@ -8,7 +8,7 @@ import { AvatarBuilder } from "../avatar-builder";
 const initialState: AvatarState = { message: null, error: null };
 
 /**
- * The avatar builder with its own Save button (Nov 28): opened from the pen on their
+ * The avatar builder with its own Save button: opened from the pen on their
  * picture, so My profile isn't taken up by every choice.
  * readOnly: an admin using "View as" sees the builder but can't change anything.
  */

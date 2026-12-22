@@ -90,7 +90,7 @@ async function Person({ params }: { params: Params }) {
     .eq("id", id)
     .maybeSingle<Card>();
   throwIfTimedOut(); // a slow database shows "taking longer than usual", not empty content
-  // A failed lookup isn't "not found" (from the code review): say so instead
+  // A failed lookup isn't "not found": say so instead
   if (error) {
     console.error("Loading a profile failed:", error.message);
     return (
@@ -126,7 +126,7 @@ async function Person({ params }: { params: Params }) {
   // profile sees it if they show it there; their roadmap, values, mission and portfolio only if they
   // shares them with staff and their mentor (never parents). On their own page: what others see.
   // Not in "View as": the view answers for the admin's own login, which would show more than that
-  // role sees (from the code review)
+  // role sees
   const shared = person.role === "student" && !me.viewingAs ? await sharedPath(person.id, isMe) : null;
 
   return (
@@ -185,7 +185,7 @@ async function Person({ params }: { params: Params }) {
           </Item>
         )}
         {person.linkedin_url && (
-          // The view returns a student's link only once they ticked "I'm 16 or older" (Dec 14)
+          // The view returns a student's link only once they ticked "I'm 16 or older"
           <Item label="LinkedIn" dot="bg-teal">
             <a
               href={person.linkedin_url}
@@ -281,7 +281,7 @@ async function sharedPath(studentId: string, isMe: boolean): Promise<SharedPath 
       .select("item_key, done_at")
       .eq("student_id", studentId)
       .not("done_at", "is", null);
-    // A failed load leaves the section out, never "No pieces done yet" (from the code review)
+    // A failed load leaves the section out, never "No pieces done yet"
     if (itemsError) {
       console.error("Loading a shared portfolio failed:", itemsError.message);
       return { direction, path, pieces: null };

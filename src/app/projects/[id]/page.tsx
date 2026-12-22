@@ -35,14 +35,14 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 /**
- * A group's Project Space. Design (Dec 10, options 4D and 1D): a summary
+ * A group's Project Space: a summary
  * card (title, field, about; progress is on the Steps tab), then three tabs: Steps, Notes and
  * Discussion, and Feedback (the newest, older ones folded). Only the project: the group's
  * Saturdays, people and chat links are on the group page, not repeated here.
- * Each student ticks their own steps, and a step is completed once every student has (Dec 12, see
+ * Each student ticks their own steps, and a step is completed once every student has (see
  * TrackedList); facilitators and admins can mark a step completed for the whole group. The group's
- * mentors, facilitators and admins also see the feedback form and "Edit the project". Everyone in the group edits the notes (decided Nov 23;
- * not a suspended student). The team talks in its group chat (Dec 17: projects belong to project teams), so
+ * mentors, facilitators and admins also see the feedback form and "Edit the project". Everyone in the group edits the notes (but
+ * not a suspended student). The team talks in its group chat (projects belong to project teams), so
  * reporting, blocking, suspensions and the automatic check all apply there. Anyone outside the
  * group gets "not found".
  */
@@ -120,7 +120,7 @@ async function ProjectView({ params, searchParams }: { params: Params; searchPar
             Steps
           </h2>
           <Progress done={project.done} total={project.total} field={project.field} />
-          {/* Each student ticks their own steps (Dec 12); a step is completed once every student has */}
+          {/* Each student ticks their own steps; a step is completed once every student has */}
           {steps === null ? (
             <p role="alert" className="mt-4 font-bold text-ink">
               The steps couldn&rsquo;t load right now. Please refresh the page in a minute.
@@ -167,7 +167,7 @@ async function ProjectView({ params, searchParams }: { params: Params; searchPar
             )}
           </section>
 
-          {/* Projects belong to project teams (Dec 17): a team talks in its group chat, not Community */}
+          {/* Projects belong to project teams: a team talks in its group chat, not Community */}
           <section aria-labelledby="discussion-heading" className="mt-6">
             <h2 id="discussion-heading" className="font-display text-2xl font-black text-ink">
               Team Chat
@@ -253,7 +253,7 @@ function FeedbackCard({ feedback: f }: { feedback: ProjectFeedback }) {
 }
 
 /**
- * Feedback's look (Dec 12): teal, calm and supportive, with a light teal band and a
+ * Feedback's look: teal, calm and supportive, with a light teal band and a
  * speech-bubble icon (not the deep red, which is only for error messages)
  */
 function FeedbackIcon() {

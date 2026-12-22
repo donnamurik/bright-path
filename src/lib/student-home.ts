@@ -8,7 +8,7 @@ import { hiddenAuthors } from "@/lib/chat";
 import { getGroupChatLinks, seesChatLinks, type GroupChatLinks } from "@/lib/group-links";
 
 /*
- * A student's home page (Nov 30: "Student Home C"): community first. Their next session,
+ * A student's home page: community first. Their next session,
  * their group (its people, what's new in its chat, its project) and the newest Community post.
  * Each part loads on its own and is left out (null) if it fails, so one slow or broken part
  * never blanks the page. Server only. Names follow the profile_cards rule (cards in groups.ts).
@@ -58,7 +58,7 @@ const NEVER_OPENED_DAYS = 14;
 /**
  * New messages in a group chat since they last opened it: others' messages only, and only ones they
  * may see (not from anyone they blocked or who blocked them, or an uncleared mentor: the same rule
- * as the chat itself, private.chat_author_visible; from the code review). 0 if unknown.
+ * as the chat itself, private.chat_author_visible). 0 if unknown.
  * Never opened: the last two weeks, so a new student isn't greeted with the whole history.
  */
 async function newMessagesIn(profile: Profile, classId: string): Promise<number> {
@@ -91,7 +91,7 @@ async function newMessagesIn(profile: Profile, classId: string): Promise<number>
 export async function getHomeGroup(profile: Profile): Promise<HomeGroup | null | undefined> {
   const groups = await getMyGroups(profile);
   if (groups === null) return undefined;
-  // Their career group (Dec 17: project teams are separate), the one they're next together with (their
+  // Their career group (project teams are separate), the one they're next together with (their
   // Bright Path Saturdays), else the first by name; the project is their project team's, if they have one
   const careers = groups.filter((g) => g.kind !== "team");
   const pool = careers.length > 0 ? careers : groups;
@@ -102,7 +102,7 @@ export async function getHomeGroup(profile: Profile): Promise<HomeGroup | null |
     const [page, newMessages, project, links] = await Promise.all([
       getGroupPage(profile, first.id, { readOnly: true }),
       newMessagesIn(profile, first.id),
-      // Their project team's brief (projects belong to teams, Dec 17)
+      // Their project team's brief (projects belong to teams)
       team ? getGroupProjectSummary(team.id).catch(() => null) : Promise.resolve(null),
       seesChatLinks(profile) ? getGroupChatLinks(first.id) : Promise.resolve({ slack: null, whatsapp: null }),
     ]);
